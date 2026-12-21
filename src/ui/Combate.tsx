@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { DADOS, TIPO_COR, TIPO_PT, type Tipo } from '../data';
+import { DADOS, multiplicador, TIPO_COR, TIPO_PT, type Tipo } from '../data';
 import { golpeBloqueado, golpesAtuais, podeTrocarVoluntario, tiposAtuais, velocidade } from '../motor/combate';
 import type { Combate as C, Jogo, Lutador, Volatil } from '../motor/estado';
 import { chanceCaptura, type Acao } from '../motor/jogo';
-import { HpBar, IconeItem, retratoLider, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
+import { corHp, IconeItem, retratoLider, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
 
 const ITEM = new Map(DADOS.itens.map((i) => [i.nome, i]));
 const CURAS = ['Potion', 'Super Potion', 'Revive', 'Antidote', 'Awakening', 'Paralyze Heal', 'Burn Heal', 'Ice Heal'];
@@ -18,80 +18,154 @@ interface Props {
   fechar: () => void;
 }
 
-function Ficha({ p, v, meu }: { p: Lutador; v: Volatil; meu?: boolean }) {
+/** Número que conta até o valor novo (HP descendo ou subindo) */
+function Conta({ v }: { v: number }) {
+  const [n, setN] = useState(v);
+  const atual = useRef(v);
+  useEffect(() => {
+    const de = atual.current; const t0 = performance.now(); let raf = 0;
+    const passo = (t: number) => {
+      const k = Math.min(1, (t - t0) / 650);
+      const x = Math.round(de + (v - de) * k);
+      atual.current = x; setN(x);
+      if (k < 1) raf = requestAnimationFrame(passo);
+    };
+    raf = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(raf);
+  }, [v]);
+  return <>{n}</>;
+}
+
+/** Barra de HP com rastro: a cor cai rápido e o rastro claro acompanha devagar */
+function BarraHp({ hp, max }: { hp: number; max: number }) {
+  const p = Math.max(0, Math.min(100, (hp / max) * 100));
+  return <div className="hpb"><s style={{ width: `${p}%` }} /><i style={{ width: `${p}%`, background: corHp(p) }} /></div>;
+}
+
+function Ficha({ p, hp, v, meu }: { p: Lutador; hp: number; v: Volatil; meu?: boolean }) {
   return (
-    <div className="ficha">
-      <div className="linha"><b>{p.nome}</b><span><StatusChip p={p} /> <small>{meu ? 'seu' : 'adversário'}</small></span></div>
+    <div className={`ficha ${meu ? 'minha' : ''}`}>
+      <div className="linha"><b>{p.nome}</b><span><StatusChip p={{ ...p, hp }} /></span></div>
       <div className="tipos">{tiposAtuais(p, v).map((t) => <TipoChip key={t} t={t} />)}</div>
-      <HpBar hp={p.hp} max={p.hpMax} />
-      {meu && <div className="num">{p.hp}/{p.hpMax}</div>}
+      <div className="hpl"><em>HP</em><BarraHp hp={hp} max={p.hpMax} /></div>
+      {meu && <div className="num"><Conta v={hp} />/{p.hpMax}</div>}
     </div>
   );
 }
+
+/** Aviso grande no meio da arena */
+const AVISOS: [RegExp, string, string][] = [
+  [/^Super efetivo/, 'É super efetivo!', 'se'],
+  [/^Pouco efetivo/, 'Não é muito efetivo…', 'pe'],
+  [/é imune a/, 'Não teve efeito!', 'im'],
+  [/^3º uso de/, 'Golpe repetido: −3 de dano', 'pe'],
+  [/ficou envenenado/, 'Envenenado!', 'st'], [/ficou queimado/, 'Queimado!', 'st'], [/ficou paralisado/, 'Paralisado!', 'st'],
+  [/ficou dormindo/, 'Dormiu!', 'st'], [/ficou congelado/, 'Congelado!', 'st'], [/vai perder a próxima ação/, 'Vai perder a vez!', 'st'],
+  [/foi nocauteado/, 'Nocaute!', 'ko'], [/capturado!/, 'Capturado!', 'se'], [/você fugiu/, 'Fugiu!', 'st'],
+  [/acordou|descongelou/, 'Acordou!', 'st'], [/precisa recarregar|perdeu a ação|continua dormindo|continua congelado|está paralisado e não age/, 'Perdeu a vez', 'pe'],
+];
 
 export function Combate({ j, fila, faz, fechar }: Props) {
   const c = (j.combate ?? j.ultimo) as C;
   const [texto, setTexto] = useState('');
   const [ocupado, setOcupado] = useState(false);
-  const [painel, setPainel] = useState<null | 'troca' | 'item' | 'ball'>(null);
+  const [painel, setPainel] = useState<null | 'troca' | 'item' | 'ball' | 'ajuda'>(null);
   const [itemSel, setItemSel] = useState<string | null>(null);
   const [aberto, setAberto] = useState(false);
   const [dado, setDado] = useState<number | null>(null);
+  const [aviso, setAviso] = useState<{ t: string; cls: string; k: number } | null>(null);
   const [premio, setPremio] = useState<string | null>(null);
+  // o que aparece na tela durante a animação: quem está em campo e o HP mostrado
+  const [aiV, setAiV] = useState(c.ai);
+  const [jV, setJV] = useState(c.j);
+  const [hpI, setHpI] = useState<number[]>(() => c.inimigos.map((p) => p.hp));
+  const [hpJ, setHpJ] = useState<Record<number, number>>(() => Object.fromEntries(j.equipe.map((m) => [m.uid, m.hp])));
   const spI = useRef<HTMLDivElement>(null);
   const spJ = useRef<HTMLDivElement>(null);
   const arena = useRef<HTMLDivElement>(null);
 
   useEffect(() => { requestAnimationFrame(() => setAberto(true)); }, []);
+  // arte de fundo em HD (public/combate/*.webp), se existir; senão fica o cenário desenhado
+  const [arte, setArte] = useState<string | null>(null);
+  useEffect(() => {
+    const src = `./combate/${{ rota: 'campo', selvagem: 'mato', ginasio: 'ginasio' }[c.tipo]}.webp`;
+    const img = new Image(); img.onload = () => setArte(src); img.src = src;
+  }, []);
 
   // toca as mensagens da última ação, uma a uma, com animações
   useEffect(() => {
     let vivo = true;
+    let ai = aiV; let jj = jV;
+    const nomeI = () => c.inimigos[ai]?.nome; const uidJ = () => j.equipe[jj]?.uid;
+    const mudaHp = (inimigo: boolean, d: number) => {
+      if (inimigo) setHpI((h) => h.map((x, i) => (i === ai ? Math.max(0, x + d) : x)));
+      else { const u = uidJ(); setHpJ((h) => ({ ...h, [u]: Math.max(0, (h[u] ?? 0) + d) })); }
+    };
+    const ehInimigo = (nome: string, adv: boolean) => adv || (nome === nomeI() && nome !== j.equipe[jj]?.nome);
     (async () => {
-      if (!fila.length) { setTexto(c.aguardandoTroca ? 'Escolha quem entra.' : `O que ${eu.nome} vai fazer?`); return; }
+      if (!fila.length) { setTexto(c.aguardandoTroca ? 'Escolha quem entra.' : `O que ${j.equipe[c.j]?.nome} vai fazer?`); return; }
       setOcupado(true);
       for (const l of fila) {
         if (!vivo) return;
         const rol = l.match(/^Rolou (\d)/) ?? l.match(/rolou (\d) no D6/);
-        if (rol) { setDado(Number(rol[1])); await espera(650); setDado(null); }
-        const dano = l.match(/causou (\d+) de dano em (.+?)\.$/);
+        if (rol) { setDado(Number(rol[1])); await espera(600); setDado(null); }
+        if (/^O adversário enviou/.test(l)) { ai = c.ai; setAiV(ai); }
+        if (/^Vai, /.test(l)) { jj = c.j; setJV(jj); }
+        const dano = l.match(/causou (\d+) de dano em (.+?)( adversário)?\.$/);
         if (dano) {
-          const noInimigo = dano[2].endsWith('adversário');
+          const noInimigo = !!dano[3];
           const [alvo, atacante] = noInimigo ? [spI.current, spJ.current] : [spJ.current, spI.current];
           if (atacante) { atacante.classList.remove('ataca'); void atacante.offsetWidth; atacante.classList.add('ataca'); }
-          await espera(180);
-          if (alvo) { alvo.classList.remove('golpeado'); void alvo.offsetWidth; alvo.classList.add('golpeado'); numero(alvo, dano[1]); }
+          await espera(200);
+          if (alvo) { alvo.classList.remove('golpeado'); void alvo.offsetWidth; alvo.classList.add('golpeado'); numero(alvo, `-${dano[1]}`, 'dano'); }
+          mudaHp(noInimigo, -Number(dano[1]));
         }
+        const cura = l.match(/^(.+?)( adversário)? recuperou (\d+) HP/) ?? l.match(/^O adversário usou .+?: (.+?)()? recuperou (\d+) HP/);
+        if (cura) { const ini = ehInimigo(cura[1], !!cura[2] || /^O adversário usou/.test(l)); mudaHp(ini, Number(cura[3])); const el = ini ? spI.current : spJ.current; if (el) numero(el, `+${cura[3]}`, 'cura'); }
+        const perde = l.match(/^(.+?) perdeu (\d+) HP/) ?? l.match(/drenou (\d+) HP de (.+?)\./);
+        if (perde) {
+          const [nome, n] = /drenou/.test(l) ? [perde[2], perde[1]] : [perde[1], perde[2]];
+          const ini = ehInimigo(nome, false); mudaHp(ini, -Number(n)); const el = ini ? spI.current : spJ.current; if (el) numero(el, `-${n}`, 'dano');
+        }
+        const recuo = l.match(/^(.+?) sofreu (\d+) de/);
+        if (recuo) { const ini = ehInimigo(recuo[1], false); mudaHp(ini, -Number(recuo[2])); }
+        const av = AVISOS.find(([re]) => re.test(l));
+        if (av) setAviso({ t: av[1], cls: av[2], k: Math.random() });
         setTexto(l);
-        await espera(dano ? 900 : 750);
+        await espera(dano ? 950 : av ? 850 : 700);
       }
       if (!vivo) return;
+      // no fim, a tela fica igual ao estado real
+      setAiV(c.ai); setJV(c.j);
+      setHpI(c.inimigos.map((p) => p.hp));
+      setHpJ(Object.fromEntries(j.equipe.map((m) => [m.uid, m.hp])));
       if (!j.combate) {
         const fim = j.ultimo?.fim;
         setPremio({ vitoria: 'Vitória!', captura: 'Capturado!', fuga: 'Você fugiu', derrota: 'Derrota', rendicao: 'Rendição', empate: 'Empate' }[fim ?? 'fuga'] ?? '');
-        await espera(1800);
+        await espera(1900);
         setAberto(false);
         await espera(550);
         fechar();
         return;
       }
-      setTexto(j.combate.aguardandoTroca ? 'Seu Pokémon foi nocauteado. Escolha quem entra.' : `O que ${eu.nome} vai fazer?`);
+      setTexto(j.combate.aguardandoTroca ? 'Seu Pokémon foi nocauteado. Escolha quem entra.' : `O que ${j.equipe[j.combate.j].nome} vai fazer?`);
       if (j.combate.aguardandoTroca) setPainel('troca');
       setOcupado(false);
     })();
     return () => { vivo = false; };
   }, [fila]);
 
-  function numero(el: HTMLElement, n: string) {
+  function numero(el: HTMLElement, n: string, cls: string) {
     const a = arena.current!.getBoundingClientRect(); const r = el.getBoundingClientRect();
     const f = document.createElement('div');
-    f.className = 'flutua'; f.textContent = `-${n}`;
-    f.style.left = `${r.left - a.left + r.width / 2 - 20}px`; f.style.top = `${r.top - a.top + 10}px`;
-    arena.current!.appendChild(f); setTimeout(() => f.remove(), 1000);
+    f.className = `flutua ${cls}`; f.textContent = n;
+    f.style.left = `${r.left - a.left + r.width / 2 - 24}px`; f.style.top = `${r.top - a.top + r.height * 0.2}px`;
+    arena.current!.appendChild(f); setTimeout(() => f.remove(), 1100);
   }
 
-  const eu = j.equipe[c.j] ?? j.equipe[0];
-  const ini = c.inimigos[c.ai];
+  const eu = j.equipe[jV] ?? j.equipe[0];
+  const ini = c.inimigos[aiV] ?? c.inimigos[c.ai];
+  const hpEu = hpJ[eu.uid] ?? eu.hp; const hpIni = hpI[aiV] ?? ini.hp;
   const veu = velocidade(eu, c.vj); const vini = velocidade(ini, c.vi);
   const origem = c.tipo === 'rota' && c.origem ? treinador(c.origem) : null;
   const titulo = c.tipo === 'ginasio' ? `Líder ${c.origem}` : origem ? origem.nome : `${ini.nome} selvagem`;
@@ -101,15 +175,17 @@ export function Combate({ j, fila, faz, fechar }: Props) {
 
   return (
     <section className={`combate ${aberto ? 'on' : ''}`} aria-label="Confronto">
-      <div className="arena" ref={arena}>
-        <div className="ordem">{titulo} · {veu === vini ? `VEL ${veu} × ${vini}: empate decidido no D6` : veu > vini ? `Você age primeiro · VEL ${veu} × ${vini}` : `Adversário age primeiro · VEL ${vini} × ${veu}`}</div>
-        <div className="base" style={{ right: '4%', top: '24%', width: '34%', height: '16%' }} />
-        <div className="base" style={{ left: '1%', bottom: '2%', width: '42%', height: '18%' }} />
-        {(origem || c.tipo === 'ginasio') && <img src={c.tipo === 'ginasio' ? retratoLider(c.origem!) : retratoTreinador(origem!.nome)} alt="" style={{ position: 'absolute', right: '1%', top: '2%', width: 'clamp(40px,12vh,80px)', imageRendering: 'pixelated', opacity: 0.9 }} />}
-        <div className="lado ini"><div className="anim" ref={spI}><Sprite id={ini.id} size="clamp(90px,26vh,150px)" style={{ transition: 'transform .5s, opacity .5s', transform: ini.hp <= 0 ? 'translateY(40px)' : undefined, opacity: ini.hp <= 0 ? 0 : 1 }} /></div><Ficha p={ini} v={c.vi} /></div>
-        <div className="lado meu"><div className="anim" ref={spJ}><Sprite id={eu.id} size="clamp(110px,32vh,190px)" style={{ transform: 'scaleX(-1)', opacity: eu.hp <= 0 ? 0.3 : 1 }} /></div><Ficha p={eu} v={c.vj} meu /></div>
-        {c.inimigos.length > 1 && <div style={{ position: 'absolute', right: '6%', top: '40%', display: 'flex', gap: 4 }}>{c.inimigos.map((p, i) => <span key={i} style={{ width: 12, height: 12, borderRadius: '50%', background: p.hp > 0 ? '#e3350d' : '#0003', border: '2px solid #fff' }} />)}</div>}
+      <div className={`arena cena-${c.tipo}`} ref={arena}>
+        <div className={`cena ${arte ? 'arte' : ''}`} aria-hidden="true" style={arte ? { backgroundImage: `url(${arte})` } : undefined}><i className="sol" /><i className="nuvem n1" /><i className="nuvem n2" /><i className="nuvem n3" /><i className="morros" /><i className="arvores" /><i className="chao" /><i className="capim" /></div>
+        <div className="ordem">{titulo} · {veu === vini ? `VEL ${veu} × ${vini}: empate no D6` : veu > vini ? `Você age primeiro · VEL ${veu} × ${vini}` : `Adversário age primeiro · VEL ${vini} × ${veu}`}</div>
+        <button className="ajuda" onClick={() => setPainel('ajuda')} aria-label="Como funciona o combate">?</button>
+        <div className="plataforma pi" /><div className="plataforma pj" />
+        {(origem || c.tipo === 'ginasio') && <img className="treinadorIni" src={c.tipo === 'ginasio' ? retratoLider(c.origem!) : retratoTreinador(origem!.nome)} alt="" />}
+        <div className="lado ini"><div className="anim" ref={spI}><Sprite id={ini.id} size="clamp(90px,26vh,150px)" style={{ transition: 'transform .5s, opacity .5s', transform: hpIni <= 0 ? 'translateY(40px)' : undefined, opacity: hpIni <= 0 ? 0 : 1 }} /></div><Ficha p={ini} hp={hpIni} v={c.vi} /></div>
+        <div className="lado meu"><div className="anim" ref={spJ}><Sprite id={eu.id} size="clamp(110px,32vh,190px)" style={{ transform: 'scaleX(-1)', opacity: hpEu <= 0 ? 0.3 : 1 }} /></div><Ficha p={eu} hp={hpEu} v={c.vj} meu /></div>
+        {c.inimigos.length > 1 && <div className="restantes">{c.inimigos.map((p, i) => <span key={i} className={(hpI[i] ?? p.hp) > 0 ? 'vivo' : ''} />)}</div>}
         {dado && <div className="dado">{dado}</div>}
+        {aviso && <div key={aviso.k} className={`aviso-ef ${aviso.cls}`}>{aviso.t}</div>}
         {premio && <div className="premio"><div><b>{premio}</b>{j.log.filter((l) => /₽|Prestígio|Insígnia|capturado/.test(l)).slice(-2).join(' · ')}</div></div>}
       </div>
       <div className="comandos">
@@ -119,10 +195,14 @@ export function Combate({ j, fila, faz, fechar }: Props) {
             const motivo = golpeBloqueado(j.combate ? j : { ...j, combate: c }, 'j', g);
             const usos = c.vj.usos[g.nome] ?? 0;
             const t = (g.tipo === 'variável' ? 'normal' : g.tipo) as Tipo;
+            const ofensivo = g.efeito.dano > 0 || !!g.efeito.tabela;
+            const m = ofensivo ? multiplicador(t, tiposAtuais(ini, c.vi)) : 1;
+            const ef = !ofensivo ? null : m === 0 ? ['Sem efeito', 'im'] : g.efeito.fixo ? null : m > 1 ? ['Super efetivo', 'se'] : m < 1 ? ['Pouco efetivo', 'pe'] : null;
             return (
               <button key={i} className="golpe" style={{ background: TIPO_COR[t] }} disabled={!ativo || !!motivo || c.aguardandoTroca} title={motivo ?? g.texto} onClick={() => fazer({ t: 'golpe', i })}>
                 <span className="usos">{[0, 1, 2].map((k) => <i key={k} className={k < usos ? 'u' : ''} />)}</span>
-                <b>{g.nome}</b><small>{TIPO_PT[t]} · {motivo ?? (g.efeito.dano ? `${g.efeito.dano} de dano` : g.efeito.tabela ? 'dano pelo D6' : 'sem dano')}{usos === 2 ? ' · 3º uso: -3' : ''}</small>
+                {ef && <span className={`efic ${ef[1]}`}>{ef[0]}</span>}
+                <b>{g.nome}</b><small>{TIPO_PT[t]} · {motivo ?? (g.efeito.dano ? `${g.efeito.dano} de dano` : g.efeito.tabela ? 'dano pelo D6' : 'sem dano')}{usos === 2 ? ' · 3º uso: −3' : ''}</small>
               </button>
             );
           })}
@@ -174,6 +254,19 @@ export function Combate({ j, fila, faz, fechar }: Props) {
                 })}
                 {!BALLS.some((b) => j.inventario[b]) && <p className="vazio">Você não tem Balls. Compre no Poké Mart.</p>}
               </div>
+            </>}
+            {painel === 'ajuda' && <>
+              <h3>Como funciona o combate</h3>
+              <ul className="regras ajuda-lista">
+                <li><b>Quem age primeiro:</b> o golpe com Prioridade sai antes; senão, a maior VEL. Empate: os dois rolam 1D6.</li>
+                <li><b>Dano:</b> o valor do golpe. Tipo vantajoso (super efetivo) soma 1D6; tipo resistido (pouco efetivo) tira 1D6, com mínimo de 1; imunidade causa 0.</li>
+                <li><b>Golpe repetido:</b> contra o mesmo adversário, o 3º uso causa −3 de dano e perde o efeito extra; depois, o golpe fica bloqueado até alguém trocar. As bolinhas no botão mostram os usos.</li>
+                <li><b>Status (um por vez, até 3 rodadas):</b> Veneno −3 HP e Queimadura −2 HP no fim da própria ação (Queimadura também tira 1 de dano); Paralisia −3 VEL e perde a vez com 1–2 no D6; Sono acorda com 4–6; Congelamento sai com 5–6.</li>
+                <li><b>Trocar, usar item, fugir ou lançar Ball</b> gastam a sua vez: o adversário age depois. Depois de um nocaute, a troca é grátis.</li>
+                <li><b>Fuga:</b> 4+ no D6 contra selvagens e treinadores de Rota. No Ginásio não há fuga, só a Rendição (uma por partida).</li>
+                <li><b>Captura:</b> só de selvagens, com a Ball certa para o estágio. Quanto menos HP, mais fácil. Sono ou Paralisia ajudam +1.</li>
+                <li><b>Fim:</b> se todos os seus Pokémon caírem, a jornada termina. Se ninguém consegue causar dano, o confronto acaba empatado.</li>
+              </ul>
             </>}
             {!c.aguardandoTroca && <button className="btn" style={{ marginTop: 8, width: '100%' }} onClick={() => { setPainel(null); setItemSel(null); }}>Voltar</button>}
           </div>
