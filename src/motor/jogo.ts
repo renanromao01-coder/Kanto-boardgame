@@ -542,7 +542,24 @@ export function acao(original: Jogo, a: Acao): Jogo {
   if (j.combate) acaoDeCombate(j, a);
   else acaoDeMapa(j, a);
   if (!j.fim) verificarContratos(j);
+  if (!j.fim && original.dinheiro > 0 && jogador(j, original.vez).dinheiro <= 0) verificarFalencia(j, original.vez);
   return j;
+}
+
+/** Decisão do autor: chegar a ₽0 conta 1 falência; na 2ª, o treinador é eliminado. */
+function verificarFalencia(j: Jogo, k: number) {
+  const p = jogador(j, k);
+  if (p.fase !== 'jogando' && p.fase !== 'elite') return;
+  p.pess.falencias = (p.pess.falencias ?? 0) + 1;
+  const max = REGRAS.ajustes.falenciasParaPerder;
+  const quem = j.jogadores.length > 1 ? p.nome : 'Você';
+  if (p.pess.falencias < max) { log(j, `${quem}: dinheiro zerado (falência ${p.pess.falencias}/${max}). Se zerar de novo, a jornada termina.`); return; }
+  p.fase = 'eliminado';
+  log(j, `${quem} zerou o dinheiro pela ${max}ª vez: falência! A jornada terminou.`);
+  if (k === j.vez) {
+    if (j.combate) { j.ultimo = clonar(j.combate); j.combate = null; }
+    talvezNovaRodada(j);
+  }
 }
 
 /** Condição de Progressão/Domínio do Pokémon da equipe, com progresso (para a interface) */

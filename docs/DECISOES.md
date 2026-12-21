@@ -186,3 +186,17 @@ Pedido do autor: "gere o jogo completo e o modo multiplayer local". Os pontos ab
 25. Mewtwo: 1 tentativa por jogador, fuga 4+.
 
 **Ainda pendente:** as habilidades passivas das cartas Dominadas (83 textos diferentes e abreviados). O texto aparece na carta, mas o efeito ainda não age no combate.
+
+## Fechamento da partida completa (23/12/2026)
+
+26. **Habilidades dos Dominados:** as 80 habilidades estão escritas como regra em `src/motor/passivas.ts` (uma por carta) e agem sozinhas no combate, com aviso na tela. "1º" e "1×" = uma vez por confronto. Valem só para os Dominados do jogador da vez (no duelo final, as do rival não agem). Leituras minhas onde o texto é curto demais:
+    - "Poison causa 4" (Tentacruel, Muk): o Veneno do adversário tira 4 enquanto ele estiver em campo.
+    - Chansey "cura outro próprio por 10": automático, no Pokémon da equipe mais ferido, depois do 1º golpe.
+    - Hitmonlee "3º golpe diferente consecutivo": vale sempre que os 3 últimos golpes forem diferentes.
+    - Mewtwo "Psychic +3 OU Recover +3": vale o que for usado primeiro.
+    - Pinsir "vs Bound": alvo preso (sem poder trocar).
+27. **Falência (decisão do autor):** toda vez que o dinheiro de um treinador chega a ₽0 conta 1 falência; na 2ª, ele é eliminado. Em `dados/regras-v2.json` → `ajustes.falenciasParaPerder`.
+28. **Cura de emergência (minha proposta, pode desligar em `ajustes.curaEmergencia`):** sem dinheiro nem para curar 1 Pokémon, o Poké Center cura 1 Pokémon até a metade do HP, de graça (1 ação). Ela não muda o dinheiro, então não conta falência.
+29. **Impasse (correção):** contra adversário automático, só o golpe ☆ conta para saber se ele consegue causar dano (antes, Gastly × Pidgey selvagem nunca terminava).
+
+**Robô de partida completa** (`scripts/partida.ts`): joga partidas inteiras, solo e multijogador. Com a versão final, nenhuma partida travou e o motor não deu erro. O robô é fraco (perde muito na Área 1) e não serve para medir dificuldade; a Elite, o Campeão e o duelo estão cobertos pelos testes automáticos.

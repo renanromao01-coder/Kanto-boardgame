@@ -950,6 +950,8 @@
   ],
   "primeiraFugaGarantida": true,
   "curaEmergencia": true,
-  "_curaEmergencia": "Sem dinheiro para nenhuma cura: o Centro cura 1 Pokémon até a metade do HP, de graça (1 ação). Evita ficar preso sem dinheiro e sem HP."
+  "_curaEmergencia": "Sem dinheiro para nenhuma cura: o Centro cura 1 Pokémon até a metade do HP, de graça (1 ação). Evita ficar preso sem dinheiro e sem HP.",
+  "falenciasParaPerder": 2,
+  "_falencias": "Decisão do autor: toda vez que o dinheiro chega a ₽0 conta 1 falência; na 2ª, o treinador é eliminado."
  }
 }

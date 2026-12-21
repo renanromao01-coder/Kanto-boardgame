@@ -155,6 +155,8 @@ export interface Pessoais {
   encontros: { id: number; garantida: boolean }[];
   mewtwo?: boolean;
   eliteIdx: number;
+  /** vezes que o dinheiro chegou a ₽0 (decisão do autor: na 2ª, eliminado) */
+  falencias?: number;
 }
 
 export type LocalG = 'rota1' | 'rota2' | 'captura1' | 'captura2' | 'mart' | 'centro' | 'arena';

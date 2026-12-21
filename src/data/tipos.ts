@@ -83,7 +83,7 @@ export interface Regras {
   lendarios: Record<string, string>;
   tabelaTipos: { tipos: Tipo[]; m: number[][] };
   /** ajustes de equilíbrio decididos pelo autor */
-  ajustes: { inventarioInicial: Record<string, number>; hpTreinadorRota: number[]; primeiraFugaGarantida: boolean; curaEmergencia: boolean };
+  ajustes: { inventarioInicial: Record<string, number>; hpTreinadorRota: number[]; primeiraFugaGarantida: boolean; curaEmergencia: boolean; falenciasParaPerder: number };
 }
 
 export interface DadosKanto {

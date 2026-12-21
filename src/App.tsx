@@ -15,7 +15,7 @@ import { Painel, Progressao, type Linha } from './ui/Painel';
 import type { ZonaId } from './ui/tabuleiro';
 
 /** Mensagens que valem guardar no registro da jornada (o detalhe dos golpes fica só no combate) */
-const IMPORTA = /₽|★|Prestígio|capturad|evoluiu|Dominado|Insígnia|Rodada|curad|Comprou|desafiou|fugiu|liberado|Área|apareceu|empatado|jornada|encontrou|Reabastecid|reabastecid|foi derrotado|Vitória|rendeu|Evento|Contrato|Giovanni|Arena|Elite|Campeão|Vez de|Mais Apto|duelo|Recebeu|Rocket|Encontro|Pokémon Perdido|Migração|Surto|Promoção|Calmaria|Professor|Premonição|Mochila/;
+const IMPORTA = /falência|₽|★|Prestígio|capturad|evoluiu|Dominado|Insígnia|Rodada|curad|Comprou|desafiou|fugiu|liberado|Área|apareceu|empatado|jornada|encontrou|Reabastecid|reabastecid|foi derrotado|Vitória|rendeu|Evento|Contrato|Giovanni|Arena|Elite|Campeão|Vez de|Mais Apto|duelo|Recebeu|Rocket|Encontro|Pokémon Perdido|Migração|Surto|Promoção|Calmaria|Professor|Premonição|Mochila/;
 
 export function App() {
   const [j, setJ] = useState<Jogo | null>(() => { const x = ler<Jogo>('jogo'); return x && Array.isArray(x.jogadores) && x.pendentes ? x : null; });
@@ -85,6 +85,7 @@ export function App() {
         <span className="chip ins" title="Insígnias">{[0, 1, 2].map((i) => <span key={i}>{j.insignias[i] ? <img src={insigniaUrl(j.insignias[i])} alt={j.insignias[i]} style={{ filter: 'none' }} /> : <img src={insigniaUrl(DADOS.lideres.find((l) => l.nome === j.lideres[i])!.insignia)} alt="" />}</span>)}</span>
         <span className="chip">Rodada {j.rodada} <span className="acoes">{[0, 1, 2].map((i) => <span key={i} className={i < REGRAS.acoesPorTurno - j.acoes ? 'gasta' : ''} />)}</span></span>
         <span className="chip" title="Rendição"><span className="longo">Rendição</span><span className="curto">Rend.</span> <i>{j.rendicao}</i></span>
+        {!!j.pess.falencias && <span className="chip falencia" title="Zerar o dinheiro de novo elimina">Falência {j.pess.falencias}/{REGRAS.ajustes.falenciasParaPerder}</span>}
         <button className="chip ajuda-chip" onClick={() => setTutorial(true)} aria-label="Como jogar">?</button>
         <button className="fim" onClick={() => faz({ t: 'passar' })}>Encerrar<span className="longo"> turno</span></button>
       </header>

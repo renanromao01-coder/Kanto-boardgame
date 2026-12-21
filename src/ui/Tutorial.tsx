@@ -11,6 +11,7 @@ const PAGINAS: Pagina[] = [
       'Modo solo: sobreviva às 3 Áreas, conquiste as 3 Insígnias e vença a Elite para ser Campeão.',
       'Multijogador local (2 a 4, no mesmo celular): quando sobra só 1 treinador com Pokémon de pé, ele é o Treinador Mais Apto. O grupo pode encerrar ali ou continuar até a Elite.',
       'Se todos os seus Pokémon forem nocauteados num confronto, a sua jornada termina.',
+      'Falência: toda vez que o seu dinheiro chega a ₽0 conta 1 falência. Na 2ª, a jornada termina. Sem dinheiro para curar, o Poké Center faz uma Cura de emergência de graça (1 Pokémon até a metade do HP).',
     ],
   },
   {

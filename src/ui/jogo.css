@@ -373,3 +373,4 @@ button.slot:hover,button.slot:focus-visible{box-shadow:0 0 0 .35cqw var(--amar),
 
 .curto{display:none}
 @media (max-width:920px){.hud{gap:5px}.hud .chip{padding:4px 8px;font-size:12px;gap:4px}.hud .longo{display:none}.hud .curto{display:inline}.eu small{display:none}.fim{padding:6px 10px}}
+.chip.falencia{background:#7a1d2c;color:#fff}

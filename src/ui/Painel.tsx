@@ -59,7 +59,7 @@ export function Painel({ j, registro, faz, verCarta, abrirProgresso }: Props) {
               <img src={retratoJogador(p.retrato)} alt="" />
               <div>
                 <div className="linha"><b>{p.nome}{k === j.vez ? ' · vez' : ''}</b><small>{p.fase === 'eliminado' ? 'eliminado' : p.fase === 'campeao' ? 'Campeão' : p.fase === 'elite' ? 'na Elite' : `Área ${p.area}`}</small></div>
-                <small>₽{p.dinheiro} · ★{p.prestigio} · Rendição {p.rendicao} · {p.insignias.map((n) => <img key={n} src={insigniaUrl(n)} alt={n} className="ins-mini" />)}</small>
+                <small>₽{p.dinheiro} · ★{p.prestigio} · Rendição {p.rendicao}{p.pess.falencias ? ` · Falência ${p.pess.falencias}` : ''} · {p.insignias.map((n) => <img key={n} src={insigniaUrl(n)} alt={n} className="ins-mini" />)}</small>
                 <span className="equipe-mini">{p.equipe.map((m) => <span key={m.uid} title={`${m.nome} ${m.hp}/${m.hpMax}`} style={{ opacity: m.hp > 0 ? 1 : 0.35 }}><Sprite id={m.id} size={30} /></span>)}</span>
               </div>
             </div>

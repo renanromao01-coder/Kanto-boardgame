@@ -33,7 +33,7 @@ function passoCombate(j: Jogo): Jogo {
   }
   const melhor = j.equipe.map((m, i) => ({ m, i })).filter(({ m, i }) => i !== c.j && m.hp * 2 > m.hpMax).sort((a, b) => b.m.hp - a.m.hp)[0];
   if (eu.hp * 4 < eu.hpMax && melhor && !c.duelo) { const n = tenta(j, { t: 'trocar', idx: melhor.i }); if (n) return n; }
-  if (eu.hp * 4 < eu.hpMax && c.fugaMin != null && c.fugaMin <= 4) { const n = tenta(j, { t: 'fugir' }); if (n) return n; }
+  if (eu.hp * 4 < eu.hpMax && c.fugaMin != null && c.fugaMin <= 4 && j.dinheiro >= 300) { const n = tenta(j, { t: 'fugir' }); if (n) return n; }
   if (eu.hp * 3 < eu.hpMax) {
     for (const it of ['Super Potion', 'Potion']) if (j.inventario[it]) { const n = tenta(j, { t: 'usarItem', item: it, alvo: c.j, rival }); if (n) return n; }
   }

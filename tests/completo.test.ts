@@ -117,10 +117,36 @@ describe('impasse', () => {
   });
 });
 
+describe('falência (decisão do autor)', () => {
+  it('zerar o dinheiro conta 1 falência; a 2ª elimina', () => {
+    let j = solo();
+    j.dinheiro = 300;
+    j = faz(j, { t: 'centro', alvo: 'equipe' });
+    expect([j.dinheiro, j.pess.falencias, j.fase]).toEqual([0, 1, 'jogando']);
+    j.equipe[0].hp = 1;
+    j = faz(j, { t: 'centro', alvo: 0 }); // cura de emergência não muda o dinheiro: não conta de novo
+    expect(j.pess.falencias).toBe(1);
+    j.dinheiro = 100; j.equipe[0].hp = 1;
+    j = faz(j, { t: 'centro', alvo: 0 });
+    expect(j.fase).toBe('eliminado');
+    expect(j.fim?.tipo).toBe('eliminados');
+  });
+});
+
+describe('falência no fim do turno', () => {
+  it('conta mesmo quando a ação que zerou também passa a vez', () => {
+    let j = multi(2);
+    j.dinheiro = 100; j.acoes = 1; j.equipe[0].hp = 1;
+    j = faz(j, { t: 'centro', alvo: 0 });
+    expect(j.nome).toBe('Bia');
+    expect(jogador(j, 0).pess.falencias).toBe(1);
+  });
+});
+
 describe('Cura de emergência', () => {
   it('sem dinheiro para nenhuma cura, o Centro cura 1 Pokémon até a metade, de graça', () => {
     let j = solo();
-    j.dinheiro = 50; j.equipe[0].hp = 3;
+    j.dinheiro = 50; j.equipe[0].hp = 3; j.pess.falencias = 0;
     expect(() => faz(j, { t: 'centro', alvo: 'equipe' })).toThrow(/custa/);
     j = faz(j, { t: 'centro', alvo: 0 });
     expect([j.equipe[0].hp, j.dinheiro, j.acoes]).toEqual([14, 50, 2]);
