@@ -3,6 +3,7 @@ import { DADOS, multiplicador, TIPO_COR, TIPO_PT, type Tipo } from '../data';
 import { golpeBloqueado, golpesAtuais, podeTrocarVoluntario, tiposAtuais, velocidade } from '../motor/combate';
 import type { Combate as C, Jogo, Lutador, Volatil } from '../motor/estado';
 import { chanceCaptura, type Acao } from '../motor/jogo';
+import { Cenario } from './Cenario';
 import { corHp, IconeItem, retratoLider, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
 
 const ITEM = new Map(DADOS.itens.map((i) => [i.nome, i]));
@@ -176,7 +177,7 @@ export function Combate({ j, fila, faz, fechar }: Props) {
   return (
     <section className={`combate ${aberto ? 'on' : ''}`} aria-label="Confronto">
       <div className={`arena cena-${c.tipo}`} ref={arena}>
-        <div className={`cena ${arte ? 'arte' : ''}`} aria-hidden="true" style={arte ? { backgroundImage: `url(${arte})` } : undefined}><i className="sol" /><i className="nuvem n1" /><i className="nuvem n2" /><i className="nuvem n3" /><i className="morros" /><i className="arvores" /><i className="chao" /><i className="capim" /></div>
+        <div className={`cena ${arte ? 'arte' : ''}`} aria-hidden="true" style={arte ? { backgroundImage: `url(${arte})` } : undefined}>{!arte && <Cenario tipo={c.tipo} />}</div>
         <div className="ordem">{titulo} · {veu === vini ? `VEL ${veu} × ${vini}: empate no D6` : veu > vini ? `Você age primeiro · VEL ${veu} × ${vini}` : `Adversário age primeiro · VEL ${vini} × ${veu}`}</div>
         <button className="ajuda" onClick={() => setPainel('ajuda')} aria-label="Como funciona o combate">?</button>
         <div className="plataforma pi" /><div className="plataforma pj" />

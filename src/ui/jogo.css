@@ -282,32 +282,11 @@ button.slot:hover,button.slot:focus-visible{box-shadow:0 0 0 .35cqw var(--amar),
 
 /* ---------- cenário do combate ---------- */
 .arena{border-radius:0 0 18px 18px;isolation:isolate}
-.cena{position:absolute;inset:0;z-index:-1;overflow:hidden;background:
-  linear-gradient(180deg,#5fb8f2 0%,#9fd8ff 38%,#d9f1ff 55%)}
-.cena i{position:absolute;display:block}
-.cena .sol{right:16%;top:8%;width:12vh;height:12vh;border-radius:50%;background:radial-gradient(circle,#fff9d6 0 35%,#fff3a8 36% 55%,#fff3a800 70%)}
-.cena .nuvem{height:5.5vh;border-radius:999px;background:#fff;opacity:.92;box-shadow:2.2vh -1.6vh 0 .4vh #fff,5vh -.6vh 0 0 #fff,-2.4vh -.8vh 0 -.3vh #fff;animation:vento 60s linear infinite}
-.cena .n1{width:16vh;left:8%;top:12%}.cena .n2{width:11vh;left:46%;top:6%;animation-duration:85s;opacity:.8}.cena .n3{width:13vh;left:70%;top:20%;animation-duration:70s;opacity:.7}
-@keyframes vento{from{translate:-30vw 0}to{translate:110vw 0}}
-.cena .morros{left:-5%;right:-5%;top:34%;height:22%;background:
-  radial-gradient(60% 120% at 18% 100%,#7cc6a0 0 60%,transparent 61%),
-  radial-gradient(55% 140% at 62% 100%,#6dbb93 0 60%,transparent 61%),
-  radial-gradient(50% 110% at 95% 100%,#86cfa8 0 60%,transparent 61%)}
-.cena .arvores{left:0;right:0;top:45%;height:12%;background:
-  radial-gradient(circle at 50% 70%,#3f9a4c 0 46%,transparent 48%) 0 100%/7vh 9vh repeat-x,
-  radial-gradient(circle at 50% 70%,#2f8540 0 46%,transparent 48%) 3.5vh 100%/7vh 7vh repeat-x}
-.cena .chao{left:0;right:0;top:55%;bottom:0;background:
-  repeating-linear-gradient(90deg,#0000 0 46px,#ffffff10 46px 48px),
-  linear-gradient(180deg,#9ad66d 0%,#7fc457 45%,#69ae45 100%)}
-.cena .capim{left:0;right:0;bottom:0;height:16%;background:
-  linear-gradient(135deg,#4f9c35 25%,#0000 25%) 0 0/18px 18px,
-  linear-gradient(225deg,#4f9c35 25%,#0000 25%) 0 0/18px 18px;opacity:0}
-.cena-selvagem .cena .capim{opacity:.9}
-.cena-selvagem .cena .chao{background:repeating-linear-gradient(90deg,#0000 0 46px,#ffffff10 46px 48px),linear-gradient(180deg,#8fce63 0%,#6db64b 50%,#4f9c35 100%)}
-.cena-ginasio .cena{background:linear-gradient(180deg,#5a5f74 0%,#7d8399 50%,#9aa0b5 56%)}
-.cena-ginasio .cena .sol,.cena-ginasio .cena .nuvem,.cena-ginasio .cena .morros,.cena-ginasio .cena .arvores{display:none}
-.cena-ginasio .cena .chao{background:repeating-linear-gradient(90deg,#0000 0 60px,#0000001a 60px 62px),repeating-linear-gradient(0deg,#0000 0 30px,#0000001a 30px 32px),linear-gradient(180deg,#c9b48a,#a89068)}
-.plataforma{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#c9e8a6 0 30%,#8fcb66 55%,#5f9f3e 72%,#0000 74%);box-shadow:0 1.2vh 0 -0.4vh #3d7a2933}
+.cena{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#9fd8ff}
+.cenario{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cenario .nuvens{animation:vento 90s linear infinite alternate}
+@keyframes vento{from{transform:translateX(-4%)}to{transform:translateX(6%)}}
+.plataforma{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 42%,#d4efb1 0 38%,#a3d77a 60%,#6eae4b 70%,#0000 71%)}
 .cena-ginasio .plataforma{background:radial-gradient(ellipse at 50% 40%,#f1e6c8 0 30%,#d6c49a 55%,#a68f61 72%,#0000 74%)}
 .plataforma.pi{right:3%;top:30%;width:36%;height:15%}
 .plataforma.pj{left:0;bottom:3%;width:44%;height:17%}
