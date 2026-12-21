@@ -54,6 +54,43 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
 .txt td{border-top:.15cqw solid #d9c9a3;padding:.3cqw;font-weight:800;color:#3e2e18}
 .slot{position:absolute;border-radius:6%;background:#fbf3dc;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px #0003}
 .slot .sp{width:96%;height:96%}
+button.slot{cursor:pointer;transition:transform .15s}button.slot:active{transform:scale(.96)}
+button.slot:hover,button.slot:focus-visible{box-shadow:0 0 0 .35cqw var(--amar),0 .4cqw 0 #0003;outline:0}
+.slot.tre{background:linear-gradient(#fff8e6 0 64%,#e9dcbc 64%)}
+.cTre{position:absolute;inset:0;display:grid;grid-template-rows:64% 36%}
+.cTre img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;padding:6% 8% 0;filter:drop-shadow(0 .25cqw 0 #0002)}
+.cPks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:0 3%}
+.cPks .sp{width:100%;aspect-ratio:1;height:auto}
+.cPks .sp.off{filter:grayscale(1) opacity(.45)}
+.slot.sel i{position:absolute;left:8%;right:8%;bottom:5%;height:6%;border-radius:9px;background:var(--hp)}
+.cItem{width:70%!important;height:70%!important;object-fit:contain}
+/* carta em destaque */
+.destaque{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:12px;background:#0b0a10cc;backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+.destaque.on{opacity:1;pointer-events:auto}
+.cartao{width:min(600px,100%);max-height:100%;overflow-y:auto;background:#fff8e6;color:#2b2012;border-radius:18px;box-shadow:0 0 0 4px #c9a96a,0 20px 60px #000a;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);transform-origin:center;transition:transform .42s cubic-bezier(.2,.9,.25,1)}
+.cartao .foto{background:radial-gradient(circle at 50% 40%,#fff 0,#f1e3bd 70%);display:grid;place-items:center;padding:10px;border-radius:18px 0 0 18px}
+.cartao .foto img{width:150px;height:150px;object-fit:contain;image-rendering:pixelated}
+.cartao .foto .sp{width:150px;height:150px}
+.cartao .foto{position:sticky;top:0;align-self:start;height:100%;min-height:200px}
+.cartao .dados{padding-bottom:0}
+.cartao .pkl small{line-height:1.3}
+.cartao .dados{padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.cartao h3{margin:0;font:900 19px Rubik,sans-serif}
+.cartao .classe{font-size:12px;color:#7a6440;font-weight:700}
+.cartao .pkl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;background:#f3e6c4;border-radius:10px;padding:5px 8px}
+.cartao .pkl .sp{width:44px;height:44px}
+.cartao .pkl.off{opacity:.5}
+.cartao .pkl b{font-size:13px}.cartao .pkl small{display:block;font-size:11.5px;color:#5b4a30}
+.cartao .golpe2{font-size:12px;background:#f3e6c4;border-radius:9px;padding:5px 8px}
+.cartao .golpe2 b{font-size:12.5px}
+.cartao .tags{display:flex;gap:4px;flex-wrap:wrap}
+.cartao .mini2{font-size:11.5px;color:#5b4a30}
+.cartao .mini2 table{width:100%;border-collapse:collapse}.cartao .mini2 td,.cartao .mini2 th{padding:3px 4px;border-top:1px solid #e3d2a8;text-align:left}
+.cartao .mini2 tr.agora td{font-weight:800;color:#2b2012;background:#ffe9a6}
+.cartao .botoes{display:flex;gap:8px;margin-top:4px;position:sticky;bottom:-12px;background:linear-gradient(#fff8e600,#fff8e6 30%);padding:10px 0 12px}
+.cartao .botoes button{flex:1;border-radius:11px;padding:10px;font-weight:800}
+.cartao .botoes .p{background:var(--verm);color:#fff}.cartao .botoes .s{background:#e6d6ae;color:#2b2012}
+@media (max-width:520px){.cartao{grid-template-columns:minmax(0,1fr)}.cartao .foto{border-radius:18px 18px 0 0}}
 .slot img{width:78%;height:78%;object-fit:contain}
 .slot img[src*='treinadores'],.acao img[src*='treinadores'],.eu img{image-rendering:pixelated}
 .slot .mini{position:absolute;right:2%;bottom:2%;width:42%;height:42%;background-color:#e7f0d9;border-radius:30%}
@@ -88,7 +125,7 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
 .acao img,.acao .sp{width:36px;height:36px;object-fit:contain}
 .acao b{display:block;font-size:13px}.acao small{color:var(--mut);font-size:11.5px}
 .acao .custo{font-weight:800;font-size:12px;background:var(--azul);color:#fff;border-radius:8px;padding:5px 8px;white-space:nowrap}
-.acao[disabled]{opacity:.55}.acao[disabled] .custo{background:#555}
+.acao[disabled],.acao[aria-disabled=true]{opacity:.6}.acao[disabled] .custo,.acao[aria-disabled=true] .custo{background:#555}
 .tabela{overflow-x:auto}
 .tabela table{width:100%;border-collapse:collapse;font-size:12px}
 .tabela th{color:var(--mut);font-weight:600;text-align:left;padding:4px 6px}
@@ -272,6 +309,7 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
 </section>
 
 <section class="evo" id="evo" aria-label="Progressão"></section>
+<div class="destaque" id="destaque" role="dialog" aria-modal="true" aria-label="Carta em destaque"></div>
 <div class="nota">Prévia com dados de exemplo · não é o jogo final</div>
 
 <script>
@@ -324,12 +362,24 @@ const ZONAS = {
   rota2: { nome: 'Rota 2', ic: 'treinadores/hiker.png', r: B(690, 1150, 1310, 1500), sub: '3 treinadores na Rota' },
   cap2: { nome: 'Área de Captura 2', ic: item('great-ball'), r: B(1410, 1170, 2040, 1535), sub: 'ninguém à vista · 3 treinadores no caminho (Rota 2)', livre: '1ª ida livre<br>3 treinadores no caminho', ey: 1250 },
 };
-const TREIN1 = [
-  { nome: 'Jovem 1', img: 'youngster', poke: 16, din: 150, est: 1 },
-  { nome: 'Pescador 5', img: 'fisherman', poke: 46, din: 200, est: 1 },
-  null,
-];
-const TREIN2 = [{ nome: 'Campista 4', img: 'camper', poke: 56, din: 150, est: 1 }, { nome: 'Explorador 9', img: 'hiker', poke: 69, din: 200, est: 1 }, { nome: 'Marinheiro 6', img: 'sailor', poke: 43, din: 150, est: 1 }];
+// ---------- cartas (dados reais do banco, pacote de Brock) ----------
+const PK = (id, nome, hp, vel, tipos, golpe, tg, efeito) => ({ id, nome, hp, vel, tipos, golpe, tg, efeito });
+const TRE = {
+  'Jovem 1': { img: 'youngster', classe: 'Treinador', rec: [[150, 1], [250, 2], [400, 3]], pk: [PK(16, 'Pidgey', 27, 5, ['normal', 'flying'], 'Gust', 'normal', '5 de dano; sem efeito adicional.'), PK(32, 'Nidoran♂', 28, 5, ['poison'], 'Poison Sting', 'poison', '5 de dano. Role 1D6; com 5+, aplica Veneno.'), PK(43, 'Oddish', 29, 3, ['grass', 'poison'], 'Acid', 'poison', '6 de dano; sem efeito adicional.')] },
+  'Pescador 5': { img: 'fisherman', classe: 'Veterano', rec: [[200, 1], [300, 2], [450, 3]], pk: [PK(46, 'Paras', 30, 3, ['bug', 'grass'], 'Slash', 'normal', '7 de dano; sem efeito adicional.'), PK(41, 'Zubat', 25, 7, ['poison', 'flying'], 'Bite', 'normal', '6 de dano; sem efeito adicional.'), PK(39, 'Jigglypuff', 42, 3, ['normal'], 'Double Slap', 'normal', '7 de dano; sem efeito adicional.')] },
+  'Campista 4': { img: 'camper', classe: 'Veterano', rec: [[200, 1], [300, 2], [450, 3]], pk: [PK(56, 'Mankey', 30, 7, ['fighting'], 'Karate Chop', 'normal', '7 de dano; sem efeito adicional.'), PK(69, 'Bellsprout', 28, 4, ['grass', 'poison'], 'Acid', 'poison', '5 de dano. Role 1D6; com 5+, aplica Veneno.'), PK(66, 'Machop', 31, 4, ['fighting'], 'Karate Chop', 'normal', '7 de dano; sem efeito adicional.')] },
+  'Explorador 17': { img: 'hiker', classe: 'Veterano', rec: [[200, 1], [300, 2], [450, 3]], pk: [PK(46, 'Paras', 30, 3, ['bug', 'grass'], 'Slash', 'normal', '7 de dano; sem efeito adicional.'), PK(41, 'Zubat', 25, 7, ['poison', 'flying'], 'Bite', 'normal', '6 de dano; sem efeito adicional.'), PK(39, 'Jigglypuff', 42, 3, ['normal'], 'Double Slap', 'normal', '7 de dano; sem efeito adicional.')] },
+  'Marinheiro 6': { img: 'sailor', classe: 'Veterano', rec: [[250, 2], [350, 3], [500, 4]], pk: [PK(43, 'Oddish', 29, 3, ['grass', 'poison'], 'Acid', 'poison', '6 de dano; sem efeito adicional.'), PK(50, 'Diglett', 22, 8, ['ground'], 'Dig', 'ground', '8 de dano; sem efeito adicional.'), PK(25, 'Pikachu', 27, 9, ['electric'], 'Thunder Shock', 'electric', '6 de dano. Role 1D6; com 5+, aplica Paralisia.')] },
+};
+const SEL = {
+  19: { ass: 'Quick Attack', nome: 'Rattata', hp: 25, vel: 7, tipos: ['normal'], est: 'Básico', golpes: [['Tackle', 'normal', '5 de dano; sem efeito adicional.'], ['Quick Attack', 'normal', '5 de dano e possui Prioridade.'], ['Hyper Fang', 'normal', '7 de dano; sem efeito adicional.'], ['Tail Whip', 'normal', 'Não causa dano. O próximo dano sofrido pelo alvo aumenta em 3.']], prog: '2 KOs → Raticate ou Domínio' },
+  10: { ass: 'Tackle', nome: 'Caterpie', hp: 22, vel: 3, tipos: ['bug'], est: 'Básico', golpes: [['Tackle', 'normal', '4 de dano; sem efeito adicional.'], ['String Shot', 'bug', 'Não causa dano. Reduz a VEL do alvo em 3 até o fim do confronto.']], prog: 'Participar de 1 vitória → Metapod ou Domínio' },
+  43: { ass: 'Absorb', nome: 'Oddish', hp: 29, vel: 3, tipos: ['grass', 'poison'], est: 'Básico', golpes: [['Absorb', 'grass', '5 de dano; sem efeito adicional.'], ['Poison Powder', 'poison', 'Não causa dano. Role 1D6; com 4+, aplica Veneno.'], ['Sleep Powder', 'grass', 'Não causa dano. Role 1D6; com 4+, aplica Sono.'], ['Acid', 'poison', '6 de dano; sem efeito adicional.']], prog: 'Aplicar 2 status → Gloom ou Domínio' },
+};
+const ONIX = { nome: 'Onix', hp: 48, vel: 4, tipos: ['rock', 'ground'], golpes: [['Rock Throw', 'rock', '7 de dano; sem efeito adicional.'], ['Bind', 'normal', '4 de dano; o alvo não pode trocar até o fim da próxima ação dele.'], ['Screech', 'normal', 'Não causa dano; o próximo golpe que causar dano ao alvo recebe +3.'], ['Rock Slide', 'rock', '9 de dano; sem efeito adicional.']] };
+const ITEM_INFO = { potion: ['Potion', 150, 'Recupera 10 HP de um Pokémon.', 'Fora do confronto (1 ação) ou no confronto (gasta a vez).'], 'poke-ball': ['Poké Ball', 150, 'Captura Pokémon básicos.', 'Na tentativa de captura; é gasta mesmo se falhar.'], 'great-ball': ['Great Ball', 300, 'Captura básicos e de 2º estágio, com chance melhor.', 'Na tentativa de captura; é gasta mesmo se falhar.'] };
+const TREIN1 = ['Jovem 1', 'Pescador 5', null];
+const TREIN2 = ['Campista 4', 'Explorador 17', 'Marinheiro 6'];
 const V = {
   r1: [B(193, 288, 313, 462), B(333, 288, 455, 462), B(473, 288, 595, 462)],
   r2: [B(862, 1275, 980, 1440), B(995, 1275, 1115, 1440), B(1130, 1275, 1250, 1440)],
@@ -339,12 +389,23 @@ const V = {
   mart: [B(1543, 862, 1668, 1010), B(1688, 862, 1812, 1010), B(1832, 862, 1955, 1010)],
 };
 const SLOTS = [
-  ...TREIN1.map((t, i) => t && { r: V.r1[i], img: `treinadores/${t.img}.png`, mini: t.poke }),
-  ...TREIN2.map((t, i) => ({ r: V.r2[i], img: `treinadores/${t.img}.png`, mini: t.poke })),
-  ...[19, 10, 43].map((id, i) => ({ r: V.c1[i], sp: id, hp: true })),
-  { r: B(1425, 345, 1572, 490), img: 'treinadores/brock.png' }, { r: V.gin[0], sp: 95 },
-  ...['potion', 'poke-ball', 'great-ball'].map((n, i) => ({ r: V.mart[i], img: item(n) })),
+  ...TREIN1.map((t, i) => t && { r: V.r1[i], c: ['tre', t] }),
+  ...TREIN2.map((t, i) => ({ r: V.r2[i], c: ['tre', t] })),
+  ...[19, 10, 43].map((id, i) => ({ r: V.c1[i], c: ['sel', id] })),
+  { r: B(1425, 345, 1572, 490), c: ['lider'] }, { r: V.gin[0], c: ['onix'] },
+  ...['potion', 'poke-ball', 'great-ball'].map((n, i) => ({ r: V.mart[i], c: ['item', n] })),
 ].filter(Boolean);
+/** Conteúdo da carta no espaço do tabuleiro */
+function miniCarta([tipo, k]) {
+  if (tipo === 'tre') {
+    const t = TRE[k];
+    return `<div class="cTre"><img src="treinadores/${t.img}.png" alt=""><div class="cPks">${t.pk.map((p, i) => `<span class="sp ${i ? 'off' : ''}" style="${sp(p.id)}"></span>`).join('')}</div></div>`;
+  }
+  if (tipo === 'sel') return `<div class="sp" style="${sp(k)}"></div><i></i>`;
+  if (tipo === 'lider') return `<div class="cTre"><img src="treinadores/brock.png" alt=""></div>`;
+  if (tipo === 'onix') return `<div class="sp" style="${sp(95)}"></div>`;
+  return `<img class="cItem" src="${item(k)}" alt="">`;
+}
 // textos desenhados por cima da arte (nítidos em qualquer tela)
 const T = (r, html, cls = '') => ({ r, html, cls });
 const tabelaMapa = (cab, linhas) => `<table><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr>${linhas.map((l) => `<tr>${l.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
@@ -365,7 +426,7 @@ const TEXTOS = [
   T(B(72, 1255, 202, 1398), 'TREINA-<br>DORES DA<br>ARENA', 'rot'), T(B(437, 1250, 572, 1398), 'RECOM-<br>PENSAS', 'rot'),
   T(B(72, 1413, 570, 1580), tabelaMapa(['Etapa', '★ mín.', 'Entrada', 'Prêmio'], [['I', '2', '₽200', '₽300+ e carta'], ['II', '5', '₽300', '₽500+ e carta'], ['III', '8', '₽400', '₽750+ e carta']]), 'tab'),
 ];
-const quadro = (alvos) => `<div class="quadro"></div>${TEXTOS.map((t) => `<div class="txt ${t.cls}" style="${pc(t.r)}">${t.html}</div>`).join('')}${SLOTS.map((s) => `<div class="slot ${s.hp ? 'hp' : ''}" style="${pc(s.r)}">${s.sp ? `<div class="sp" style="${sp(s.sp)}"></div>` : `<img src="${s.img}" alt="">`}${s.mini ? `<div class="mini sp" style="${sp(s.mini)}"></div>` : ''}${s.hp ? '<i></i>' : ''}</div>`).join('')}
+const quadro = (alvos) => `<div class="quadro"></div>${TEXTOS.map((t) => `<div class="txt ${t.cls}" style="${pc(t.r)}">${t.html}</div>`).join('')}${SLOTS.map((s, i) => `<${alvos ? 'div' : 'button'} class="slot ${s.c[0]}" data-c="${i}" style="${pc(s.r)}">${miniCarta(s.c)}</${alvos ? 'div' : 'button'}>`).join('')}
   ${alvos ? Object.entries(ZONAS).map(([k, z]) => `<button class="alvo" data-z="${k}" aria-label="${z.nome}" style="${pc(z.r)}"></button>${z.trava || z.livre ? `<span class="etq ${z.trava ? 'trava' : 'livre'}" style="left:${((z.r[0] + z.r[2] / 2) / W) * 100}%;top:${(z.ey / H) * 100}%">${z.trava ?? z.livre}</span>` : ''}`).join('') + '<img class="voce" id="voce" src="treinadores/red.png" alt="Você">' : ''}`;
 $('#mapa').innerHTML = quadro(true);
 function ajustaMapa() {
@@ -399,6 +460,59 @@ document.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba 
 pintaPainel();
 const anota = (t) => { registro.unshift(['R5', t]); if (aba === 'registro') pintaPainel(); };
 
+// ---------- carta em destaque ----------
+const tpChip = (t) => `<span class="tp" style="background:${COR[t]}">${PT[t]}</span>`;
+function cartaHtml([tipo, k]) {
+  if (tipo === 'tre') {
+    const t = TRE[k];
+    return `<div class="foto"><img src="treinadores/${t.img}.png" alt=""></div><div class="dados">
+      <div><h3>${k}</h3><div class="classe">${t.classe} da Rota · golpe automático ☆</div></div>
+      ${t.pk.map((p, i) => `<div class="pkl ${i ? 'off' : ''}"><span class="sp" style="${sp(p.id)}"></span><div><b>${p.nome}</b> <span class="tags" style="display:inline-flex">${p.tipos.map(tpChip).join('')}</span>
+        <small>HP ${p.hp} · VEL ${p.vel} · ☆ ${p.golpe} (${PT[p.tg]}): ${p.efeito}</small>
+        <small>${i === 0 ? 'Entra na Área 1, 2 e 3' : `Entra a partir da Área ${i + 1}`}</small></div></div>`).join('')}
+      <div class="mini2"><table><tr><th>Área</th><th>Pokémon</th><th>Prêmio</th></tr>${t.rec.map((r, i) => `<tr class="${i === 0 ? 'agora' : ''}"><td>${['I', 'II', 'III'][i]}</td><td>${i + 1}</td><td>₽${r[0]} e +${r[1]}★</td></tr>`).join('')}</table></div>
+      <div class="botoes"><button class="s" data-fechar>Fechar</button><button class="p" ${k === 'Jovem 1' ? 'data-lutar2' : ''}>Enfrentar · 1 ação</button></div></div>`;
+  }
+  if (tipo === 'sel' || tipo === 'onix') {
+    const p = tipo === 'onix' ? ONIX : SEL[k];
+    const id = tipo === 'onix' ? 95 : k;
+    return `<div class="foto"><span class="sp" style="${sp(id)}"></span></div><div class="dados">
+      <div><h3>${p.nome}</h3><div class="tags">${p.tipos.map(tpChip).join('')}</div></div>
+      <div class="hpbar" style="background:#0002;height:9px"><i style="width:100%"></i></div>
+      <div class="mini2"><b>HP ${p.hp}/${p.hp}</b> · VEL ${p.vel}${p.est ? ` · ${p.est}: captura com qualquer Ball` : ' · Pokémon do Líder: não pode ser capturado'}</div>
+      ${p.golpes.map(([n, t, e]) => `<div class="golpe2"><b>${n === p.ass ? '☆ ' : ''}${n}</b> <span class="tp" style="background:${COR[t]}">${PT[t]}</span><br>${e}</div>`).join('')}
+      <div class="mini2">${p.ass ? `Selvagem: ataca sempre com <b>☆ ${p.ass}</b>. Se capturar, você usa os 4 golpes.` : 'Brock escolhe o melhor golpe a cada vez (IA estratégica).'}</div>
+      ${p.prog ? `<div class="mini2">Evolução: ${p.prog}</div>` : ''}
+      <div class="botoes"><button class="s" data-fechar>Fechar</button>${p.est ? '<button class="p" disabled style="opacity:.5">Enfrentar · Rota bloqueada</button>' : ''}</div></div>`;
+  }
+  if (tipo === 'lider') return `<div class="foto"><img src="treinadores/brock.png" alt=""></div><div class="dados"><div><h3>Brock</h3><div class="classe">Líder do Ginásio · Rock/Ground</div></div>
+      ${['Onix', 'Geodude', 'Graveler'].map((n, i) => `<div class="pkl ${i ? 'off' : ''}"><span class="sp" style="${sp([95, 74, 75][i])}"></span><div><b>${n}</b><small>${i === 0 ? 'Usado na Área 1' : `Entra a partir da Área ${i + 1}`}</small></div></div>`).join('')}
+      <div class="mini2">Taxa ₽300 · exige 4★ · sem fuga, só a Rendição.</div><div class="botoes"><button class="s" data-fechar>Fechar</button></div></div>`;
+  const [n, v, e, q] = ITEM_INFO[k];
+  return `<div class="foto"><img src="${item(k)}" alt="" style="image-rendering:auto;max-width:110px"></div><div class="dados"><div><h3>${n}</h3><div class="classe">Poké Mart · ₽${v}</div></div>
+    <div class="golpe2">${e}</div><div class="mini2">${q}</div><div class="botoes"><button class="s" data-fechar>Fechar</button><button class="p">Comprar · ₽${v}</button></div></div>`;
+}
+function destaca(c, origem) {
+  const d = $('#destaque');
+  d.innerHTML = `<div class="cartao">${cartaHtml(c)}</div>`;
+  d.classList.add('on');
+  const cart = d.firstElementChild;
+  if (origem) {
+    const o = origem.getBoundingClientRect(); const f = cart.getBoundingClientRect();
+    cart.style.transition = 'none';
+    cart.style.transform = `translate(${o.left + o.width / 2 - (f.left + f.width / 2)}px, ${o.top + o.height / 2 - (f.top + f.height / 2)}px) scale(${Math.max(0.15, o.width / f.width)})`;
+    cart.getBoundingClientRect();
+    cart.style.transition = '';
+    cart.style.transform = 'none';
+  }
+  d.querySelectorAll('[data-fechar]').forEach((b) => (b.onclick = () => d.classList.remove('on')));
+  const l = d.querySelector('[data-lutar2]');
+  if (l) l.onclick = () => { d.classList.remove('on'); sai(); setTimeout(entraCombate, 420); };
+}
+$('#destaque').addEventListener('click', (e) => { if (e.target.id === 'destaque') e.currentTarget.classList.remove('on'); });
+$('#janela').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) destaca(SLOTS[Number(b.dataset.c)].c, b); });
+$('#info').addEventListener('click', (e) => { const b = e.target.closest('[data-ver]'); if (b) { const [t, k] = b.dataset.ver.split(':'); destaca([t, Number(k)], b); } });
+
 // ---------- dentro de um local: ilustração ampliada + o que dá para fazer + valores ----------
 const tabela = (cab, linhas, agora = 0) => `<div class="tabela"><table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map((l, i) => `<tr class="${i === agora ? 'agora' : ''}">${l.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const acao = (ic, titulo, sub, custo, extra = '') => `<button class="acao" ${extra}>${ic}<span><b>${titulo}</b><small>${sub}</small></span><span class="custo">${custo}</span></button>`;
@@ -406,13 +520,17 @@ const icImg = (src) => `<img src="${src}" alt="">`;
 const icSp = (id) => `<span class="sp" style="${sp(id)}"></span>`;
 const regras = (lis) => `<ul class="regras">${lis.map((l) => `<li>${l}</li>`).join('')}</ul>`;
 const bloco = (t, h) => `<div class="bloco"><h4>${t}</h4>${h}</div>`;
-const rota = (lista) => bloco('O que fazer aqui', lista.map((t) => (t ? acao(icImg(`treinadores/${t.img}.png`), `Enfrentar ${t.nome}`, `Usa ${t.nomePoke ?? ''}<span class="sp" style="display:inline-block;width:20px;height:20px;vertical-align:middle;${sp(t.poke)}"></span> · vale ₽${t.din} e +${t.est}★`, '1 ação', t.nome === 'Jovem 1' ? 'data-lutar' : '') : acao('<span></span>', 'Vaga vazia', 'Volta na rodada 7 (a cada 3 rodadas)', '—', 'disabled'))).join(''))
+const rota = (lista) => bloco('O que fazer aqui', lista.map((n) => {
+  if (!n) return acao('<span></span>', 'Vaga vazia', 'Volta na rodada 7 (a cada 3 rodadas)', '—', 'disabled');
+  const t = TRE[n]; const p = t.pk[0];
+  return acao(icImg(`treinadores/${t.img}.png`), `Enfrentar ${n}`, `Usa ${p.nome} (HP ${p.hp}, ${p.golpe}) · vale ₽${t.rec[0][0]} e +${t.rec[0][1]}★`, '1 ação', n === 'Jovem 1' ? 'data-lutar' : '');
+}).join('') + '<small style="color:var(--mut)">Toque na carta do treinador para ver os Pokémon dele.</small>')
   + bloco('Valores por Área', tabela(['Área', 'Treinador usa', 'Prêmio', 'Prestígio'], [['I', '1 Pokémon', '₽150–300', '+1 a 2★'], ['II', '2 Pokémon', '₽250–450', '+2 a 3★'], ['III', '3 Pokémon', '₽400–600', '+3 a 4★']]))
   + bloco('Regras', regras(['Fugir no confronto: 4+ no D6.', 'Vencer os 3 treinadores libera a área de captura desta Rota.', 'Vagas vazias recebem treinador novo a cada 3 rodadas.']));
 const LOCAIS = {
   rota1: () => rota(TREIN1),
   rota2: () => rota(TREIN2),
-  cap1: () => bloco('O que fazer aqui', acao(icImg(item('poke-ball')), 'Explorar', 'Revela 1 selvagem e você enfrenta', '1 ação', 'disabled') + [19, 10, 43].map((id) => acao(icSp(id), `Enfrentar ${{ 19: 'Rattata', 10: 'Caterpie', 43: 'Oddish' }[id]}`, 'À vista · HP cheio', '1 ação', 'disabled')).join('') + '<small style="color:var(--mut)">Bloqueado: ainda há <b style="color:var(--amar)">2 treinadores no caminho</b> (Rota 1). A 1ª ida livre já foi usada.</small>')
+  cap1: () => bloco('O que fazer aqui', acao(icImg(item('poke-ball')), 'Explorar', 'Revela 1 selvagem e você enfrenta', '1 ação', 'disabled') + [19, 10, 43].map((id) => acao(icSp(id), `Enfrentar ${SEL[id].nome}`, `HP ${SEL[id].hp}/${SEL[id].hp} · VEL ${SEL[id].vel} · ataca com ${SEL[id].ass}`, '1 ação', `aria-disabled="true" data-ver="sel:${id}"`)).join('') + '<small style="color:var(--mut)">Bloqueado: ainda há <b style="color:var(--amar)">2 treinadores no caminho</b> (Rota 1). A 1ª ida livre já foi usada.</small>')
     + capturaValores(),
   cap2: () => bloco('O que fazer aqui', acao(icImg(item('great-ball')), 'Explorar', '1ª ida livre: passa pelos 3 treinadores da Rota 2 sem lutar', '1 ação') + '<small style="color:var(--mut)">Depois da 1ª ida, é preciso vencer os <b style="color:var(--amar)">3 treinadores no caminho</b>.</small>') + capturaValores(),
   gin: () => bloco('O que fazer aqui', acao(icImg('treinadores/brock.png'), 'Desafiar Brock', 'Faltam 1★ de Prestígio · usa Onix', '1 ação + ₽300', 'disabled'))
