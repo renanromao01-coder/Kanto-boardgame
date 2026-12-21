@@ -26,7 +26,7 @@ describe('Progressão e Domínio', () => {
     }
   });
 
-  it('Charmander: 2 KOs liberam Evoluir OU Dominar; Evoluir mantém o dano sofrido e zera o progresso', () => {
+  it('Charmander: 2 KOs liberam Evoluir OU Dominar; Evoluir enche o HP e zera o progresso', () => {
     let j = jogo();
     const m = j.equipe[0];
     expect(() => acao(j, { t: 'evoluir', idx: 0, para: 5 })).toThrow(/ainda não cumpriu/);
@@ -35,7 +35,7 @@ describe('Progressão e Domínio', () => {
     expect(progresso(j, 0)!.metas).toEqual([{ rotulo: 'KOs', atual: 2, alvo: 2 }]);
     j = acao(j, { t: 'evoluir', idx: 0, para: 5 });
     const e = j.equipe[0];
-    expect([e.nome, e.hp, e.hpMax, e.hist.length]).toEqual(['Charmeleon', carta(5).hp - 5, carta(5).hp, 0]);
+    expect([e.nome, e.hp, e.hpMax, e.hist.length]).toEqual(['Charmeleon', carta(5).hp, carta(5).hp, 0]);
     expect(j.acoes).toBe(3); // não gasta ação
   });
 
@@ -45,7 +45,7 @@ describe('Progressão e Domínio', () => {
     j = acao(j, { t: 'dominar', idx: 0 });
     const m = j.equipe[0];
     const d = lerDominado(4);
-    expect([m.dominado, m.hpMax, m.vel]).toEqual([true, d.hp, d.vel]);
+    expect([m.dominado, m.hp, m.hpMax, m.vel]).toEqual([true, d.hp, d.hp, d.vel]);
     expect(progresso(j, 0)).toBeNull();
     expect(() => acao(j, { t: 'evoluir', idx: 0, para: 5 })).toThrow(/Dominado/);
   });

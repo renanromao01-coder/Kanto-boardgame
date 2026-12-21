@@ -325,10 +325,10 @@ export function progresso(j: Jogo, idx: number): Condicao | null {
   return condicao(m, carta(m.id).progressao.condicao);
 }
 
-/** Troca a carta mantendo o dano sofrido (HP perdido continua perdido) */
+/** Decisão do autor (21/12/2026): ao Evoluir ou Dominar, o HP enche no máximo da carta nova */
 function trocaHp(m: Membro, novoMax: number) {
-  if (m.hp > 0) m.hp = Math.max(1, Math.min(novoMax, m.hp + (novoMax - m.hpMax)));
   m.hpMax = novoMax;
+  m.hp = novoMax;
 }
 
 function progredir(j: Jogo, a: Extract<Acao, { t: 'evoluir' | 'dominar' }>) {

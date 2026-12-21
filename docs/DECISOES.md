@@ -109,7 +109,7 @@ O robô é simples (não troca de Pokémon pelo tipo nem usa bem os golpes de st
 As 151 condições estão em `src/motor/progressao.ts`. Elas são calculadas a partir de um registro do que cada Pokémon fez em cada confronto.
 
 1. **Quando:** Evoluir e Dominar podem ser feitos a qualquer momento fora do confronto e não gastam ação.
-2. **HP na troca de carta:** o dano sofrido continua; se faltavam 5 HP, continua faltando 5 na carta nova.
+2. **HP na troca de carta (decisão do autor, 21/12/2026):** ao Evoluir ou Dominar, o HP enche até o máximo da carta nova. O status continua.
 3. **Progresso:** zera ao evoluir ("o progresso de uma carta anterior não passa para a seguinte").
 4. **Vitória:** só conta derrotar o adversário. Captura e fuga não contam. O Pokémon precisa ter entrado no confronto e terminado de pé.
 5. **KO:** fica com o Pokémon cujo golpe derrubou o alvo.

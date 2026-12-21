@@ -299,8 +299,8 @@ function pintaPainel() {
     return `<div class="membro"><div class="sp" style="${sp(p.id)}"></div><div>
       <div class="linha"><b>${p.nome}</b><span>${p.st ? `<span class="st ${p.st}">${p.st === 'veneno' ? 'ENV' : 'PAR'}</span> ` : ''}<small>${p.hp}/${p.max}</small></span></div>
       <div class="hpbar"><i style="width:${pct}%;background:${hpCor(pct)}"></i></div>
-      <div class="missao">→ ${p.prox}: ${rot} ${at}/${al}<span class="bar"><i style="width:${(at / al) * 100}%"></i></span></div>
-      ${at >= al ? `<div class="pronto"><button data-evo="${i}">Evoluir</button><button data-evo="${i}">Dominar</button></div>` : ''}
+      ${p.prox === 'linha encerrada' ? '<div class="missao" style="color:#b9a6ff">Dominado · linha evolutiva encerrada</div>' : `<div class="missao">→ ${p.prox}: ${rot} ${at}/${al}<span class="bar"><i style="width:${(at / al) * 100}%"></i></span></div>`}
+      ${at >= al && p.prox !== 'linha encerrada' ? `<div class="pronto"><button data-evo="${i}">Evoluir</button><button data-evo="${i}">Dominar</button></div>` : ''}
     </div></div>`;
   }).join('');
   if (aba === 'registro') c.innerHTML = `<ul class="reg">${registro.map(([r, t]) => `<li><em>${r}</em><span>${t}</span></li>`).join('')}</ul>`;
@@ -425,14 +425,14 @@ function abreEvo(i) {
     </div><p style="text-align:center;margin-top:10px"><button id="bDepois" style="color:var(--mut);text-decoration:underline">Decidir depois</button></p></div>`;
   $('#evo').classList.add('on');
   $('#bDepois').onclick = () => $('#evo').classList.remove('on');
-  $('#bDom').onclick = () => { $('#evo').classList.remove('on'); anota(`${p.nome} foi <b>Dominado</b>.`); };
+  $('#bDom').onclick = () => { const m = Number(ev[4].match(/HP (\d+)/)[1]); Object.assign(p, { hp: m, max: m, missao: ['Dominado', 1, 1], prox: 'linha encerrada' }); $('#evo').classList.remove('on'); anota(`${p.nome} foi <b>Dominado</b>: HP cheio.`); pintaPainel(); };
   $('#bEvo').onclick = async () => {
     $('#opEvo').classList.add('brilho');
     await espera(800);
     $('#opEvo .sp').style.backgroundPosition = sp(ev[0]).split(':')[1];
     await espera(900);
-    const novoMax = Number(ev[2].match(/HP (\d+)/)[1]); Object.assign(p, { id: ev[0], nome: ev[1], hp: p.hp + novoMax - p.max, max: novoMax, missao: ['KO após ficar com ≤50% HP', 0, 1], prox: 'Charizard' });
-    anota(`<span class="bom">${ev[1]}!</span> A evolução manteve o dano sofrido.`);
+    const novoMax = Number(ev[2].match(/HP (\d+)/)[1]); Object.assign(p, { id: ev[0], nome: ev[1], hp: novoMax, max: novoMax, missao: ['KO após ficar com ≤50% HP', 0, 1], prox: 'Charizard' });
+    anota(`<span class="bom">${ev[1]}!</span> HP cheio.`);
     $('#evo').classList.remove('on'); pintaPainel();
   };
 }
