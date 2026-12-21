@@ -38,7 +38,7 @@ export interface Membro extends Lutador {
 }
 
 /** Selvagem revelado numa área de captura: fica público e guarda HP e status entre encontros */
-export interface Selvagem { id: number; hp: number; status: Lutador['status'] }
+export interface Selvagem { id: number; hp: number; status: Lutador['status']; lendario?: boolean }
 
 /** Efeitos temporários do Pokémon ativo; somem quando ele sai do confronto */
 export interface Volatil {
@@ -68,7 +68,7 @@ export interface Volatil {
   protegeDe: string | null;
 }
 
-export type TipoCombate = 'selvagem' | 'rota' | 'ginasio';
+export type TipoCombate = 'selvagem' | 'rota' | 'ginasio' | 'arena' | 'rocket' | 'elite' | 'duelo';
 export type FimCombate = 'vitoria' | 'derrota' | 'fuga' | 'captura' | 'rendicao' | 'empate';
 
 export interface Combate {
@@ -109,9 +109,58 @@ export interface Combate {
   tentouFugir?: boolean;
   /** alvos que o jogador adormeceu neste confronto */
   adormecidos: string[];
+  /** Arena: etapa 1–3 */
+  etapa?: number;
+  /** captura garantida (recompensas de Ginásio, Encontro Sortudo) */
+  garantida?: boolean;
+  /** encontro especial (Mewtwo, Encontro de Ginásio): não vem de uma área de captura */
+  especial?: 'mewtwo' | 'encontro';
+  /** prêmio fixo da vitória (Arena, Rocket) */
+  premio?: { dinheiro: number; itens: string[]; carta?: boolean };
+  /** Rocket: Giovanni */
+  giovanni?: boolean;
+  /** pode fugir (D6 mínimo) ou null = não pode */
+  fugaMin?: number | null;
+  /** duelo final: índice do rival e a escolha dele nesta rodada (golpe ou item) */
+  duelo?: { rival: number; escolha: number | string | null };
 }
 
-export type Fase = 'jogando' | 'eliminado' | 'elite';
+export type Fase = 'jogando' | 'eliminado' | 'elite' | 'campeao';
+
+/** Contadores para os Contratos de Pesquisa */
+export interface Stats {
+  vitorias: number; vitoriasRota: number; vitoriasArena: number; vitoriasRocket: number;
+  compras: number; itensUsados: number; capturas: number; capturasBoas: number;
+  evolucoes: number; dominios: number;
+  /** vitórias em que participou um Pokémon do tipo */
+  vitoriasTipo: Record<string, number>;
+  /** tipos dos participantes de cada vitória (Treinador Versátil) */
+  tiposPorVitoria: string[][][];
+}
+
+export interface ContratoVivo { id: string; /** turno do jogador em que concluiu */ concluido: number | null; ativado: boolean }
+
+/** Efeitos pessoais de Eventos e recompensas */
+export interface Pessoais {
+  turnos: number;
+  sortudo?: boolean;
+  /** Oportunidade de Treino: uid que ganha +1 participação na próxima vitória */
+  treino?: number;
+  /** encontros especiais ganhos (Ginásio): espécie e se a captura é garantida */
+  encontros: { id: number; garantida: boolean }[];
+  mewtwo?: boolean;
+  eliteIdx: number;
+}
+
+export type LocalG = 'rota1' | 'rota2' | 'captura1' | 'captura2' | 'mart' | 'centro' | 'arena';
+
+export interface Opcao { rotulo: string; sub?: string; dado: unknown; bloq?: string }
+/** Escolha que o jogador precisa fazer antes de seguir (Evento, recompensa, Giovanni) */
+export interface Pendente { t: string; titulo: string; texto: string; carta?: string; opcoes: Opcao[] }
+
+/** Campos de cada jogador (o jogador da vez fica nos campos do topo do Jogo) */
+export const PESSOAIS = ['nome', 'fase', 'area', 'acoes', 'dinheiro', 'prestigio', 'insignias', 'rendicao', 'equipe', 'inventario', 'liberar', 'idaLivre', 'contratos', 'stats', 'pess', 'perdido', 'retrato'] as const;
+export type Jogador = Pick<Jogo, (typeof PESSOAIS)[number]>;
 
 export interface VagasRota { baralho: string[]; vagas: (string | null)[] }
 export interface AreaCaptura { baralho: number[]; reveladas: Selvagem[] }
@@ -149,4 +198,34 @@ export interface Jogo {
   confrontos: number;
   /** mensagens para a interface, em ordem */
   log: string[];
+  // ---- jogo completo / multijogador
+  contratos: ContratoVivo[];
+  stats: Stats;
+  pess: Pessoais;
+  /** Pokémon Perdido (Evento): fora da equipe até gastar 1 ação procurando */
+  perdido: Membro | null;
+  retrato: string;
+  /** todos os jogadores; o da vez está desatualizado aqui e vale o topo do Jogo */
+  jogadores: Jogador[];
+  vez: number;
+  /** mapas das Áreas que não são a do jogador da vez */
+  mapas: Record<number, { rotas: VagasRota[]; capturas: AreaCaptura[] }>;
+  eventos: string[];
+  especiais: string[];
+  contratosBaralho: string[];
+  /** Arena: treinadores restantes por etapa; baralho de recompensa */
+  arena: string[][];
+  recompensasArena: string[];
+  giovanni: { area: number; local: LocalG; saiu?: LocalG } | null;
+  /** efeitos globais até o próximo Evento: quem já usou */
+  globais: { promocao?: number[]; calmaria?: boolean; perigosas?: number[] };
+  /** conquistas de Ginásio já entregues: Líder → nomes */
+  conquistas: Record<string, string[]>;
+  pendentes: Pendente[];
+  /** fim da partida */
+  fim: { tipo: 'campeao' | 'maisApto' | 'eliminados'; vencedor: number | null } | null;
+  /** multijogador: só resta 1 vivo (Treinador Mais Apto); pode seguir até a Elite */
+  maisApto: number | null;
+  /** finalistas da Elite aguardando duelo */
+  finalistas: number[];
 }

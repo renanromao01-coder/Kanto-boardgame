@@ -89,7 +89,7 @@ export function Combate({ j, fila, faz, fechar }: Props) {
   // arte de fundo em HD (public/combate/*.webp), se existir; senão fica o cenário desenhado
   const [arte, setArte] = useState<string | null>(null);
   useEffect(() => {
-    const src = `./combate/${{ rota: 'campo', selvagem: 'mato', ginasio: 'ginasio' }[c.tipo]}.webp`;
+    const src = `./combate/${({ rota: 'campo', selvagem: 'mato', ginasio: 'ginasio', arena: 'ginasio', elite: 'ginasio', duelo: 'ginasio', rocket: 'campo' } as Record<string, string>)[c.tipo]}.webp`;
     const img = new Image(); img.onload = () => setArte(src); img.src = src;
   }, []);
 
