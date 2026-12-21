@@ -1,0 +1,12 @@
+{
+  "name": "Poke Jornada",
+  "short_name": "Poke Jornada",
+  "description": "Jogo de tabuleiro de Kanto: explore, capture, evolua e conquiste 3 Insígnias.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d1c24",
+  "theme_color": "#1d1c24",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

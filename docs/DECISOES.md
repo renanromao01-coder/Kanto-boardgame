@@ -1,0 +1,61 @@
+# Decisões e pendências
+
+Registro do que foi combinado com o autor. Regras do jogo: **Documento Mestre V2.2** (PDF do autor). Números: **banco v37** (`dados/banco-v37.json`).
+
+## Como trabalhar
+
+- Tudo em português do Brasil, inclusive os textos do jogo.
+- Alinhar e executar só com permissão. Para coisas novas (telas, visuais, mecânicas), mostrar uma prévia (imagem ou HTML) antes de inserir e esperar aprovação. "Pode fazer" ou "fazer" é autorização.
+- Gerar zip só quando o autor pedir.
+- Testar no Playwright com emulação de Pixel 7 e eventos de toque antes de entregar.
+- Subir o nome do cache em `public/sw.js` e a versão em `vite.config.ts` a cada entrega.
+- Recomendações com opções (A/B) para o autor decidir.
+
+## Decisões (21/12/2026)
+
+1. **Combate e ações:** entrar num confronto gasta 1 das 3 ações do turno, e o confronto vai até o fim. Golpes, itens, trocas, fuga e captura dentro do confronto não gastam ações do turno.
+2. **§21, golpes e 3º uso:** valem as decisões do adendo §24.
+   - Só nomes de golpes da Ger. I, com valores do tabuleiro.
+   - O 3º uso do mesmo golpe contra o mesmo alvo causa -3 de dano (mínimo 1) e perde o efeito secundário. Depois, o golpe fica bloqueado contra aquele alvo até haver troca.
+3. **Eevee, Afinidade Water:** participar de uma vitória contra um Pokémon do tipo Water e usar Bite ao menos uma vez.
+4. **Mart:** 3 vagas visíveis, compartilhadas por itens, Balls e equipamentos. Vagas vazias são repostas no início da rodada seguinte (§24).
+5. **Limite de cópias (§34):** vale no digital (395 cartas no total).
+6. **IA:**
+   - Rotas, selvagens e Recrutas usam o golpe automático (☆ Assinatura), sem antirrepetição.
+   - Arena, Ginásio, Executivos, Giovanni e Mewtwo usam uma IA estratégica com os 4 golpes.
+7. **Selvagens:** o Líder sorteado define o ecossistema da Rota 1 e da Rota 2 (§17, 12 espécies cada).
+   - O baralho de cada área tem 1 carta por espécie.
+   - O capturado sai do baralho.
+   - Os que fogem ou são derrotados voltam embaralhados.
+   - Ficam no máximo 4 revelados; ao entrar o 5º, o mais antigo foge.
+8. **Fonte:** em conflito, vale o documento e o banco, não a imagem do tabuleiro. Entre os dois, o banco (mais recente) vale para os números.
+9. **Contratos de Pesquisa e Eventos Especiais:** entram no jogo e no tutorial.
+10. **Modos, em blocos:**
+    1. Solo (primeiro).
+    2. PvP local, mostrando de quem é a vez e pedindo para passar o celular.
+    3. Tabuleiro compartilhado: um site com a visão geral e cada celular para as decisões.
+    4. PvP online.
+11. **Nome e marca:** **Poke Jornada**. O autor informou que tem autorização para usar a marca e o nome Pokémon, como no Poke Battle e no Poke Battle Master Edition. Repositório: `kanto-boardgame`.
+12. **Idioma:** tipos em português na interface; nomes de golpes e Pokémon no original, como nas cartas.
+13. **Save:** prefixo `pj.` no localStorage, para não misturar com o Poke Battle (`pa.`).
+
+## Pendências para o autor confirmar
+
+- **Prestígio mínimo da Arena:** o banco diz 2/5/8 (igual à imagem do tabuleiro), e o documento (§9 e §11) diz 2/4/6. **Em uso: banco, 2/5/8.**
+- **Recompensa dos treinadores de Rota:** o §5.1 dá ₽150/250/400. No banco, cada carta tem o próprio valor, em 4 faixas:
+  - 150/250/400 (48 cartas);
+  - 200/300/450 (36 cartas);
+  - 250/350/500, com Prestígio maior (18 cartas);
+  - 300/450/600 (6 cartas).
+
+  **Em uso: o valor de cada carta.**
+- **Tabela de tipos:** está em uso a da Ger. I, a mesma do Poke Battle. Ela tem três particularidades que o documento não comenta:
+  - Ghost → Psychic = 0 (o "erro" famoso da Ger. I);
+  - Bug ↔ Poison = 2×;
+  - Ice → Fire = 1×.
+- **Tipo duplo:** os multiplicadores são combinados.
+  - Resultado acima de 1: +1D6.
+  - Resultado abaixo de 1: -1D6 (mínimo 1).
+  - Resultado 0: imune.
+  - Super efetivo contra um tipo e resistido pelo outro: neutro.
+  - 4× continua sendo só +1D6.
