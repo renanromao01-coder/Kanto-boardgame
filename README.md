@@ -38,7 +38,8 @@ public/sw.js    cache offline: subir o nome do cache a cada entrega
 
 - **Bloco 1, modo solo:**
   - Etapa 0: base ✅
-  - Etapa 1: motor de regras com testes
+  - Etapa 1a: motor de regras com testes ✅ (`src/motor/`; medições em `scripts/duelo.ts` e `scripts/simular.ts`)
+  - Etapa 1b: as 151 Condições de Progressão/Domínio e o lado Dominado
   - Etapa 2: prévia visual para aprovação
   - Etapa 3: Área 1 jogável
   - Etapa 4: resto do solo (Áreas 2–3, Arena, Eventos, Rocket, Contratos, Eventos Especiais, lendários, Elite, IA estratégica)

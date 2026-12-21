@@ -61,3 +61,34 @@ Registro do que foi combinado com o autor. Regras do jogo: **Documento Mestre V2
   - Resultado 0: imune.
   - Super efetivo contra um tipo e resistido pelo outro: neutro.
   - 4× continua sendo só +1D6.
+
+## Interpretações do motor (Etapa 1a, para o autor confirmar)
+
+O motor precisou decidir pontos que o documento não fecha. Em uso:
+
+1. **Ações no confronto:** item, troca, tentativa de fuga ou de captura gastam a vez do jogador, e o adversário age em seguida.
+2. **Fora do confronto:**
+   - usar um item gasta 1 ação;
+   - uma visita ao Mart gasta 1 ação e permite comprar várias vagas;
+   - o Centro cura 1 Pokémon ou a equipe por ação e também recupera os nocauteados.
+3. **3º uso do mesmo golpe:**
+   - golpe com dano perde o efeito secundário (status, dreno, Pay Day etc.);
+   - golpe sem dano (Sleep Powder, Withdraw…) mantém o efeito.
+4. **Todos os golpes esgotados (provisório):** se a antirrepetição bloquear os 4 golpes contra o mesmo alvo, a contagem recomeça. Sem isso, um Pokémon forte contra um alvo resistente trava o confronto.
+5. **Dano fixo (Seismic Toss, Night Shade, Sonic Boom):** não recebe ±1D6 de tipo, mas respeita imunidade.
+6. **Dano mínimo:** 1, também depois de Withdraw/Barrier, salvo imunidade.
+7. **Prender (Wrap, Bind, Fire Spin):** dura até o fim da próxima ação do alvo.
+8. **Áreas de captura:** começam vazias e recebem 1 selvagem a cada 3 rodadas ou quando o jogador usa Explorar.
+9. **Treinadores de Rota:** os 18 do pacote do Líder são divididos entre as 2 Rotas, 9 em cada.
+
+## Equilíbrio: primeira medição (21/12/2026)
+
+`scripts/duelo.ts` coloca cada inicial, com HP cheio, contra os 108 treinadores de Rota na Área 1, sem fuga. Vitórias:
+- Charmander: 63%;
+- Squirtle: 33%;
+- Bulbasaur: 25%;
+- média: 40%.
+
+Como o jogo começa com 1 Pokémon e a área de captura só abre depois de vencer os 3 treinadores da Rota, uma derrota no início costuma eliminar o jogador.
+
+`scripts/simular.ts` roda 300 partidas com um robô que se cura, foge e escolhe o confronto de tipo mais favorável. Nenhuma chegou à 1ª Insígnia. **Pendente: decisão do autor sobre o equilíbrio do início.**
