@@ -1,0 +1,442 @@
+<title>Poke Jornada prévia</title>
+<meta name="claude:search" content="Prévia interativa da tela do Poke Jornada, jogo de tabuleiro de Kanto para celular na horizontal. Mostra o mapa da Área com Rotas, áreas de captura, Centro, Mart, Arena e Ginásio, o painel da equipe com HP, status e missão para evoluir, o registro das ações recentes e uma tela de combate com dados, dano e transições. Parecido com um jogo de tabuleiro digital em pixel art.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16151d;--casca:#23222d;--casca2:#2d2c3a;--ink:#f4f3f8;--mut:#a9a7ba;--amar:#ffcb05;--azul:#3b6fd8;--verm:#e3350d;--grama:#5fae4c;--grama2:#4a9a3c;--rua:#c9c2a8;--ok:#5fd17a;--hp:#4cd964;--hpm:#ffcc00;--hpb:#ff4b3e}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
+.px{font-family:'Press Start 2P',monospace;letter-spacing:0}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));gap:8px}
+
+/* ---------- barra do treinador ---------- */
+.hud{display:flex;align-items:center;gap:10px;padding:8px 4px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.hud::-webkit-scrollbar{display:none}
+.eu{display:flex;align-items:center;gap:8px;flex:none}
+.eu img{width:34px;height:34px;image-rendering:pixelated;background:var(--casca2);border-radius:10px}
+.eu b{display:block;font-size:13px}.eu small{color:var(--mut);font-size:11px}
+.chip{flex:none;display:flex;align-items:center;gap:6px;background:var(--casca);border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px;white-space:nowrap}
+.chip i{font-style:normal;color:var(--mut);font-weight:500;font-size:11px}
+.estrela{color:var(--amar)}
+.ins{display:flex;gap:4px}.ins span{width:20px;height:20px;border-radius:50%;background:var(--casca2);display:grid;place-items:center}
+.ins img{width:18px;height:18px;filter:grayscale(1) brightness(.35)}
+.acoes{display:flex;gap:4px}.acoes span{width:12px;height:12px;border-radius:50%;background:var(--amar);box-shadow:0 0 0 2px #0004 inset}
+.acoes span.gasta{background:var(--casca2)}
+.fim{margin-left:auto;background:var(--azul);color:#fff;border-radius:999px;padding:7px 14px;font-weight:700;flex:none}
+
+/* ---------- mesa: mapa + painel ---------- */
+.mesa{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:8px;min-height:0;padding-bottom:8px}
+.mapa{position:relative;border-radius:18px;overflow:hidden;background:
+ radial-gradient(circle at 20% 30%,#6cbc58 0 2px,transparent 3px) 0 0/22px 22px,
+ linear-gradient(160deg,#68b955,#4f9e40);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:9px;padding:9px;min-height:0}
+.mapa::before{content:"";position:absolute;inset:0;background:
+ linear-gradient(var(--rua),var(--rua)) center 33.5%/100% 9px no-repeat,
+ linear-gradient(var(--rua),var(--rua)) center 66.5%/100% 9px no-repeat,
+ linear-gradient(var(--rua),var(--rua)) 33.5% center/9px 100% no-repeat,
+ linear-gradient(var(--rua),var(--rua)) 66.5% center/9px 100% no-repeat;opacity:.85}
+.zona{position:relative;border-radius:12px;background:#fffdf3;color:#1f2a1c;padding:6px 7px;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 0 #2f6a26,0 0 0 2px #2f6a26 inset;text-align:left;overflow:hidden;transition:transform .15s}
+.zona:active{transform:translateY(2px)}
+.zona h3{margin:0;font:700 10px/1.2 'Press Start 2P',monospace;display:flex;align-items:center;gap:5px;color:#1f2a1c}
+.zona h3 img{width:16px;height:16px}
+.zona p{margin:0;font-size:11px;color:#55624f;line-height:1.25}
+.zona .fila{display:flex;gap:3px;margin-top:auto;align-items:flex-end}
+.zona .fila .sp{width:30px;height:30px;border-radius:8px;background-color:#e7f0d9}
+.zona .vazia{width:30px;height:30px;border-radius:8px;border:2px dashed #b8c4a8}
+.zona.trancada{background:#e9e6da}
+.zona.trancada::after{content:attr(data-trava);position:absolute;right:6px;top:6px;font-size:10px;font-weight:700;color:#8a4b00;background:#ffe6a6;border-radius:6px;padding:1px 6px}
+.zona.livre::after{content:"1ª ida livre";position:absolute;right:6px;top:6px;font-size:10px;font-weight:700;color:#0a5a2a;background:#c8f5d4;border-radius:6px;padding:1px 6px}
+.zona.centro{background:#fde4e0}.zona.mart{background:#dfe9ff}.zona.pallet{background:transparent;box-shadow:none;align-items:center;justify-content:center}
+.fonte{width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#bfe9ff,#58a8e6 55%,#2f6fb0);box-shadow:0 0 0 7px #d9d3bd,0 0 0 9px #b5ad93}
+.pallet span{position:absolute;bottom:6px;font:8px 'Press Start 2P';color:#fff;text-shadow:0 1px 0 #2f6a26}
+.voce{position:absolute;width:30px;height:30px;image-rendering:pixelated;transition:left .5s cubic-bezier(.3,1.4,.5,1),top .5s cubic-bezier(.3,1.4,.5,1);z-index:3;filter:drop-shadow(0 3px 0 #0005)}
+
+.painel{background:var(--casca);border-radius:18px;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.abas{display:flex;gap:4px;padding:6px}
+.abas button{flex:1;padding:8px 4px;border-radius:10px;font-weight:700;font-size:12px;color:var(--mut)}
+.abas button[aria-selected=true]{background:var(--casca2);color:var(--ink)}
+.conteudo{overflow-y:auto;padding:0 8px 8px;scrollbar-width:thin}
+
+/* equipe */
+.membro{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:7px;border-radius:12px;background:var(--casca2);margin-bottom:6px;text-align:left;width:100%}
+.membro .sp{width:44px;height:44px}
+.membro b{font-size:13px}.membro small{color:var(--mut);font-size:11px}
+.linha{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.hpbar{height:7px;border-radius:9px;background:#0007;overflow:hidden;margin:3px 0}
+.hpbar i{display:block;height:100%;border-radius:9px;background:var(--hp);transition:width .7s ease,background .3s}
+.st{font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;color:#fff}
+.st.veneno{background:#9141cb}.st.paralisia{background:#d9a400;color:#2a2000}.st.ko{background:#555}
+.missao{font-size:11px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px}
+.missao .bar{flex:1;height:5px;border-radius:9px;background:#0007;overflow:hidden}
+.missao .bar i{display:block;height:100%;background:var(--amar)}
+.pronto{margin-top:5px;display:flex;gap:5px}
+.pronto button{flex:1;border-radius:9px;padding:6px;font-weight:800;font-size:12px;background:var(--amar);color:#2b2100;animation:brilho 1.6s ease-in-out infinite}
+.pronto button+button{background:#7c5cff;color:#fff;animation:none}
+@keyframes brilho{50%{box-shadow:0 0 0 4px #ffcb0544}}
+
+/* registro */
+.reg{list-style:none;margin:0;padding:0}
+.reg li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:7px 4px;border-bottom:1px solid #ffffff0d;font-size:12.5px}
+.reg li:first-child{animation:entra .4s ease}
+.reg em{font-style:normal;font-size:10px;color:var(--mut);background:var(--casca2);border-radius:6px;padding:2px 5px;height:fit-content;white-space:nowrap}
+.reg .bom{color:var(--ok);font-weight:700}.reg .ruim{color:#ff8a7a;font-weight:700}
+@keyframes entra{from{opacity:0;transform:translateY(-6px)}}
+.mochila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.item{display:flex;align-items:center;gap:6px;background:var(--casca2);border-radius:10px;padding:6px 8px;font-size:12px}
+.item img{width:28px;height:28px;image-rendering:pixelated}
+.item b{margin-left:auto}
+.limite{grid-column:1/-1;font-size:11px;color:var(--mut);padding:4px 2px}
+
+/* ---------- folha de detalhes da zona ---------- */
+.folha{position:fixed;left:50%;bottom:0;width:min(640px,100%);transform:translate(-50%,105%);transition:transform .35s cubic-bezier(.2,.9,.3,1);background:#fffdf3;color:#1f2a1c;border-radius:18px 18px 0 0;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 -10px 40px #0007;max-height:80%;overflow-y:auto}
+.folha.aberta{transform:translate(-50%,0)}
+.folha h2{margin:0 0 2px;font:12px 'Press Start 2P',monospace}
+.folha p{margin:0 0 10px;color:#55624f;font-size:13px}
+.cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.carta{border-radius:12px;background:#eef4e4;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 2px 0 #c9d6b6}
+.carta img{width:48px;height:48px;image-rendering:pixelated}
+.carta .sp{width:56px;height:56px}
+.carta b{font-size:12px}.carta small{font-size:11px;color:#55624f}
+.carta button,.folha .botao{margin-top:4px;background:var(--verm);color:#fff;border-radius:9px;padding:8px 10px;font-weight:800;font-size:12px;width:100%}
+.carta.vaga{background:none;border:2px dashed #c9d6b6;box-shadow:none;justify-content:center;color:#8a957f;min-height:120px}
+.veu{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s;z-index:15}
+.veu.on{opacity:1;pointer-events:auto}
+
+/* ---------- combate ---------- */
+.combate{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:minmax(0,1fr) auto;background:linear-gradient(#bfe8ff 0 46%,#8fd36f 46% 100%);clip-path:circle(0% at 50% 50%);transition:clip-path .6s cubic-bezier(.7,0,.3,1);padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px))}
+.combate.on{clip-path:circle(150% at 50% 50%)}
+.arena{position:relative;min-height:0}
+.base{position:absolute;border-radius:50%;background:radial-gradient(#6aa956,#4b8d3c 60%,transparent 62%)}
+.lado{position:absolute;display:flex;align-items:flex-end;gap:12px}
+.lado.ini{right:6%;top:6%;flex-direction:row-reverse}
+.lado.meu{left:4%;bottom:4%}
+.lado .sp{transition:transform .5s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+.lado.ini .sp{width:clamp(90px,24vh,150px);height:clamp(90px,24vh,150px)}
+.lado.meu .sp{width:clamp(110px,30vh,190px);height:clamp(110px,30vh,190px)}
+.combate:not(.on) .lado.ini .sp{transform:translateX(60vw)}
+.combate:not(.on) .lado.meu .sp{transform:translateX(-60vw)}
+.ficha{background:#fffdf3ee;color:#1f2a1c;border-radius:12px;padding:7px 10px;min-width:170px;box-shadow:0 3px 0 #0003}
+.ficha b{font-size:13px}.ficha small{font-size:11px;color:#55624f}
+.ficha .hpbar{background:#0002;height:8px}
+.ficha .num{font:9px 'Press Start 2P';text-align:right;margin-top:2px}
+.tipos{display:flex;gap:3px;margin-top:2px}
+.tp{font-size:9.5px;font-weight:800;color:#fff;border-radius:5px;padding:1px 5px}
+.golpeado{animation:treme .35s}
+@keyframes treme{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.ko{transform:translateY(40px)!important;opacity:0}
+.flutua{position:absolute;font:16px 'Press Start 2P';color:#fff;text-shadow:0 2px 0 #c0261a,0 0 6px #000a;animation:sobe 1s forwards;pointer-events:none;z-index:5}
+.flutua.se{color:#ffe15a}
+@keyframes sobe{to{transform:translateY(-46px);opacity:0}}
+.dado{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:13px;background:#fff;color:#1f2a1c;display:grid;place-items:center;font:22px 'Press Start 2P';box-shadow:0 5px 0 #0004;z-index:6;animation:rola .55s ease-out}
+@keyframes rola{0%{transform:translate(-50%,-50%) rotate(-200deg) scale(.4)}100%{transform:translate(-50%,-50%) rotate(0) scale(1)}}
+.ordem{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#1f2a1ccc;color:#fff;border-radius:999px;padding:4px 12px;font-size:11.5px;white-space:nowrap}
+.comandos{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,1fr);gap:8px;padding:8px 0;align-items:stretch}
+.texto{background:#1f2a1c;color:#fff;border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.35;min-height:64px;display:flex;align-items:center}
+.golpes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.golpe{border-radius:11px;padding:6px 9px;text-align:left;color:#fff;box-shadow:0 3px 0 #0004;position:relative}
+.golpe b{display:block;font-size:13px}
+.golpe small{font-size:10.5px;opacity:.9}
+.golpe .usos{position:absolute;right:7px;top:7px;display:flex;gap:2px}
+.golpe .usos i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9}
+.golpe .usos i.u{opacity:.25}
+.golpe:disabled{filter:grayscale(1);opacity:.5}
+.outros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.outros button{background:#fffdf3;color:#1f2a1c;border-radius:11px;font-weight:800;font-size:12px;box-shadow:0 3px 0 #0003;padding:6px}
+.premio{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none}
+.premio div{background:#fffdf3;color:#1f2a1c;border-radius:16px;padding:14px 20px;text-align:center;box-shadow:0 8px 0 #0003;animation:pula .5s cubic-bezier(.3,1.6,.5,1)}
+.premio b{font:13px 'Press Start 2P';display:block;margin-bottom:6px}
+@keyframes pula{from{transform:scale(.3);opacity:0}}
+
+/* ---------- evolução ---------- */
+.evo{position:fixed;inset:0;z-index:40;background:#0d0c14f2;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s;padding:16px}
+.evo.on{opacity:1;pointer-events:auto}
+.evo h2{font:13px 'Press Start 2P';text-align:center;margin:0 0 4px;color:var(--amar)}
+.evo>div{width:min(620px,100%)}
+.escolha{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.op{background:var(--casca);border-radius:16px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.op .sp{width:96px;height:96px}
+.op ul{list-style:none;margin:4px 0;padding:0;font-size:12px;color:var(--mut);text-align:left}
+.op button{margin-top:auto;width:100%;border-radius:11px;padding:10px;font-weight:800;background:var(--amar);color:#2b2100}
+.op.dom button{background:#7c5cff;color:#fff}
+.op.dom .sp{filter:drop-shadow(0 0 10px #a58bff)}
+.brilho .sp{animation:evolui 1.6s ease-in-out}
+@keyframes evolui{0%,100%{filter:none}30%,70%{filter:brightness(4) saturate(0)}50%{transform:scale(1.15);filter:brightness(5) saturate(0)}}
+.nota{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));font-size:11px;color:var(--mut);z-index:5;pointer-events:none}
+
+/* ---------- retrato (celular em pé) ---------- */
+@media (orientation:portrait) and (max-width:700px){
+ body{overflow:auto}
+ .app{height:auto;min-height:100%}
+ .mesa{grid-template-columns:minmax(0,1fr)}
+ .mapa{aspect-ratio:1.15}
+ .painel{min-height:360px}
+ .comandos{grid-template-columns:minmax(0,1fr)}
+ .texto{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sp{background-image:url(sprites/gen1.webp);background-repeat:no-repeat;background-size:1600% 1000%;image-rendering:auto}
+</style>
+
+<div class="app">
+  <header class="hud">
+    <div class="eu"><img src="treinadores/red.png" alt=""><div><b>Treinador</b><small>Área 1 · Ginásio de Brock</small></div></div>
+    <span class="chip">₽ 850</span>
+    <span class="chip"><span class="estrela">★</span> 3/4</span>
+    <span class="chip ins" title="Insígnias"><span><img src="insignias/boulder.png" alt="Boulder"></span><span></span><span></span></span>
+    <span class="chip">Rodada 5 <span class="acoes" id="acoes"></span></span>
+    <span class="chip">Rendição <i>1</i></span>
+    <button class="fim" id="fim">Encerrar turno</button>
+  </header>
+
+  <main class="mesa">
+    <section class="mapa" id="mapa" aria-label="Mapa da Área 1"></section>
+    <aside class="painel">
+      <div class="abas" role="tablist">
+        <button role="tab" aria-selected="true" data-aba="equipe">Equipe</button>
+        <button role="tab" aria-selected="false" data-aba="registro">Registro</button>
+        <button role="tab" aria-selected="false" data-aba="mochila">Mochila</button>
+      </div>
+      <div class="conteudo" id="conteudo"></div>
+    </aside>
+  </main>
+</div>
+
+<div class="veu" id="veu"></div>
+<div class="folha" id="folha" role="dialog" aria-modal="true"></div>
+
+<section class="combate" id="combate" aria-label="Confronto">
+  <div class="arena" id="arena">
+    <div class="ordem" id="ordem"></div>
+    <div class="base" style="right:4%;top:24%;width:34%;height:16%"></div>
+    <div class="base" style="left:1%;bottom:2%;width:42%;height:18%"></div>
+    <div class="lado ini"><div class="sp" id="spIni"></div><div class="ficha" id="fIni"></div></div>
+    <div class="lado meu"><div class="sp" id="spMeu" style="transform:scaleX(-1)"></div><div class="ficha" id="fMeu"></div></div>
+  </div>
+  <div class="comandos">
+    <div class="texto" id="texto">Jovem 1 desafiou você!</div>
+    <div class="golpes" id="golpes"></div>
+    <div class="outros">
+      <button id="bTrocar">Trocar</button><button id="bItem">Item</button>
+      <button id="bFugir">Fugir</button><button id="bBall">Ball</button>
+    </div>
+  </div>
+</section>
+
+<section class="evo" id="evo" aria-label="Progressão"></section>
+<div class="nota">Prévia com dados de exemplo · não é o jogo final</div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const COR = {normal:'#9fa19f',fire:'#e62829',water:'#2980ef',grass:'#3fa129',electric:'#d9a400',poison:'#9141cb',flying:'#81b9ef',ground:'#915121',rock:'#afa981',bug:'#91a119',fighting:'#e07a1f',psychic:'#ef4179',ghost:'#704170',ice:'#3dcef3',dragon:'#5060e1'};
+const PT = {normal:'Normal',fire:'Fogo',water:'Água',grass:'Planta',electric:'Elétrico',poison:'Venenoso',flying:'Voador',ground:'Terrestre',rock:'Pedra',bug:'Inseto',fighting:'Lutador',psychic:'Psíquico',ghost:'Fantasma',ice:'Gelo',dragon:'Dragão'};
+const sp = (id) => { const k = id - 1; return `background-position:${(k % 16) / 15 * 100}% ${Math.floor(k / 16) / 9 * 100}%`; };
+const spEl = (el, id) => { el.style.backgroundPosition = sp(id).split(':')[1]; };
+const tipo = (t) => `<span class="tp" style="background:${COR[t]}">${PT[t]}</span>`;
+const hpCor = (p) => (p > 50 ? 'var(--hp)' : p > 20 ? 'var(--hpm)' : 'var(--hpb)');
+
+// ---------- dados de exemplo ----------
+const equipe = [
+  { id: 4, nome: 'Charmander', hp: 19, max: 28, tipos: ['fire'], missao: ['KOs', 1, 2], prox: 'Charmeleon' },
+  { id: 16, nome: 'Pidgey', hp: 27, max: 27, tipos: ['normal', 'flying'], missao: ['vitórias', 1, 2], prox: 'Pidgeotto' },
+  { id: 29, nome: 'Nidoran♀', hp: 12, max: 29, tipos: ['poison'], st: 'veneno', missao: ['confrontos sobrevividos', 2, 2], prox: 'Nidorina' },
+  { id: 25, nome: 'Pikachu', hp: 27, max: 27, tipos: ['electric'], st: 'paralisia', missao: ['Evolution Stone', 0, 1], prox: 'Raichu' },
+];
+let acoes = 2;
+const registro = [
+  ['R5', 'Comprou <b>Poké Ball</b> no Mart por ₽150.'],
+  ['R4', '<span class="bom">Capturou Pikachu</span> com Poké Ball (rolou 6).'],
+  ['R4', 'Primeira ida à área de captura 1, sem enfrentar a Rota.'],
+  ['R3', 'Venceu <b>Escoteiro 2</b>: <span class="bom">+₽150 e +1★</span>.'],
+  ['R3', 'Nidoran♀ ficou <span class="ruim">envenenado</span>.'],
+  ['R2', 'Curou a equipe no Poké Center por ₽300.'],
+];
+const mochila = [['potion', 'Potion', 1], ['poke-ball', 'Poké Ball', 2], ['great-ball', 'Great Ball', 1], ['antidote', 'Antidote', 1]];
+
+// ---------- barra ----------
+const pintaAcoes = () => { $('#acoes').innerHTML = [0, 1, 2].map((i) => `<span class="${i < 3 - acoes ? 'gasta' : ''}"></span>`).join(''); };
+pintaAcoes();
+
+// ---------- mapa ----------
+const ZONAS = [
+  { k: 'rota1', nome: 'Rota 1', ic: 'treinadores/youngster.png', txt: '2 treinadores · recompensa ₽150–200 e ★', fila: [16, 46, 0] },
+  { k: 'cap1', nome: 'Captura 1', ic: 'itens/poke-ball.png', txt: '3 selvagens à vista', fila: [19, 10, 43], trava: 'Rota com treinadores' },
+  { k: 'gin', nome: 'Ginásio', ic: 'insignias/boulder.png', txt: 'Brock · taxa ₽300', fila: [95], trava: '★ 3/4' },
+  { k: 'centro', nome: 'Centro', ic: 'itens/revive.png', txt: '1 Pokémon ₽100 · equipe ₽300', cls: 'centro' },
+  { k: 'pallet', nome: '', cls: 'pallet' },
+  { k: 'mart', nome: 'Mart', ic: 'itens/potion.png', txt: 'Potion · Poké Ball · Great Ball', cls: 'mart', itens: ['potion', 'poke-ball', 'great-ball'] },
+  { k: 'arena', nome: 'Arena', ic: 'treinadores/blackbelt.png', txt: 'Etapa I · ₽200 · ★ mín. 2', trava: 'opcional' },
+  { k: 'rota2', nome: 'Rota 2', ic: 'treinadores/hiker.png', txt: '3 treinadores', fila: [69, 56, 41] },
+  { k: 'cap2', nome: 'Captura 2', ic: 'itens/great-ball.png', txt: 'ninguém à vista ainda', fila: [], livre: true },
+];
+$('#mapa').innerHTML = ZONAS.map((z) => z.cls === 'pallet'
+  ? `<div class="zona pallet"><div class="fonte"></div><span>PALLET</span></div>`
+  : `<button class="zona ${z.cls ?? ''} ${z.trava && z.k !== 'arena' ? 'trancada' : ''} ${z.livre ? 'livre' : ''}" data-z="${z.k}" ${z.trava && z.k !== 'arena' ? `data-trava="${z.trava}"` : ''}>
+      <h3><img src="${z.ic}" alt="">${z.nome}</h3><p>${z.txt}</p>
+      <div class="fila">${(z.fila ?? []).map((id) => (id ? `<div class="sp" style="${sp(id)}"></div>` : '<div class="vazia"></div>')).join('')}${(z.itens ?? []).map((n) => `<img src="itens/${n}.png" alt="" style="width:30px;height:30px;image-rendering:pixelated">`).join('')}</div>
+    </button>`).join('') + '<img class="voce" id="voce" src="treinadores/red.png" alt="Você">';
+const moveVoce = (k) => {
+  const el = document.querySelector(`[data-z="${k}"]`) ?? document.querySelector('.pallet');
+  const m = $('#mapa').getBoundingClientRect(); const r = el.getBoundingClientRect();
+  Object.assign($('#voce').style, { left: `${r.left - m.left + r.width - 34}px`, top: `${r.top - m.top + r.height - 36}px` });
+};
+requestAnimationFrame(() => moveVoce('pallet'));
+addEventListener('resize', () => moveVoce('pallet'));
+
+// ---------- painel ----------
+let aba = 'equipe';
+function pintaPainel() {
+  document.querySelectorAll('[data-aba]').forEach((b) => b.setAttribute('aria-selected', b.dataset.aba === aba));
+  const c = $('#conteudo');
+  if (aba === 'equipe') c.innerHTML = equipe.map((p, i) => {
+    const pct = Math.round((p.hp / p.max) * 100);
+    const [rot, at, al] = p.missao;
+    return `<div class="membro"><div class="sp" style="${sp(p.id)}"></div><div>
+      <div class="linha"><b>${p.nome}</b><span>${p.st ? `<span class="st ${p.st}">${p.st === 'veneno' ? 'ENV' : 'PAR'}</span> ` : ''}<small>${p.hp}/${p.max}</small></span></div>
+      <div class="hpbar"><i style="width:${pct}%;background:${hpCor(pct)}"></i></div>
+      <div class="missao">→ ${p.prox}: ${rot} ${at}/${al}<span class="bar"><i style="width:${(at / al) * 100}%"></i></span></div>
+      ${at >= al ? `<div class="pronto"><button data-evo="${i}">Evoluir</button><button data-evo="${i}">Dominar</button></div>` : ''}
+    </div></div>`;
+  }).join('');
+  if (aba === 'registro') c.innerHTML = `<ul class="reg">${registro.map(([r, t]) => `<li><em>${r}</em><span>${t}</span></li>`).join('')}</ul>`;
+  if (aba === 'mochila') c.innerHTML = `<div class="mochila">${mochila.map(([f, n, q]) => `<div class="item"><img src="itens/${f}.png" alt="">${n}<b>×${q}</b></div>`).join('')}<div class="limite">Itens de combate: 2 de 2 na Área 1 (Balls, Stone e equipamentos não contam)</div></div>`;
+}
+document.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba = b.dataset.aba; pintaPainel(); }));
+pintaPainel();
+const anota = (t) => { registro.unshift(['R5', t]); if (aba === 'registro') pintaPainel(); };
+
+// ---------- folha de zona ----------
+const TREIN = [
+  { nome: 'Jovem 1', img: 'youngster', poke: 16, rec: '₽150 · 1★', luta: true },
+  { nome: 'Pescador 5', img: 'fisherman', poke: 46, rec: '₽200 · 1★' },
+  null,
+];
+function abreFolha(k) {
+  const z = ZONAS.find((x) => x.k === k);
+  let html = `<h2>${z.nome}</h2><p>${z.txt}</p>`;
+  if (k === 'rota1') html += `<div class="cartas">${TREIN.map((t) => (t ? `<div class="carta"><img src="treinadores/${t.img}.png" alt=""><b>${t.nome}</b><small>Usa <span class="sp" style="display:inline-block;width:22px;height:22px;vertical-align:middle;${sp(t.poke)}"></span> ${t.rec}</small><button data-lutar="${t.nome}">Enfrentar · 1 ação</button></div>` : '<div class="carta vaga">vaga vazia<br>volta na rodada 7</div>')).join('')}</div>`;
+  else if (k === 'cap1' || k === 'cap2') html += k === 'cap2' ? `<p>Primeira ida livre: dá para explorar sem vencer a Rota 2.</p><button class="botao">Explorar · 1 ação</button>` : `<div class="cartas">${z.fila.map((id) => `<div class="carta"><div class="sp" style="${sp(id)}"></div><small>HP cheio</small></div>`).join('')}</div><p style="margin-top:10px">Vença os 2 treinadores da Rota 1 para voltar aqui.</p>`;
+  else if (k === 'mart') html += `<div class="cartas">${[['potion', 'Potion', 150], ['poke-ball', 'Poké Ball', 150], ['great-ball', 'Great Ball', 300]].map(([f, n, v]) => `<div class="carta"><img src="itens/${f}.png" alt=""><b>${n}</b><small>₽${v}</small><button>Comprar</button></div>`).join('')}</div>`;
+  else if (k === 'gin') html += `<p>Faltam <b>1★</b> de Prestígio. Brock usa 1 Pokémon na Área 1.</p><div class="cartas"><div class="carta"><img src="treinadores/brock.png" alt=""><b>Brock</b><small>Rock/Ground</small></div><div class="carta"><div class="sp" style="${sp(95)}"></div><b>Onix</b><small>HP 48 · VEL 4</small></div></div>`;
+  else html += `<button class="botao">Usar · 1 ação</button>`;
+  $('#folha').innerHTML = html;
+  $('#folha').classList.add('aberta'); $('#veu').classList.add('on');
+  moveVoce(k);
+  const b = document.querySelector('[data-lutar="Jovem 1"]');
+  if (b) b.onclick = () => { fechaFolha(); setTimeout(entraCombate, 250); };
+}
+const fechaFolha = () => { $('#folha').classList.remove('aberta'); $('#veu').classList.remove('on'); };
+$('#veu').onclick = fechaFolha;
+document.querySelectorAll('[data-z]').forEach((b) => (b.onclick = () => abreFolha(b.dataset.z)));
+
+// ---------- combate (exemplo roteirizado) ----------
+const GOLPES = [
+  { n: 'Scratch', t: 'normal', d: 5 }, { n: 'Ember', t: 'fire', d: 6, ef: 'queima 5+' },
+  { n: 'Leer', t: 'normal', d: 0, ef: 'alvo +3 no próximo' }, { n: 'Slash', t: 'normal', d: 8 },
+];
+let ini, eu, usos, ocupado;
+function entraCombate() {
+  acoes = 1; pintaAcoes();
+  ini = { id: 16, nome: 'Pidgey', hp: 27, max: 27, tipos: ['normal', 'flying'] };
+  eu = equipe[0];
+  usos = [0, 0, 0, 0]; ocupado = false;
+  spEl($('#spIni'), ini.id); spEl($('#spMeu'), eu.id);
+  $('#spIni').className = 'sp'; $('#spMeu').className = 'sp';
+  fichas();
+  pintaGolpes();
+  $('#ordem').textContent = 'Você age primeiro · VEL 6 × 5';
+  texto('Jovem 1 desafiou você! Ele envia Pidgey.');
+  $('#combate').classList.add('on');
+  anota('Desafiou <b>Jovem 1</b> na Rota 1 (1 ação).');
+}
+const ficha = (p, num) => { const pct = Math.round((p.hp / p.max) * 100); return `<div class="linha"><b>${p.nome}</b><small>${p === eu ? 'seu' : 'adversário'}</small></div><div class="tipos">${p.tipos.map(tipo).join('')}</div><div class="hpbar"><i style="width:${pct}%;background:${hpCor(pct)}"></i></div>${num ? `<div class="num">${p.hp}/${p.max}</div>` : ''}`; };
+const fichas = () => { $('#fIni').innerHTML = ficha(ini); $('#fMeu').innerHTML = ficha(eu, true); };
+const texto = (t) => { $('#texto').innerHTML = t; };
+function pintaGolpes() {
+  $('#golpes').innerHTML = GOLPES.map((g, i) => `<button class="golpe" data-g="${i}" style="background:${COR[g.t]}" ${usos[i] >= 3 ? 'disabled' : ''}>
+    <span class="usos">${[0, 1, 2].map((k) => `<i class="${k < usos[i] ? 'u' : ''}"></i>`).join('')}</span>
+    <b>${g.n}</b><small>${PT[g.t]} · ${g.d ? `${g.d} de dano` : 'sem dano'}${g.ef ? ' · ' + g.ef : ''}${usos[i] === 2 ? ' · 3º uso: -3' : ''}</small></button>`).join('');
+  document.querySelectorAll('[data-g]').forEach((b) => (b.onclick = () => turno(Number(b.dataset.g))));
+}
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+function numero(alvoEl, n, se) {
+  const a = $('#arena').getBoundingClientRect(); const r = alvoEl.getBoundingClientRect();
+  const f = document.createElement('div'); f.className = 'flutua' + (se ? ' se' : ''); f.textContent = `-${n}`;
+  f.style.left = `${r.left - a.left + r.width / 2 - 20}px`; f.style.top = `${r.top - a.top + 10}px`;
+  $('#arena').appendChild(f); setTimeout(() => f.remove(), 1000);
+}
+async function dado(v) {
+  const d = document.createElement('div'); d.className = 'dado'; d.textContent = v; $('#arena').appendChild(d);
+  await espera(900); d.remove();
+}
+async function bate(el, alvo, n, se) {
+  el.classList.remove('golpeado'); void el.offsetWidth; el.classList.add('golpeado');
+  alvo.hp = Math.max(0, alvo.hp - n); numero(el, n, se); fichas();
+  await espera(650);
+}
+let bonusAlvo = 0;
+async function turno(i) {
+  if (ocupado) return; ocupado = true;
+  const g = GOLPES[i]; usos[i]++;
+  pintaGolpes();
+  texto(`Charmander usou <b>${g.n}</b>!`); await espera(500);
+  if (g.d) {
+    let n = g.d + bonusAlvo - (usos[i] === 3 ? 3 : 0); bonusAlvo = 0;
+    await bate($('#spIni'), ini, Math.max(1, n));
+    if (g.n === 'Ember') { texto('Role 1D6: com 5+, queima.'); await dado(3); texto('Rolou 3: não queimou.'); await espera(500); }
+  } else { bonusAlvo = 3; texto('O próximo golpe em Pidgey causa <b>+3</b>.'); await espera(800); }
+  if (ini.hp <= 0) return vitoria();
+  texto('Pidgey adversário usou <b>Gust</b>!'); await espera(500);
+  await bate($('#spMeu'), eu, 5);
+  if (eu.hp <= 0) { texto('Charmander foi nocauteado!'); return; }
+  texto('O que Charmander vai fazer?'); ocupado = false;
+}
+async function vitoria() {
+  $('#spIni').classList.add('ko');
+  texto('Pidgey adversário foi nocauteado! <b>Vitória!</b>');
+  await espera(700);
+  const p = document.createElement('div'); p.className = 'premio';
+  p.innerHTML = '<div><b>Vitória!</b>+₽150 · +1★ Prestígio<br>Charmander: KOs 2/2 ✓</div>';
+  $('#arena').appendChild(p);
+  equipe[0].missao = ['KOs', 2, 2];
+  anota('Venceu <b>Jovem 1</b>: <span class="bom">+₽150 e +1★</span>. Charmander pode evoluir!');
+  await espera(1900);
+  p.remove(); $('#combate').classList.remove('on');
+  setTimeout(() => { aba = 'equipe'; pintaPainel(); abreEvo(0); }, 650);
+}
+$('#bFugir').onclick = async () => { if (ocupado) return; ocupado = true; texto('Fugir: role 1D6, precisa de 4+.'); await dado(5); texto('Rolou 5: você fugiu!'); await espera(700); $('#combate').classList.remove('on'); anota('Fugiu do confronto contra Jovem 1.'); };
+$('#bTrocar').onclick = () => texto('Trocar: escolha outro Pokémon da equipe (o adversário age depois).');
+$('#bItem').onclick = () => texto('Item: Potion +10 HP, Antidote… (o adversário age depois).');
+$('#bBall').onclick = () => texto('Treinadores não deixam capturar: Balls só com selvagens.');
+
+// ---------- evolução / domínio ----------
+function abreEvo(i) {
+  const p = equipe[i];
+  const ev = { 4: [5, 'Charmeleon', 'HP 40 · VEL 7', ['Slash 8', 'Ember 7', 'Fire Spin 7', 'Rage 7'], 'HP 36 · VEL 7'], 29: [30, 'Nidorina', 'HP 41 · VEL 5', ['Poison Sting 6', 'Bite 7', 'Double Kick 7', 'Body Slam 8'], 'HP 37 · VEL 5'] }[p.id] ?? [p.id + 1, p.prox, '', [], ''];
+  $('#evo').innerHTML = `<div><h2>${p.nome} cumpriu a condição!</h2><p style="text-align:center;color:var(--mut);margin:0">Escolha uma vez: Evoluir continua a linha; Dominar vira a carta e encerra a linha.</p>
+    <div class="escolha">
+      <div class="op" id="opEvo"><div class="sp" style="${sp(p.id)}"></div><b>Evoluir para ${ev[1]}</b><small>${ev[2]}</small><ul>${ev[3].map((g) => `<li>${g}</li>`).join('')}</ul><button id="bEvo">Evoluir</button></div>
+      <div class="op dom"><div class="sp" style="${sp(p.id)}"></div><b>${p.nome} Dominado</b><small>${ev[4]} · golpes mais fortes</small><ul><li>Valores novos nos 4 golpes</li><li>Não evolui mais</li></ul><button id="bDom">Dominar</button></div>
+    </div><p style="text-align:center;margin-top:10px"><button id="bDepois" style="color:var(--mut);text-decoration:underline">Decidir depois</button></p></div>`;
+  $('#evo').classList.add('on');
+  $('#bDepois').onclick = () => $('#evo').classList.remove('on');
+  $('#bDom').onclick = () => { $('#evo').classList.remove('on'); anota(`${p.nome} foi <b>Dominado</b>.`); };
+  $('#bEvo').onclick = async () => {
+    $('#opEvo').classList.add('brilho');
+    await espera(800);
+    $('#opEvo .sp').style.backgroundPosition = sp(ev[0]).split(':')[1];
+    await espera(900);
+    const novoMax = Number(ev[2].match(/HP (\d+)/)[1]); Object.assign(p, { id: ev[0], nome: ev[1], hp: p.hp + novoMax - p.max, max: novoMax, missao: ['KO após ficar com ≤50% HP', 0, 1], prox: 'Charizard' });
+    anota(`<span class="bom">${ev[1]}!</span> A evolução manteve o dano sofrido.`);
+    $('#evo').classList.remove('on'); pintaPainel();
+  };
+}
+$('#conteudo').addEventListener('click', (e) => { const b = e.target.closest('[data-evo]'); if (b) abreEvo(Number(b.dataset.evo)); });
+$('#fim').onclick = () => { acoes = 3; pintaAcoes(); anota('Turno encerrado. Rodada 6.'); };
+}
+</script>
