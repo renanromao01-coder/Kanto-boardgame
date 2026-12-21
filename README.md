@@ -41,7 +41,7 @@ public/sw.js    cache offline: subir o nome do cache a cada entrega
   - Etapa 1a: motor de regras com testes ✅ (`src/motor/`; medições em `scripts/duelo.ts` e `scripts/simular.ts`)
   - Etapa 1b: as 151 Condições de Progressão/Domínio e o lado Dominado ✅ (habilidades passivas dos Dominados: pendente)
   - Etapa 2: prévia visual para aprovação
-  - Etapa 3: Área 1 jogável
+  - Etapa 3: Área 1 jogável ✅ (interface em `src/ui/`, ligada ao motor)
   - Etapa 4: resto do solo (Áreas 2–3, Arena, Eventos, Rocket, Contratos, Eventos Especiais, lendários, Elite, IA estratégica)
   - Etapa 5: tutorial
 - **Próximos blocos:**
