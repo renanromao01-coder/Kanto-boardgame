@@ -128,3 +128,16 @@ As 151 condições estão em `src/motor/progressao.ts`. Elas são calculadas a p
     - "-4" e "+4" mudam reduções e bônus.
 
 **Pendente: habilidades passivas.** Cerca de 60 cartas Dominadas têm uma habilidade a mais, por exemplo "ao cair ≤50%, próximo golpe +2". O texto já fica guardado no Pokémon, mas as regras dessas habilidades ainda não foram feitas.
+
+## Ajustes de equilíbrio do início (decisão do autor, 22/12/2026)
+
+Ficam em `dados/regras-v2.json` → `ajustes`:
+1. O jogador começa com **1 Poké Ball e 1 Potion**.
+2. Os treinadores de Rota da **Área 1** têm **75% do HP**. Nas Áreas 2 e 3, o HP é cheio.
+3. A **primeira tentativa de fuga de cada confronto sempre funciona**. As seguintes rolam o D6 normalmente. No Ginásio continua sem fuga.
+
+Na simulação com os mesmos 300 jogos:
+- **Eliminação:** caiu de 93% para **3%**.
+- **1ª Insígnia:** 13 partidas chegaram a ela, em média na rodada 9.
+
+O robô ainda é cauteloso demais para medir o ritmo do jogo.

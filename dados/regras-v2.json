@@ -936,5 +936,18 @@
   "141": 140,
   "148": 147,
   "149": 148
+ },
+ "ajustes": {
+  "_fonte": "Decisões do autor (equilíbrio do início, 22/12/2026)",
+  "inventarioInicial": {
+   "Poké Ball": 1,
+   "Potion": 1
+  },
+  "hpTreinadorRota": [
+   0.75,
+   1,
+   1
+  ],
+  "primeiraFugaGarantida": true
  }
 }

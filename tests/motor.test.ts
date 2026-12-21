@@ -112,6 +112,24 @@ describe('mapa e turno', () => {
   });
 });
 
+describe('ajustes de equilíbrio do autor', () => {
+  it('começa com 1 Poké Ball e 1 Potion', () => {
+    expect(jogo().inventario).toEqual({ 'Poké Ball': 1, Potion: 1 });
+  });
+  it('treinadores de Rota da Área 1 têm 75% do HP', () => {
+    let j = jogo();
+    const t = DADOS.rotas.Brock.find((x) => x.id === j.rotas[0].vagas[0])!;
+    j = faz(j, { t: 'rota', rota: 1, vaga: 0 });
+    expect(j.combate!.inimigos[0].hpMax).toBe(Math.round(t.pokemon[0].hp * 0.75));
+  });
+  it('a primeira tentativa de fuga de cada confronto sempre funciona', () => {
+    let j = faz(jogo(), { t: 'rota', rota: 1, vaga: 0 });
+    j = faz(j, { t: 'fugir' });
+    expect(j.combate).toBeNull();
+    expect(j.rotas[0].vagas[0]).not.toBeNull(); // o treinador continua na Rota
+  });
+});
+
 describe('Centro e Mart', () => {
   it('cura no Centro pelo preço da Área e remove status', () => {
     let j = jogo();
@@ -122,6 +140,7 @@ describe('Centro e Mart', () => {
   it('compra várias vagas numa visita e respeita o limite de itens de combate', () => {
     let j = jogo();
     j.dinheiro = 5000;
+    j.inventario = {};
     j.mart.vagas = ['Potion', 'Potion', 'Super Potion'];
     expect(() => faz(j, { t: 'mart', vagas: [0, 1, 2] })).toThrow(/Limite de 2/);
     j.mart.vagas = ['Potion', 'Poké Ball', 'Great Ball'];

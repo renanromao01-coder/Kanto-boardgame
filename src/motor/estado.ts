@@ -105,6 +105,8 @@ export interface Combate {
   ordem: 'j' | 'i' | null;
   /** ações do adversário ativo desde que entrou */
   acoesInimigo: number;
+  /** o jogador já tentou fugir neste confronto */
+  tentouFugir?: boolean;
   /** alvos que o jogador adormeceu neste confronto */
   adormecidos: string[];
 }

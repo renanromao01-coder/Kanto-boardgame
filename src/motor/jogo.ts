@@ -106,6 +106,7 @@ export function novoJogo(o: Opcoes): Jogo {
   j.lideres = o.lideres ?? embaralhar(j, DADOS.lideres.map((l) => l.nome)).slice(0, 3);
   j.equipe.push(membroNovo(j, o.inicial));
   j.mart.baralho = embaralhar(j, baralhoMart());
+  for (const [n, q] of Object.entries(REGRAS.ajustes.inventarioInicial)) j.inventario[n] = q;
   j.mart.vagas = Array.from({ length: REGRAS.mercado.slots }, () => j.mart.baralho.shift() ?? null);
   log(j, `A jornada começa com ${carta(o.inicial).nome}!`);
   prepararArea(j);
@@ -388,7 +389,12 @@ function acaoDeMapa(j: Jogo, a: Acao) {
       const t = DADOS.rotas[liderDaArea(j)].find((x) => x.id === id)!;
       gastarAcao(j);
       log(j, `${t.nome} desafiou você!`);
-      iniciarCombate(j, 'rota', t.pokemon.slice(0, j.area).map(deAuto), { local: a.rota as 1 | 2, origem: id, vaga: a.vaga });
+      iniciarCombate(j, 'rota', t.pokemon.slice(0, j.area).map(deAuto).map((p) => {
+        // ajuste do autor: treinadores de Rota mais fracos no começo (HP × fator da Área)
+        const f = REGRAS.ajustes.hpTreinadorRota[j.area - 1] ?? 1;
+        p.hp = p.hpMax = Math.max(1, Math.round(p.hp * f));
+        return p;
+      }), { local: a.rota as 1 | 2, origem: id, vaga: a.vaga });
       break;
     }
     case 'explorar':
@@ -535,6 +541,9 @@ function acaoDeCombate(j: Jogo, a: Acao) {
     case 'fugir': {
       if (c.tipo === 'ginasio') erro('Não é possível fugir de um Ginásio; só se render.');
       const r = d6(j);
+      const garantida = REGRAS.ajustes.primeiraFugaGarantida && !c.tentouFugir;
+      c.tentouFugir = true;
+      if (garantida) { log(j, 'Primeira tentativa de fuga do confronto: você fugiu!'); c.fim = 'fuga'; break; }
       if (r >= REGRAS.fuga.selvagem) { log(j, `Rolou ${r}: você fugiu!`); c.fim = 'fuga'; }
       else { log(j, `Rolou ${r}: não conseguiu fugir.`); inimigoAge(j); }
       break;

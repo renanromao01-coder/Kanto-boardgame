@@ -82,6 +82,8 @@ export interface Regras {
   giovanni: { custoEvitar: number; recompensa: string; locais: string[] };
   lendarios: Record<string, string>;
   tabelaTipos: { tipos: Tipo[]; m: number[][] };
+  /** ajustes de equilíbrio decididos pelo autor */
+  ajustes: { inventarioInicial: Record<string, number>; hpTreinadorRota: number[]; primeiraFugaGarantida: boolean };
 }
 
 export interface DadosKanto {
