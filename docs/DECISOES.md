@@ -38,8 +38,8 @@ Registro do que foi combinado com o autor. Regras do jogo: **Documento Mestre V2
     4. PvP online.
 11. **Nome e marca:** **Poke Jornada**. O autor informou que tem autorização para usar a marca e o nome Pokémon, como no Poke Battle e no Poke Battle Master Edition. Repositório: `kanto-boardgame`.
 12. **Idioma:** tipos em português na interface; nomes de golpes e Pokémon no original, como nas cartas.
-14. **Imagens (aprovadas):** ícones de itens e Insígnias da PokéAPI e retratos de treinadores do Showdown, conforme `docs/previa-imagens-pokeapi.png` e `docs/previa-treinadores.png`. A Evolution Stone usa a Fire Stone (opção A).
 13. **Save:** prefixo `pj.` no localStorage, para não misturar com o Poke Battle (`pa.`).
+14. **Imagens (aprovadas):** ícones de itens e Insígnias da PokéAPI e retratos de treinadores do Showdown, conforme `docs/previa-imagens-pokeapi.png` e `docs/previa-treinadores.png`. A Evolution Stone usa a Fire Stone (opção A).
 
 ## Pendências para o autor confirmar
 
