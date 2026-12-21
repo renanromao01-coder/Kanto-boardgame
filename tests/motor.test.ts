@@ -223,6 +223,17 @@ describe('combate', () => {
     j = faz(j, { t: 'golpe', i: 0 });
     expect(j.equipe[0].status).toBeNull();
   });
+  it('impasse: se nenhum dos lados consegue causar dano, o confronto termina empatado', () => {
+    let j = jogo(5, ['Sabrina', 'Misty', 'Brock']);
+    j.equipe = [membroNovo(j, 19)]; // Rattata: só golpes Normal
+    j.rotas[0].vagas[0] = 'T02-SABRINA-06'; // Gastly com Lick (Ghost)
+    j = faz(j, { t: 'rota', rota: 1, vaga: 0 });
+    expect(j.combate).toBeNull();
+    expect(j.log.some((l) => l.includes('empatado'))).toBe(true);
+    expect(j.fase).toBe('jogando');
+    expect(j.rotas[0].vagas[0]).toBe('T02-SABRINA-06'); // o treinador continua na Rota
+    expect([j.dinheiro, j.prestigio]).toEqual([500, 0]);
+  });
   it('não pode fugir de Ginásio; a Rendição é única', () => {
     let j = jogo();
     j.prestigio = 4;

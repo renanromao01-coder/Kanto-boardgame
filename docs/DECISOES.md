@@ -41,6 +41,7 @@ Registro do que foi combinado com o autor. Regras do jogo: **Documento Mestre V2
 13. **Save:** prefixo `pj.` no localStorage, para não misturar com o Poke Battle (`pa.`).
 14. **Imagens (aprovadas):** ícones de itens e Insígnias da PokéAPI e retratos de treinadores do Showdown, conforme `docs/previa-imagens-pokeapi.png` e `docs/previa-treinadores.png`. A Evolution Stone usa a Fire Stone (opção A).
 15. **Primeira ida à área de captura (21/12/2026):** a primeira ida a cada área de captura, em cada Área, não enfrenta ninguém: não precisa vencer os treinadores da Rota. Depois, vale a regra normal.
+16. **Impasse (21/12/2026):** se nenhum dos dois Pokémon ativos consegue causar dano ao outro (por exemplo, Normal contra Ghost), o confronto termina empatado: sem recompensa e sem eliminação. O treinador continua na Rota, o selvagem continua na área com o HP que tinha e, no Ginásio, não há Insígnia e a taxa não volta. Veneno, Queimadura e Leech Seed contam como dano.
 
 ## Pendências para o autor confirmar
 
@@ -102,5 +103,3 @@ Também testei, só na simulação, três variantes. Nenhuma passou de 3% das pa
 - começar com ₽1.000.
 
 O robô é simples (não troca de Pokémon pelo tipo nem usa bem os golpes de status), então esses números servem para comparar variantes, não como a dificuldade final. Para isso, o melhor é o teste do autor na Área 1 jogável (Etapa 3). Para comparar variantes: `VARIANTE=capturaAberta,rota75,din1000 npx vite-node scripts/simular.ts 200`.
-
-**Impasse (pendência):** quando nenhum dos lados consegue causar dano (ex.: Normal contra Ghost, imunes um ao outro), o confronto não termina. Na Rota e com selvagens dá para fugir; no Ginásio, só trocar ou se render. Sugestão: se nenhum dos dois puder causar dano, o confronto termina empatado, sem recompensa e sem eliminação.

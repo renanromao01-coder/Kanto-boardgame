@@ -416,7 +416,37 @@ export function inimigoAge(j: Jogo) {
 function fecharRodada(j: Jogo) {
   const c = j.combate!;
   verificaKO(j);
+  verificaImpasse(j);
   c.rodada++;
+}
+
+/** O Pokémon ativo deste lado consegue tirar HP do outro? (dano direto, Veneno, Queimadura ou semente) */
+function podeFerir(j: Jogo, lado: Lado): boolean {
+  const c = j.combate!;
+  const alvoLado = outro(lado);
+  const alvo = ativo(j, alvoLado);
+  if (alvo.status?.tipo === 'veneno' || alvo.status?.tipo === 'queimadura' || vol(c, alvoLado).semente) return true;
+  const tiposAlvo = tiposAtuais(alvo, vol(c, alvoLado));
+  return golpesAtuais(ativo(j, lado), vol(c, lado)).some((g) => {
+    const e = g.efeito;
+    const t = (g.tipo === 'variável' ? 'normal' : g.tipo) as Tipo;
+    const atinge = multiplicador(t, tiposAlvo) !== 0;
+    if (e.dano > 0 || e.tabela || e.desespero) return atinge;
+    if (e.status && (e.status.tipo === 'veneno' || e.status.tipo === 'queimadura')) return atinge;
+    if (e.semente) return true;
+    if (e.especial === 'espelho' || e.especial === 'transformar') return true;
+    return false;
+  });
+}
+
+/** Decisão do autor (21/12/2026): se nenhum dos lados consegue causar dano, o confronto termina empatado. */
+export function verificaImpasse(j: Jogo) {
+  const c = j.combate!;
+  if (c.fim || c.aguardandoTroca) return;
+  if (ativo(j, 'j').hp <= 0 || ativo(j, 'i').hp <= 0) return;
+  if (podeFerir(j, 'j') || podeFerir(j, 'i')) return;
+  log(j, 'Nenhum dos dois consegue causar dano: o confronto termina empatado.');
+  c.fim = 'empate';
 }
 
 /** Confere KOs. Retorna true se a troca de golpes deve parar. */

@@ -2,7 +2,7 @@
 // Funções puras: cada ação recebe o jogo e devolve uma cópia nova (o original não muda).
 import { carta, DADOS, REGRAS, type Golpe, type Pokemon4, type PokemonAuto } from '../data';
 import {
-  ativo, destravarGolpes, golpeBloqueado, golpesAtuais, inimigoAge, podeTrocarVoluntario, rodadaComGolpe, trocarAtivo, verificaKO, volatilNovo, aoEntrar,
+  ativo, destravarGolpes, verificaImpasse, golpeBloqueado, golpesAtuais, inimigoAge, podeTrocarVoluntario, rodadaComGolpe, trocarAtivo, verificaKO, volatilNovo, aoEntrar,
 } from './combate';
 import { lerEfeito } from './efeitos';
 import type { Combate, GolpeVivo, Jogo, Lutador, Membro, Selvagem, TipoCombate } from './estado';
@@ -200,6 +200,7 @@ function iniciarCombate(j: Jogo, tipo: TipoCombate, inimigos: Lutador[], extra: 
   };
   aoEntrar(j, 'j');
   aoEntrar(j, 'i');
+  verificaImpasse(j);
 }
 
 const escala = (j: Jogo) => j.area - 1;
@@ -249,6 +250,7 @@ function terminarCombate(j: Jogo) {
 function fimGinasio(j: Jogo, c: Combate) {
   const lider = liderDaArea(j);
   if (c.fim === 'rendicao') { log(j, `Você se rendeu a ${lider}.`); return; }
+  if (c.fim === 'empate') { log(j, `Empate com ${lider}: sem Insígnia, e a taxa não volta.`); return; }
   if (c.fim !== 'vitoria') return;
   const info = DADOS.insignias.find((i) => i.lider === lider)!;
   j.insignias.push(info.nome);

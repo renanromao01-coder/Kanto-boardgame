@@ -60,7 +60,7 @@ export interface Volatil {
 }
 
 export type TipoCombate = 'selvagem' | 'rota' | 'ginasio';
-export type FimCombate = 'vitoria' | 'derrota' | 'fuga' | 'captura' | 'rendicao';
+export type FimCombate = 'vitoria' | 'derrota' | 'fuga' | 'captura' | 'rendicao' | 'empate';
 
 export interface Combate {
   tipo: TipoCombate;
