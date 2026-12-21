@@ -18,6 +18,7 @@ npm run data     # regenera src/data/kanto.json a partir de dados/
 - `dados/regras-v2.json`: regras e tabelas do Documento Mestre V2.2 que não estão no banco (ecossistemas selvagens, cópias físicas, custos por Área, captura, fuga, tabela de tipos da Ger. I).
 - `src/data/kanto.json`: gerado por `npm run data`. Não editar à mão.
 - `public/sprites/gen1.webp`: arte da Ger. I (a mesma folha do Poke Battle).
+- `public/itens/` e `public/insignias/`: ícones de itens e Insígnias da PokéAPI (repositório PokeAPI/sprites). Prévia em `docs/previa-imagens-pokeapi.png`.
 
 Decisões de regra e pendências: `docs/DECISOES.md`.
 
