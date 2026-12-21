@@ -1,0 +1,420 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<pattern id="grama" width="28" height="28" patternUnits="userSpaceOnUse">
+  <rect width="28" height="28" fill="#79c15b"/>
+  <path d="M5 9l2-5 2 5M18 22l2-5 2 5" stroke="#62ad47" stroke-width="2" fill="none" stroke-linecap="round"/>
+</pattern>
+<pattern id="gramaClara" width="24" height="24" patternUnits="userSpaceOnUse">
+  <rect width="24" height="24" fill="#a3d886"/>
+  <path d="M4 8l1.5-4 1.5 4M15 19l1.5-4 1.5 4" stroke="#8cc96d" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+</pattern>
+<pattern id="pedra" width="22" height="22" patternUnits="userSpaceOnUse">
+  <rect width="22" height="22" fill="#d9d4c2"/>
+  <rect x="1" y="1" width="9" height="9" rx="2" fill="#e5e0cf"/><rect x="12" y="12" width="9" height="9" rx="2" fill="#e5e0cf"/>
+</pattern>
+<pattern id="mato" width="16" height="16" patternUnits="userSpaceOnUse">
+  <rect width="16" height="16" fill="#3f9a3a"/>
+  <path d="M2 14l3-10 3 10M9 14l3-11 3 11" fill="#2f7d2c"/>
+</pattern>
+<linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb4f0"/><stop offset="1" stop-color="#2f7fd0"/></linearGradient>
+<linearGradient id="rocha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8896a"/><stop offset="1" stop-color="#6d5340"/></linearGradient>
+<symbol id="arvore" viewBox="-20 -34 40 44" overflow="visible">
+  <ellipse cx="2" cy="8" rx="15" ry="4" fill="#2e6d27" opacity=".45"/>
+  <rect x="-3" y="-2" width="6" height="10" rx="2" fill="#7a4d2b"/>
+  <circle cx="0" cy="-14" r="15" fill="#2f8a3a"/>
+  <circle cx="-6" cy="-19" r="9" fill="#3fa549"/>
+  <circle cx="5" cy="-22" r="7" fill="#57bd5c"/>
+  <circle cx="-7" cy="-21" r="3" fill="#7fd67c"/>
+</symbol>
+<symbol id="flor" viewBox="-6 -6 12 12" overflow="visible">
+  <circle r="2.4" cx="-2.5" fill="#ff8fb1"/><circle r="2.4" cx="2.5" fill="#ff8fb1"/><circle r="2.4" cy="-2.5" fill="#ff8fb1"/><circle r="2.4" cy="2.5" fill="#ff8fb1"/><circle r="1.8" fill="#ffd34d"/>
+</symbol>
+<symbol id="ball" viewBox="-10 -10 20 20" overflow="visible">
+  <circle r="9" fill="#fff" stroke="#1d2330" stroke-width="2"/>
+  <path d="M-9 0a9 9 0 0 1 18 0z" fill="#e3350d" stroke="#1d2330" stroke-width="2"/>
+  <path d="M-9 0h18" stroke="#1d2330" stroke-width="2"/>
+  <circle r="3.2" fill="#fff" stroke="#1d2330" stroke-width="2"/>
+</symbol>
+<filter id="sombra" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="0" flood-color="#2c5e22" flood-opacity=".55"/></filter>
+<symbol id="tabuleiro" viewBox="0 0 1226 1055">
+<rect x="0" y="0" width="1226" height="1055" rx="0" fill="url(#grama)" />
+<rect x="0" y="318" width="1226" height="34" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="0" y="627" width="1226" height="34" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="386" y="0" width="30" height="900" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="784" y="0" width="30" height="900" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="180" y="300" width="40" height="60" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="580" y="300" width="40" height="60" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="950" y="300" width="40" height="62" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="180" y="612" width="40" height="48" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="570" y="645" width="40" height="26" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="1000" y="628" width="40" height="56" rx="6" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="2"/>
+<rect x="425" y="355" width="348" height="298" rx="22" fill="url(#gramaClara)" stroke="#fff" stroke-width="5"/>
+<path d="M485 425 L713 425 L748 495 L713 575 L485 575 L450 495 Z" fill="url(#pedra)" stroke="#bdb6a0" stroke-width="3"/>
+<rect x="581.0" y="575" width="36" height="78" rx="0" fill="url(#pedra)" />
+<circle cx="599" cy="487" r="62" fill="#c9c2ad"/><circle cx="599" cy="487" r="54" fill="url(#agua)"/>
+<circle cx="599" cy="487" r="54" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="10 14"/>
+<rect x="585" y="463" width="28" height="34" rx="6" fill="#b8b2a0" stroke="#8d8673" stroke-width="2"/><circle cx="599" cy="457" r="11" fill="#d8d2bf" stroke="#8d8673" stroke-width="2"/>
+<path d="M591 447q8-14 16 0" stroke="#9fdcff" stroke-width="3" fill="none"/>
+<rect x="535" y="595" width="34" height="9" rx="2" fill="#8a5a35" />
+<rect x="538" y="604" width="4" height="7" rx="0" fill="#5d3b22" />
+<rect x="562" y="604" width="4" height="7" rx="0" fill="#5d3b22" />
+<rect x="635" y="595" width="34" height="9" rx="2" fill="#8a5a35" />
+<rect x="638" y="604" width="4" height="7" rx="0" fill="#5d3b22" />
+<rect x="662" y="604" width="4" height="7" rx="0" fill="#5d3b22" />
+<rect x="473" y="465" width="4" height="40" rx="0" fill="#55606d" />
+<circle cx="475" cy="461" r="7" fill="#fff6c4" stroke="#55606d" stroke-width="2"/>
+<rect x="721" y="465" width="4" height="40" rx="0" fill="#55606d" />
+<circle cx="723" cy="461" r="7" fill="#fff6c4" stroke="#55606d" stroke-width="2"/>
+<rect x="520" y="612" width="158" height="36" rx="6" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<text x="599" y="629" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="12" font-weight="900" fill="#1d2330" text-anchor="middle" >CIDADE DE PALLET</text>
+<text x="599" y="642" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="600" fill="#55606d" text-anchor="middle" >ponto de partida</text>
+<polyline points="345,905 420,925 520,915 620,930 720,915 830,925" fill="none" stroke="url(#agua)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="345,905 420,925 520,915 620,930 720,915 830,925" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-dasharray="14 22" stroke-linecap="round"/>
+<path d="M1185 340 Q1205 470 1188 620 Q1175 760 1200 905" fill="none" stroke="url(#agua)" stroke-width="30" stroke-linecap="round"/>
+<rect x="565" y="885" width="56" height="70" rx="4" fill="#b07a46" stroke="#7a4d2b" stroke-width="3"/>
+<line x1="565" y1="893" x2="621" y2="893" stroke="#7a4d2b" stroke-width="2"/>
+<line x1="565" y1="902" x2="621" y2="902" stroke="#7a4d2b" stroke-width="2"/>
+<line x1="565" y1="911" x2="621" y2="911" stroke="#7a4d2b" stroke-width="2"/>
+<line x1="565" y1="920" x2="621" y2="920" stroke="#7a4d2b" stroke-width="2"/>
+<line x1="565" y1="929" x2="621" y2="929" stroke="#7a4d2b" stroke-width="2"/>
+<line x1="565" y1="938" x2="621" y2="938" stroke="#7a4d2b" stroke-width="2"/>
+<line x1="565" y1="947" x2="621" y2="947" stroke="#7a4d2b" stroke-width="2"/>
+<polygon points="815,1055 850,960 900,930 960,905 1030,915 1090,895 1150,920 1226,905 1226,1055" fill="url(#rocha)" stroke="#5a4433" stroke-width="3"/>
+<path d="M874 980 L900 944 L926 980 Z" fill="#8c6c51" opacity=".55"/>
+<path d="M954 965 L980 929 L1006 965 Z" fill="#8c6c51" opacity=".55"/>
+<path d="M1034 970 L1060 934 L1086 970 Z" fill="#8c6c51" opacity=".55"/>
+<path d="M1114 980 L1140 944 L1166 980 Z" fill="#8c6c51" opacity=".55"/>
+<path d="M914 1030 L940 994 L966 1030 Z" fill="#8c6c51" opacity=".55"/>
+<path d="M1074 1030 L1100 994 L1126 1030 Z" fill="#8c6c51" opacity=".55"/>
+<path d="M1164 1020 L1190 984 L1216 1020 Z" fill="#8c6c51" opacity=".55"/>
+<path d="M985 1055 v-48 a26 26 0 0 1 52 0 v48 z" fill="#1d1712"/>
+<rect x="1052" y="952" width="150" height="40" rx="6" fill="#c9945e" stroke="#6d4a2a" stroke-width="3"/>
+<text x="1127" y="969" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="12" font-weight="900" fill="#2b1a0b" text-anchor="middle" >LIGA POKÉMON</text>
+<text x="1127" y="984" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="600" fill="#4a2f16" text-anchor="middle" >objetivo final</text>
+<rect x="48" y="962" width="104" height="42" rx="6" fill="#c9945e" stroke="#6d4a2a" stroke-width="3"/>
+<rect x="96" y="1004" width="8" height="26" rx="0" fill="#6d4a2a" />
+<text x="100" y="981" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="13" font-weight="900" fill="#2b1a0b" text-anchor="middle" >INÍCIO</text>
+<text x="100" y="996" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="600" fill="#4a2f16" text-anchor="middle" >aqui</text>
+<circle cx="185" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<circle cx="217" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<circle cx="249" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<circle cx="281" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<circle cx="313" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<circle cx="345" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<circle cx="377" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<circle cx="409" cy="1000" r="6" fill="#d9d4c2" stroke="#8d8673" stroke-width="2"/>
+<use href="#arvore" x="1123.3401046238225" y="-9.421822139501813" width="39.319790752355075" height="43.25176982759058"/>
+<use href="#arvore" x="-5.680314200249555" y="-10.856534140424237" width="43.36062840049911" height="47.696691240549015"/>
+<use href="#arvore" x="1086.0988016607714" y="-6.132037176688449" width="37.802396678456994" height="41.58263634630269"/>
+<use href="#arvore" x="1150.743111604699" y="-8.436710272011751" width="40.51377679060206" height="44.56515446966226"/>
+<use href="#arvore" x="101.55341511425708" y="-11.159194305762966" width="44.89316977148584" height="49.38248674863442"/>
+<use href="#arvore" x="192.80514486615647" y="-7.331253727534012" width="40.38971026768707" height="44.42868129445578"/>
+<use href="#arvore" x="260.2530400579275" y="-4.869831901523266" width="37.49391988414502" height="41.243311872559524"/>
+<use href="#arvore" x="295.90868489400367" y="-6.155235680193783" width="40.18263021199268" height="44.20089323319195"/>
+<use href="#arvore" x="1020.7662151397882" y="-4.697434262360147" width="38.467569720423704" height="42.314326692466075"/>
+<use href="#arvore" x="58.87289975318659" y="-1.816070419582804" width="36.254200493626826" height="39.879620542989514"/>
+<use href="#arvore" x="543.1450482368632" y="-6.453417997332572" width="41.70990352627362" height="45.88089387890098"/>
+<use href="#arvore" x="647.5172447437603" y="-4.12068393560741" width="38.96551051247931" height="42.86206156372724"/>
+<use href="#arvore" x="843.9792778578476" y="-8.43522764165909" width="44.04144428430481" height="48.44558871273529"/>
+<use href="#arvore" x="135.69663929600242" y="-2.815713196795869" width="38.606721407995146" height="42.46739354879466"/>
+<use href="#arvore" x="159.45381081409502" y="0.47147838396155706" width="37.092378371809936" height="40.80161620899093"/>
+<use href="#arvore" x="430.7190767264676" y="-2.4775695650050764" width="40.56184654706479" height="44.618031201771274"/>
+<use href="#arvore" x="702.5878184991267" y="-2.70070855148456" width="40.82436300174655" height="44.9067993019212"/>
+<use href="#arvore" x="226.2331548415638" y="1.096363230658433" width="37.53369031687243" height="41.28705934855967"/>
+<use href="#arvore" x="328.4327117556016" y="-1.9643900154773135" width="41.13457648879684" height="45.24803413767652"/>
+<use href="#arvore" x="461.8449962178231" y="-2.9635064297007006" width="42.31000756435377" height="46.54100832078914"/>
+<use href="#arvore" x="598.0619770859078" y="-4.294638953956813" width="43.87604582818448" height="48.26365041100293"/>
+<use href="#arvore" x="882.3738580937998" y="-5.464441240540495" width="45.252283812400584" height="49.777512193640646"/>
+<use href="#arvore" x="568.2002875627035" y="-0.35951114340402057" width="41.59942487459297" height="45.75936736205227"/>
+<use href="#arvore" x="950.8235885468783" y="-2.6998994703067964" width="44.35282290624329" height="48.78810519686762"/>
+<use href="#arvore" x="974.4040544607567" y="3.3868925832864534" width="37.19189107848653" height="40.911080186335184"/>
+<use href="#arvore" x="507.2257457449428" y="-1.016232233597222" width="43.54850851011438" height="47.90335936112582"/>
+<use href="#arvore" x="-0.8535011844441271" y="330.149047986445" width="45.707002368888254" height="50.27770260577708"/>
+<use href="#arvore" x="-2.1602974456183937" y="367.7274943424487" width="40.32059489123679" height="44.35265438036046"/>
+<use href="#arvore" x="-6.307613961327284" y="406.1770562657436" width="38.61522792265457" height="42.47675071492003"/>
+<use href="#arvore" x="-8.193375025878836" y="438.371262456006" width="38.38675005175767" height="42.225425056933446"/>
+<use href="#arvore" x="0.809260349811435" y="479.3757425946794" width="38.38147930037713" height="42.219627230414844"/>
+<use href="#arvore" x="-11.950726408117585" y="506.0837651062001" width="39.90145281623517" height="43.89159809785869"/>
+<use href="#arvore" x="-13.078179973967352" y="537.8670940442555" width="40.1563599479347" height="44.171995942728174"/>
+<use href="#arvore" x="-11.810968430991558" y="706.0213536673143" width="37.621936861983116" height="41.38413054818143"/>
+<use href="#arvore" x="-14.161615957560869" y="848.3252528721465" width="44.32323191512174" height="48.755555106633906"/>
+<use href="#arvore" x="336.1073374117343" y="937.0824735999483" width="45.7853251765314" height="50.36385769418454"/>
+<use href="#arvore" x="641.2782441534612" y="944.173015060884" width="37.44351169307762" height="41.18786286238538"/>
+<use href="#arvore" x="664.8009527394165" y="939.961619657008" width="42.39809452116702" height="46.63790397328372"/>
+<use href="#arvore" x="260.7894520831472" y="942.6420685413502" width="40.42109583370559" height="44.463205417076146"/>
+<use href="#arvore" x="362.4610378838738" y="942.0837644025855" width="41.077924232252386" height="45.18571665547763"/>
+<use href="#arvore" x="297.44607787057225" y="943.0583323799729" width="41.107844258855536" height="45.218628684741084"/>
+<use href="#arvore" x="396.78495881699314" y="943.6344299888883" width="40.43008236601375" height="44.47309060261513"/>
+<use href="#arvore" x="-14.947824717769201" y="943.6886979797923" width="43.8956494355384" height="48.285214379092245"/>
+<use href="#arvore" x="494.2817688313653" y="942.379007013321" width="45.43646233726938" height="49.98010857099632"/>
+<use href="#arvore" x="702.5680276831306" y="948.9656470613221" width="38.86394463373875" height="42.75033909711262"/>
+<use href="#arvore" x="168.1995039643627" y="949.3391567394166" width="39.60099207127462" height="43.56109127840208"/>
+<use href="#arvore" x="229.79726046651672" y="952.0553427930784" width="36.40547906696658" height="40.04602697366323"/>
+<use href="#arvore" x="612.9552972607961" y="948.9240053433533" width="40.089405478407805" height="44.098346026248585"/>
+<use href="#arvore" x="739.6157637621708" y="950.0467983956904" width="38.76847247565835" height="42.64531972322418"/>
+<use href="#arvore" x="203.09656766287705" y="952.864165026891" width="37.8068646742459" height="41.58755114167049"/>
+<use href="#arvore" x="570.7831427760374" y="948.2313427192636" width="44.433714447925226" height="48.87708589271775"/>
+<use href="#arvore" x="435.39173632970284" y="951.9659517604948" width="41.21652734059437" height="45.3381800746538"/>
+<use href="#arvore" x="476.8478986281299" y="954.4414276678208" width="38.30420274374025" height="42.134623018114276"/>
+<use href="#arvore" x="535.1218625308309" y="954.9071663024124" width="37.756274938338365" height="41.531902432172195"/>
+<use href="#arvore" x="-2.003259862932069" y="977.2944582330155" width="42.00651972586414" height="46.20717169845055"/>
+<use href="#arvore" x="601.8551455629088" y="975.3537474569449" width="44.28970887418248" height="48.718679761600725"/>
+<use href="#arvore" x="701.5533734482319" y="974.8407348619944" width="44.893253103536054" height="49.382578413889654"/>
+<use href="#arvore" x="162.34575316699295" y="977.187780383888" width="43.308493666014094" height="47.6393430326155"/>
+<use href="#arvore" x="331.19360170238133" y="976.9291228940483" width="43.612796595237285" height="47.974076254761016"/>
+<use href="#arvore" x="274.123410239591" y="982.9097974073047" width="37.75317952081799" height="41.52849747289979"/>
+<use href="#arvore" x="642.3147958586949" y="983.2351529597813" width="37.37040828261028" height="41.10744911087131"/>
+<use href="#arvore" x="675.65050232009" y="979.7058539441531" width="42.698995359819946" height="46.96889489580194"/>
+<use href="#arvore" x="370.85777672337053" y="981.05822042973" width="42.284446553258874" height="46.51289120858476"/>
+<use href="#arvore" x="441.03910053584974" y="984.7664709109446" width="37.92179892830052" height="41.713978821130574"/>
+<use href="#arvore" x="538.4597781597714" y="984.7816228716115" width="39.08044368045709" height="42.988488048502795"/>
+<use href="#arvore" x="403.9498182510698" y="988.3146910268187" width="36.10036349786038" height="39.710399847646414"/>
+<use href="#arvore" x="506.53878510994036" y="982.5159346868986" width="42.9224297801193" height="47.21467275813123"/>
+<use href="#arvore" x="579.4021900665714" y="983.9837231131714" width="41.19561986685716" height="45.31518185354287"/>
+<use href="#arvore" x="304.7946611299494" y="984.2509239209139" width="44.410677740101214" height="48.851745514111336"/>
+<use href="#arvore" x="470.41875961961705" y="983.6118913533489" width="45.162480760765945" height="49.678728836842545"/>
+<use href="#arvore" x="427.4077040772644" y="1008.9930969313494" width="41.184591845471196" height="45.30305103001832"/>
+<use href="#arvore" x="511.2617932060652" y="1010.4450484503108" width="39.47641358786966" height="43.424054946656625"/>
+<use href="#arvore" x="678.5912111832981" y="1012.0050590116067" width="38.81757763340383" height="42.69933539674421"/>
+<use href="#arvore" x="365.80409513918664" y="1009.9669617366172" width="42.39180972162673" height="46.63099069378941"/>
+<use href="#arvore" x="709.2717876623192" y="1007.3620390259426" width="45.45642467536159" height="50.00206714289775"/>
+<use href="#arvore" x="-11.451649949529958" y="1017.632195085799" width="36.90329989905992" height="40.59362988896591"/>
+<use href="#arvore" x="231.952416132755" y="1014.9191074256835" width="40.09516773449003" height="44.104684507939034"/>
+<use href="#arvore" x="400.1850966708133" y="1011.9146643403826" width="43.62980665837335" height="47.99278732421068"/>
+<use href="#arvore" x="648.3335902738567" y="1017.2671034655563" width="37.332819452286785" height="41.06610139751546"/>
+<use href="#arvore" x="156.67258880040572" y="1016.7434009606898" width="42.65482239918854" height="46.92030463910739"/>
+<use href="#arvore" x="260.7583000888656" y="1021.2891101510716" width="38.483399822268794" height="42.331739804495676"/>
+<use href="#arvore" x="569.1843619707367" y="1018.6134153502525" width="41.631276058526545" height="45.7944036643792"/>
+<use href="#arvore" x="130.0714330610968" y="1016.0214362038645" width="45.85713387780643" height="50.442847265587076"/>
+<use href="#arvore" x="479.81664593653795" y="1024.0882980921147" width="36.366708126924046" height="40.003378939616454"/>
+<use href="#arvore" x="538.488713720025" y="1019.4308133240423" width="43.02257255995015" height="47.32482981594516"/>
+<use href="#arvore" x="611.125401362967" y="1020.5131823170437" width="41.74919727406614" height="45.92411700147275"/>
+<use href="#flor" x="13" y="733" width="12" height="12"/>
+<use href="#flor" x="468" y="305" width="12" height="12"/>
+<use href="#flor" x="669" y="304" width="12" height="12"/>
+<use href="#flor" x="868" y="27" width="12" height="12"/>
+<use href="#flor" x="1037" y="46" width="12" height="12"/>
+<use href="#flor" x="253" y="31" width="12" height="12"/>
+<rect x="22" y="60" width="360" height="245" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="28" y="66" width="348" height="233" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="127.0" y="48" width="150" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="135.0" y="55" width="20" height="20"/>
+<text x="214.0" y="72" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">ROTA 1</text>
+<text x="202.0" y="98" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="11" font-weight="800" fill="#2f5a24" text-anchor="middle" letter-spacing="1">TRÊS TREINADORES</text>
+<rect x="32" y="168" width="73" height="107" rx="8" fill="#e9e3cf" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="68.5" y="205.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >BARALHO</text>
+<text x="68.5" y="217.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >DE</text>
+<text x="68.5" y="229.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADORES</text>
+<use href="#ball" x="59.5" y="249" width="18" height="18"/>
+<rect x="115" y="170" width="70" height="102" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="150.0" y="219.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADOR</text>
+<text x="150.0" y="231.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >1</text>
+<rect x="197" y="170" width="71" height="102" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="232.5" y="219.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADOR</text>
+<text x="232.5" y="231.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >2</text>
+<rect x="280" y="170" width="72" height="102" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="316.0" y="219.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADOR</text>
+<text x="316.0" y="231.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >3</text>
+<text x="202" y="292" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#2f5a24" text-anchor="middle" >Revele 3 cartas e derrote todos para seguir</text>
+<rect x="418" y="60" width="362" height="245" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="424" y="66" width="350" height="233" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="508.0" y="48" width="182" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="516.0" y="55" width="20" height="20"/>
+<text x="611.0" y="72" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">CAPTURA 1</text>
+<text x="599.0" y="98" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="11" font-weight="800" fill="#2f5a24" text-anchor="middle" letter-spacing="1">ENCONTRO SELVAGEM</text>
+<rect x="438" y="118" width="190" height="172" rx="10" fill="url(#mato)" />
+<rect x="455" y="137" width="72" height="65" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="491.0" y="173.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >1</text>
+<rect x="541" y="137" width="72" height="65" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="577.0" y="173.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >2</text>
+<rect x="455" y="213" width="72" height="65" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="491.0" y="249.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >3</text>
+<rect x="541" y="213" width="72" height="65" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="577.0" y="249.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >4</text>
+<rect x="636" y="118" width="118" height="100" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2"/>
+<text x="695" y="136" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="900" fill="#4b5546" text-anchor="middle" >ORDEM DA FILA</text>
+<text x="695" y="156" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="12" font-weight="900" fill="#1d2330" text-anchor="middle" >1 → 2 → 3 → 4</text>
+<text x="695" y="176" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#55606d" text-anchor="middle" >No 5º selvagem,</text>
+<text x="695" y="189" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#55606d" text-anchor="middle" >o mais antigo</text>
+<text x="695" y="202" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#55606d" text-anchor="middle" >foge.</text>
+<rect x="638" y="225" width="114" height="62" rx="8" fill="#e9e3cf" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="695.0" y="254.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >BARALHO DE</text>
+<text x="695.0" y="266.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >ENCONTROS</text>
+<rect x="820" y="60" width="388" height="262" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="826" y="66" width="376" height="250" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="937.0" y="48" width="154" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="945.0" y="55" width="20" height="20"/>
+<text x="1026.0" y="72" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">GINÁSIO</text>
+<ellipse cx="950.0" cy="200" rx="68.0" ry="8" fill="#2e6d27" opacity=".35"/>
+<rect x="896" y="140.32" width="108" height="55.67999999999999" rx="4" fill="#f6f2e8" stroke="#1d2330" stroke-width="3"/>
+<path d="M890 144.16 L904 100 L996 100 L1010 144.16 Z" fill="#c9473b" stroke="#1d2330" stroke-width="3" stroke-linejoin="round"/>
+<path d="M908 108 L992 108" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+<rect x="936.0" y="170" width="28" height="26" rx="3" fill="#7fc6e8" stroke="#1d2330" stroke-width="2.5"/>
+<line x1="950.0" y1="170" x2="950.0" y2="196" stroke="#1d2330" stroke-width="2"/>
+<rect x="908" y="152.8" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="970" y="152.8" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="920.0" y="138.4" width="60" height="16" rx="3" fill="#ffe39a" stroke="#1d2330" stroke-width="2"/>
+<text x="950.0" y="150.4" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="900" fill="#1d2330" text-anchor="middle" >GYM</text>
+<rect x="980" y="190" width="214" height="14" rx="4" fill="#fbf6e3" />
+<text x="1087" y="201" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="900" fill="#4b5546" text-anchor="middle" >ORDEM DE COMBATE</text>
+<rect x="843" y="205" width="87" height="95" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="886.5" y="250.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >LÍDER</text>
+<text x="886.5" y="262.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >DO GINÁSIO</text>
+<rect x="986" y="208" width="62" height="79" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1017.0" y="245.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >POKÉMON</text>
+<text x="1017.0" y="257.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >#1</text>
+<rect x="1056" y="208" width="63" height="79" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1087.5" y="245.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >POKÉMON</text>
+<text x="1087.5" y="257.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >#2</text>
+<rect x="1126" y="208" width="62" height="79" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1157.0" y="245.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >POKÉMON</text>
+<text x="1157.0" y="257.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >#3</text>
+<text x="1087" y="303" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#2f5a24" text-anchor="middle" >Use só os disponíveis nesta Área</text>
+<rect x="40" y="355" width="358" height="262" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="46" y="361" width="346" height="250" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="114.0" y="343" width="210" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="122.0" y="350" width="20" height="20"/>
+<text x="231.0" y="367" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">POKÉ CENTER</text>
+<ellipse cx="220.0" cy="493" rx="78.0" ry="8" fill="#2e6d27" opacity=".35"/>
+<rect x="156" y="433.32" width="128" height="55.67999999999999" rx="4" fill="#f6f2e8" stroke="#1d2330" stroke-width="3"/>
+<path d="M150 437.16 L164 393 L276 393 L290 437.16 Z" fill="#e3350d" stroke="#1d2330" stroke-width="3" stroke-linejoin="round"/>
+<path d="M168 401 L272 401" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+<rect x="206.0" y="463" width="28" height="26" rx="3" fill="#7fc6e8" stroke="#1d2330" stroke-width="2.5"/>
+<line x1="220.0" y1="463" x2="220.0" y2="489" stroke="#1d2330" stroke-width="2"/>
+<rect x="168" y="445.8" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="250" y="445.8" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="190.0" y="431.4" width="60" height="16" rx="3" fill="#fff" stroke="#1d2330" stroke-width="2"/>
+<text x="220.0" y="443.4" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="900" fill="#1d2330" text-anchor="middle" >POKÉ</text>
+<use href="#ball" x="207" y="398" width="26" height="26"/>
+<text x="219" y="512" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="900" fill="#2f5a24" text-anchor="middle" >PREÇOS DE CURA</text>
+<rect x="70" y="518" width="298" height="74" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2"/>
+<text x="119.66666666666666" y="532" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >ÁREA</text>
+<text x="219.0" y="532" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >1 POKÉMON</text>
+<text x="318.33333333333337" y="532" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >EQUIPE</text>
+<line x1="76" y1="538" x2="362" y2="538" stroke="#d8d2bf"/>
+<text x="119.66666666666666" y="551" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >I</text>
+<text x="219.0" y="551" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >₽100</text>
+<text x="318.33333333333337" y="551" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >₽300</text>
+<line x1="76" y1="556" x2="362" y2="556" stroke="#d8d2bf"/>
+<text x="119.66666666666666" y="569" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >II</text>
+<text x="219.0" y="569" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >₽150</text>
+<text x="318.33333333333337" y="569" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >₽450</text>
+<line x1="76" y1="574" x2="362" y2="574" stroke="#d8d2bf"/>
+<text x="119.66666666666666" y="587" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >III</text>
+<text x="219.0" y="587" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >₽200</text>
+<text x="318.33333333333337" y="587" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d2330" text-anchor="middle" >₽600</text>
+<rect x="805" y="360" width="388" height="272" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="811" y="366" width="376" height="260" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="908.0" y="348" width="182" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="916.0" y="355" width="20" height="20"/>
+<text x="1011.0" y="372" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">POKÉ MART</text>
+<ellipse cx="1000.0" cy="496" rx="83.0" ry="8" fill="#2e6d27" opacity=".35"/>
+<rect x="931" y="434.0" width="138" height="57.99999999999999" rx="4" fill="#f6f2e8" stroke="#1d2330" stroke-width="3"/>
+<path d="M925 438.0 L939 392 L1061 392 L1075 438.0 Z" fill="#2f6fd8" stroke="#1d2330" stroke-width="3" stroke-linejoin="round"/>
+<path d="M943 400 L1057 400" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+<rect x="986.0" y="466" width="28" height="26" rx="3" fill="#7fc6e8" stroke="#1d2330" stroke-width="2.5"/>
+<line x1="1000.0" y1="466" x2="1000.0" y2="492" stroke="#1d2330" stroke-width="2"/>
+<rect x="943" y="447.0" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="1035" y="447.0" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="970.0" y="432.0" width="60" height="16" rx="3" fill="#fff" stroke="#1d2330" stroke-width="2"/>
+<text x="1000.0" y="444.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="900" fill="#1d2330" text-anchor="middle" >MART</text>
+<rect x="825" y="505" width="77" height="100" rx="8" fill="#e9e3cf" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="863.5" y="539.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >BARALHO</text>
+<text x="863.5" y="551.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >DE</text>
+<text x="863.5" y="563.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >ITENS</text>
+<use href="#ball" x="854.5" y="579" width="18" height="18"/>
+<rect x="913" y="510" width="74" height="90" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="950.0" y="553.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >ITEM</text>
+<text x="950.0" y="565.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >1</text>
+<rect x="999" y="510" width="73" height="90" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1035.5" y="553.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >ITEM</text>
+<text x="1035.5" y="565.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >2</text>
+<rect x="1084" y="510" width="73" height="90" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1120.5" y="553.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >ITEM</text>
+<text x="1120.5" y="565.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >3</text>
+<text x="999" y="620" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#2f5a24" text-anchor="middle" >Revele 3 itens à venda</text>
+<rect x="25" y="655" width="330" height="282" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="31" y="661" width="318" height="270" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="115.0" y="643" width="150" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="123.0" y="650" width="20" height="20"/>
+<text x="202.0" y="667" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">ARENA</text>
+<ellipse cx="190.0" cy="768" rx="68.0" ry="8" fill="#2e6d27" opacity=".35"/>
+<rect x="136" y="719.92" width="108" height="44.08" rx="4" fill="#f6f2e8" stroke="#1d2330" stroke-width="3"/>
+<path d="M130 722.96 L144 688 L236 688 L250 722.96 Z" fill="#6f7f95" stroke="#1d2330" stroke-width="3" stroke-linejoin="round"/>
+<path d="M148 696 L232 696" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+<rect x="176.0" y="738" width="28" height="26" rx="3" fill="#7fc6e8" stroke="#1d2330" stroke-width="2.5"/>
+<line x1="190.0" y1="738" x2="190.0" y2="764" stroke="#1d2330" stroke-width="2"/>
+<rect x="148" y="729.8" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="210" y="729.8" width="22" height="16" rx="2" fill="#bfe6f7" stroke="#1d2330" stroke-width="2"/>
+<rect x="160.0" y="718.4" width="60" height="16" rx="3" fill="#fff" stroke="#1d2330" stroke-width="2"/>
+<text x="190.0" y="730.4" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="900" fill="#1d2330" text-anchor="middle" >ARENA</text>
+<rect x="43" y="740" width="77" height="82" rx="8" fill="#e9e3cf" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="81.5" y="771.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADORES</text>
+<text x="81.5" y="783.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >DA ARENA</text>
+<use href="#ball" x="72.5" y="796" width="18" height="18"/>
+<rect x="258" y="740" width="80" height="82" rx="8" fill="#e9e3cf" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="298.0" y="777.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >RECOMPENSAS</text>
+<use href="#ball" x="289.0" y="796" width="18" height="18"/>
+<rect x="45" y="830" width="290" height="74" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2"/>
+<text x="81.25" y="844" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#4b5546" text-anchor="middle" >ETAPA</text>
+<text x="153.75" y="844" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#4b5546" text-anchor="middle" >★ MÍN.</text>
+<text x="226.25" y="844" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#4b5546" text-anchor="middle" >ENTRADA</text>
+<text x="298.75" y="844" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="8.5" font-weight="800" fill="#4b5546" text-anchor="middle" >PRÊMIO</text>
+<line x1="51" y1="850" x2="329" y2="850" stroke="#d8d2bf"/>
+<text x="81.25" y="863" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >I</text>
+<text x="153.75" y="863" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >2</text>
+<text x="226.25" y="863" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >₽200</text>
+<text x="298.75" y="863" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >₽300+ e carta</text>
+<line x1="51" y1="868" x2="329" y2="868" stroke="#d8d2bf"/>
+<text x="81.25" y="881" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >II</text>
+<text x="153.75" y="881" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >5</text>
+<text x="226.25" y="881" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >₽300</text>
+<text x="298.75" y="881" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >₽500+ e carta</text>
+<line x1="51" y1="886" x2="329" y2="886" stroke="#d8d2bf"/>
+<text x="81.25" y="899" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >III</text>
+<text x="153.75" y="899" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >8</text>
+<text x="226.25" y="899" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >₽400</text>
+<text x="298.75" y="899" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1d2330" text-anchor="middle" >₽750+ e carta</text>
+<rect x="408" y="665" width="380" height="222" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="414" y="671" width="368" height="210" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="523.0" y="653" width="150" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="531.0" y="660" width="20" height="20"/>
+<text x="610.0" y="677" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">ROTA 2</text>
+<text x="598.0" y="703" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="11" font-weight="800" fill="#2f5a24" text-anchor="middle" letter-spacing="1">TRÊS TREINADORES</text>
+<rect x="425" y="748" width="77" height="107" rx="8" fill="#e9e3cf" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="463.5" y="785.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >BARALHO</text>
+<text x="463.5" y="797.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >DE</text>
+<text x="463.5" y="809.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADORES</text>
+<use href="#ball" x="454.5" y="829" width="18" height="18"/>
+<rect x="510" y="755" width="70" height="100" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="545.0" y="803.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADOR</text>
+<text x="545.0" y="815.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >1</text>
+<rect x="590" y="755" width="70" height="100" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="625.0" y="803.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADOR</text>
+<text x="625.0" y="815.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >2</text>
+<rect x="668" y="755" width="72" height="100" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="704.0" y="803.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >TREINADOR</text>
+<text x="704.0" y="815.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >3</text>
+<text x="598" y="874" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="10" font-weight="700" fill="#2f5a24" text-anchor="middle" >Revele 3 cartas e derrote todos para seguir</text>
+<rect x="840" y="680" width="362" height="227" rx="18" fill="url(#gramaClara)" stroke="#fff" stroke-width="6" filter="url(#sombra)"/>
+<rect x="846" y="686" width="350" height="215" rx="14" fill="none" stroke="#5ea845" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="930.0" y="668" width="182" height="34" rx="9" fill="#fbf6e3" stroke="#1d2330" stroke-width="3"/>
+<use href="#ball" x="938.0" y="675" width="20" height="20"/>
+<text x="1033.0" y="692" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="16" font-weight="900" fill="#1d2330" text-anchor="middle" letter-spacing="1.5">CAPTURA 2</text>
+<text x="1021.0" y="718" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="11" font-weight="800" fill="#2f5a24" text-anchor="middle" letter-spacing="1">ENCONTRO SELVAGEM</text>
+<rect x="856" y="742" width="200" height="150" rx="10" fill="url(#mato)" />
+<rect x="870" y="757" width="78" height="55" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="909.0" y="788.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >1</text>
+<rect x="962" y="757" width="78" height="55" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1001.0" y="788.5" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >2</text>
+<rect x="870" y="822" width="78" height="58" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="909.0" y="855.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >3</text>
+<rect x="962" y="822" width="78" height="58" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1001.0" y="855.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >4</text>
+<rect x="1068" y="738" width="120" height="94" rx="8" fill="#fbf6e3" stroke="#6b7a63" stroke-width="2"/>
+<text x="1128" y="756" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="900" fill="#4b5546" text-anchor="middle" >ORDEM DA FILA</text>
+<text x="1128" y="776" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="12" font-weight="900" fill="#1d2330" text-anchor="middle" >1 → 2 → 3 → 4</text>
+<text x="1128" y="796" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#55606d" text-anchor="middle" >No 5º selvagem,</text>
+<text x="1128" y="809" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9.5" font-weight="600" fill="#55606d" text-anchor="middle" >o mais antigo foge.</text>
+<rect x="1072" y="840" width="114" height="56" rx="8" fill="#e9e3cf" stroke="#6b7a63" stroke-width="2.5"/>
+<text x="1129.0" y="866.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >BARALHO DE</text>
+<text x="1129.0" y="878.0" font-family="Rubik, 'Arial Black', system-ui, sans-serif" font-size="9" font-weight="800" fill="#4b5546" text-anchor="middle" >ENCONTROS</text></symbol></defs></svg>
