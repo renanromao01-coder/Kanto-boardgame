@@ -19,7 +19,7 @@ npm run data     # regenera src/data/kanto.json a partir de dados/
 - `src/data/kanto.json`: gerado por `npm run data`. Não editar à mão.
 - `public/sprites/gen1.webp`: arte da Ger. I (a mesma folha do Poke Battle).
 - `public/itens/` e `public/insignias/`: ícones de itens e Insígnias da PokéAPI (repositório PokeAPI/sprites). Prévia em `docs/previa-imagens-pokeapi.png`.
-- `public/treinadores/`: retratos de treinadores do Pokémon Showdown (mapa em `src/data/retratos.ts`, prévia em `docs/previa-treinadores.png`). Provisório até a aprovação.
+- `public/treinadores/`: retratos de treinadores do Pokémon Showdown (mapa em `src/data/retratos.ts`, prévia em `docs/previa-treinadores.png`). Aprovados em 21/12/2026.
 
 Decisões de regra e pendências: `docs/DECISOES.md`.
 

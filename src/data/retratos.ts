@@ -1,5 +1,5 @@
 // Retratos de treinadores (sprites do Pokémon Showdown, em public/treinadores/).
-// Provisório: aguardando aprovação do autor na prévia.
+// Aprovado pelo autor em 21/12/2026.
 
 export const RETRATO_CLASSE: Record<string, string> = {
   Jovem: 'youngster', Escoteiro: 'bugcatcher', Caçadora: 'pokemonrangerf', Campista: 'camper',

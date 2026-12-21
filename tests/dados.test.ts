@@ -79,3 +79,21 @@ describe('dados do tabuleiro', () => {
     expect(multiplicador('fire', ['water'])).toBe(0.5);
   });
 });
+
+import { existsSync } from 'node:fs';
+import { ICONE_ITEM, ICONE_INSIGNIA } from '../src/data/icones';
+import { RETRATO_ARENA, RETRATO_CLASSE, RETRATO_LIDER, RETRATO_ROCKET } from '../src/data/retratos';
+
+describe('imagens', () => {
+  it('todo item, Insígnia e treinador tem imagem', () => {
+    for (const i of DADOS.itens) expect(existsSync(`public/itens/${ICONE_ITEM[i.nome]}.png`), i.nome).toBe(true);
+    for (const b of DADOS.insignias) expect(existsSync(`public/insignias/${ICONE_INSIGNIA[b.nome]}.png`), b.nome).toBe(true);
+    const nomes = [
+      ...Object.values(DADOS.rotas).flat().map((t) => RETRATO_CLASSE[t.nome.replace(/\s+\d+$/, '')]),
+      ...DADOS.arena.map((a) => RETRATO_ARENA[a.nome]),
+      ...DADOS.lideres.map((l) => RETRATO_LIDER[l.nome]),
+      ...[...DADOS.recrutas, ...DADOS.chefesRocket].map((r) => RETRATO_ROCKET[r.nome]),
+    ];
+    for (const n of nomes) expect(existsSync(`public/treinadores/${n}.png`), n).toBe(true);
+  });
+});
