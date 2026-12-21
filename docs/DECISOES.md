@@ -7,6 +7,7 @@ Registro do que foi combinado com o autor. Regras do jogo: **Documento Mestre V2
 - Tudo em português do Brasil, inclusive os textos do jogo.
 - Alinhar e executar só com permissão. Para coisas novas (telas, visuais, mecânicas), mostrar uma prévia (imagem ou HTML) antes de inserir e esperar aprovação. "Pode fazer" ou "fazer" é autorização.
 - Gerar zip só quando o autor pedir.
+- Enviar sempre para o repositório no GitHub (`kanto-boardgame`, público) do jeito que está, a cada entrega (autorizado pelo autor em 21/12/2026).
 - Testar no Playwright com emulação de Pixel 7 e eventos de toque antes de entregar.
 - Subir o nome do cache em `public/sw.js` e a versão em `vite.config.ts` a cada entrega.
 - Recomendações com opções (A/B) para o autor decidir.
