@@ -1,7 +1,7 @@
 // Cache offline: guarda o jogo no primeiro acesso e depois funciona sem internet.
 // Suba o número a cada entrega para o celular buscar a versão nova.
-const CACHE = 'poke-jornada-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon.png', './sprites/gen1.webp'];
+const CACHE = 'poke-jornada-v2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon.png', './sprites/gen1.webp', './tabuleiro/area.webp'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

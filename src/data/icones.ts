@@ -16,5 +16,8 @@ export const ICONE_INSIGNIA: Record<string, string> = {
   Boulder: 'boulder', Cascade: 'cascade', Thunder: 'thunder', Rainbow: 'rainbow', Marsh: 'marsh', Volcano: 'volcano',
 };
 
-export const iconeItemUrl = (nome: string) => `./itens/${ICONE_ITEM[nome]}.png`;
+/** Itens com arte em alta (public/itens-hd, PokéAPI dream-world); os demais usam a pixel art */
+const HD = new Set(['potion', 'super-potion', 'antidote', 'awakening', 'paralyze-heal', 'burn-heal', 'ice-heal', 'revive', 'fire-stone', 'poke-ball', 'great-ball', 'ultra-ball', 'master-ball', 'charcoal', 'miracle-seed', 'magnet', 'hard-stone', 'twisted-spoon', 'silver-powder', 'poison-barb', 'sharp-beak', 'black-belt', 'never-melt-ice', 'dragon-fang']);
+export const iconeItemUrl = (nome: string) => { const f = ICONE_ITEM[nome]; return HD.has(f) ? `./itens-hd/${f}.png` : `./itens/${f}.png`; };
+export const ehPixel = (nome: string) => !HD.has(ICONE_ITEM[nome]);
 export const insigniaUrl = (nome: string) => `./insignias/${ICONE_INSIGNIA[nome]}.png`;

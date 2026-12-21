@@ -1,0 +1,198 @@
+import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { carta, DADOS, REGRAS, TIPO_PT, type Tipo } from '../data';
+import type { Jogo } from '../motor/estado';
+import { contaNoLimite, itensDeCombate, liderDaArea, limiteItens, type Acao } from '../motor/jogo';
+import { AREA_ROMANO, IconeItem, Retrato, retratoLider, retratoTreinador, Sprite, treinador } from './comum';
+import { Mapa, noCaminho, type CartaRef } from './Mapa';
+import { ZONAS, W, H, type ZonaId } from './tabuleiro';
+
+const ITEM = new Map(DADOS.itens.map((i) => [i.nome, i]));
+const EQUIP_TIPO: Record<string, Tipo> = {
+  'Fishing Rod': 'water', 'Thermal Detector': 'fire', 'Botanical Kit': 'grass', 'Voltage Detector': 'electric', 'Geological Kit': 'rock',
+  'Excavation Kit': 'ground', 'Psychic Sensor': 'psychic', 'Silph Scope': 'ghost', 'Bug Net': 'bug', 'Sample Kit': 'poison',
+  Binoculars: 'flying', 'Training Belt': 'fighting', 'Thermal Sensor': 'ice', 'Poké Radar': 'normal', 'Dragon Radar': 'dragon',
+};
+
+interface Props {
+  j: Jogo;
+  zona: ZonaId;
+  origem: DOMRect | null;
+  faz: (a: Acao) => void;
+  verCarta: (c: CartaRef, el: HTMLElement) => void;
+  fechar: () => void;
+}
+
+/** Transformação que põe a janela, sem distorcer, em cima do local no mapa */
+const encolhe = (jr: DOMRect, zr: DOMRect) => {
+  const e = Math.min(zr.width / jr.width, zr.height / jr.height);
+  return `translate(${zr.left + zr.width / 2 - (jr.left + jr.width / 2)}px, ${zr.top + zr.height / 2 - (jr.top + jr.height / 2)}px) scale(${e})`;
+};
+
+function Acao_({ ic, titulo, sub, custo, onClick, bloq, ver }: { ic: ReactNode; titulo: string; sub: ReactNode; custo: string; onClick?: () => void; bloq?: boolean; ver?: (el: HTMLElement) => void }) {
+  return (
+    <button className="acao" aria-disabled={bloq || undefined} onClick={(e) => (bloq ? ver?.(e.currentTarget) : onClick ? onClick() : ver?.(e.currentTarget))}>
+      <span>{ic}</span><span><b>{titulo}</b><small>{sub}</small></span><span className="custo">{custo}</span>
+    </button>
+  );
+}
+const Bloco = ({ t, children }: { t: string; children: ReactNode }) => <div className="bloco"><h4>{t}</h4>{children}</div>;
+function Tabela({ cab, linhas, agora }: { cab: string[]; linhas: ReactNode[][]; agora?: number }) {
+  return (
+    <div className="tabela"><table><thead><tr>{cab.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+      <tbody>{linhas.map((l, i) => <tr key={i} className={i === agora ? 'agora' : ''}>{l.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table></div>
+  );
+}
+const Regras = ({ itens }: { itens: ReactNode[] }) => <ul className="regras">{itens.map((x, i) => <li key={i}>{x}</li>)}</ul>;
+
+export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
+  const janela = useRef<HTMLDivElement>(null);
+  const [tam, setTam] = useState<{ w: number; h: number } | null>(null);
+  const [saindo, setSaindo] = useState(false);
+  const [compra, setCompra] = useState<number[]>([]);
+  const z = ZONAS[zona];
+  const g = j.area - 1;
+
+  useLayoutEffect(() => {
+    const el = janela.current!;
+    const jr = el.getBoundingClientRect();
+    setTam({ w: jr.width, h: jr.height });
+    if (origem) {
+      el.style.transition = 'none';
+      el.style.transform = encolhe(jr, origem);
+      el.getBoundingClientRect();
+      el.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1)';
+      el.style.transform = 'none';
+    }
+  }, []);
+
+  const sair = () => {
+    const el = janela.current!;
+    if (origem) el.style.transform = encolhe(el.getBoundingClientRect(), origem);
+    setSaindo(true);
+    setTimeout(fechar, 380);
+  };
+  const usar = (a: Acao, saiAntes = true) => { if (saiAntes) { setSaindo(true); setTimeout(() => { fechar(); faz(a); }, 200); } else faz(a); };
+
+  const esc = tam ? Math.min(tam.w / z.r[2], tam.h / z.r[3]) : 0;
+  const proxReforco = j.rodada + ((3 - ((j.rodada - 1) % 3)) % 3 || 3);
+
+  let titulo = z.nome;
+  let sub = '';
+  let corpo: ReactNode = null;
+  let icone: ReactNode = null;
+
+  if (zona === 'rota1' || zona === 'rota2') {
+    const k = zona === 'rota1' ? 0 : 1;
+    const n = noCaminho(j, k);
+    sub = n ? `${n} treinador${n > 1 ? 'es' : ''} na Rota` : 'Rota livre';
+    icone = <Retrato src="./treinadores/youngster.png" size={26} />;
+    corpo = <>
+      <Bloco t="O que fazer aqui">
+        {j.rotas[k].vagas.map((id, i) => {
+          if (!id) return <Acao_ key={i} ic={<span />} titulo="Vaga vazia" sub={`Um treinador novo chega na rodada ${proxReforco}`} custo="—" bloq />;
+          const t = treinador(id); const p = t.pokemon[0]; const r = t.recompensa[g];
+          return <Acao_ key={i} ic={<Retrato src={retratoTreinador(t.nome)} />} titulo={`Enfrentar ${t.nome}`}
+            sub={`Usa ${t.pokemon.slice(0, j.area).map((x) => x.nome).join(', ')} · vale ₽${r.dinheiro} e +${r.prestigio}★`} custo="1 ação"
+            onClick={() => usar({ t: 'rota', rota: k + 1, vaga: i })} />;
+        })}
+        <small style={{ color: 'var(--mut)' }}>Toque na carta do treinador para ver os Pokémon dele. Fugir no confronto: 4+ no D6.</small>
+      </Bloco>
+      <Bloco t="Valores por Área"><Tabela cab={['Área', 'Treinador usa', 'Prêmio']} agora={g} linhas={[['I', '1 Pokémon', '₽150–300 e +1–2★'], ['II', '2 Pokémon', '₽250–450 e +2–3★'], ['III', '3 Pokémon', '₽400–600 e +3–4★']]} /></Bloco>
+      <Bloco t="Regras"><Regras itens={['Vencer os 3 treinadores libera a área de captura desta Rota.', 'Vagas vazias recebem treinador novo a cada 3 rodadas.', 'O Prestígio é da Área: zera ao avançar.']} /></Bloco>
+    </>;
+  } else if (zona === 'cap1' || zona === 'cap2') {
+    const k = zona === 'cap1' ? 0 : 1;
+    const a = j.capturas[k];
+    const n = noCaminho(j, k);
+    const livre = !n || j.idaLivre[k];
+    const motivo = n ? (j.idaLivre[k] ? `1ª ida livre: passa pelos ${n} treinadores sem lutar` : `${n} treinador${n > 1 ? 'es' : ''} no caminho (Rota ${k + 1})`) : 'Caminho livre';
+    sub = `${a.reveladas.length} selvage${a.reveladas.length === 1 ? 'm' : 'ns'} à vista · ${motivo}`;
+    icone = <IconeItem nome="Poké Ball" size={26} />;
+    const equips = Object.keys(j.inventario).filter((x) => ITEM.get(x)?.categoria === 'Equipamento de Exploração');
+    corpo = <>
+      <Bloco t="O que fazer aqui">
+        <Acao_ ic={<IconeItem nome="Poké Ball" size={36} />} titulo="Explorar" sub={a.baralho.length ? 'Revela 1 selvagem e você enfrenta' : 'Não há mais Pokémon nesta área'} custo="1 ação" bloq={!livre || !a.baralho.length} onClick={() => usar({ t: 'explorar', area: k + 1 })} />
+        {a.reveladas.map((s, i) => {
+          const c = carta(s.id); const ass = c.golpes.find((x) => x.assinatura) ?? c.golpes[0];
+          return <Acao_ key={i} ic={<Sprite id={s.id} size={36} />} titulo={`Enfrentar ${c.nome}`} sub={`HP ${s.hp}/${c.hp} · VEL ${c.vel} · ataca com ${ass.nome}`} custo="1 ação" bloq={!livre}
+            onClick={() => usar({ t: 'selvagem', area: k + 1, idx: i })} ver={(el) => verCarta({ t: 'sel', area: k + 1, idx: i }, el)} />;
+        })}
+        {equips.map((e) => <Acao_ key={e} ic={<IconeItem nome={e} size={36} />} titulo={`Usar ${e}`} sub={`Procura um Pokémon ${TIPO_PT[EQUIP_TIPO[e]]} no baralho · ${j.inventario[e]} uso(s)`} custo="1 ação" bloq={!livre} onClick={() => usar({ t: 'equipamento', item: e, area: k + 1 }, false)} />)}
+        {!livre && <small style={{ color: 'var(--mut)' }}>Bloqueado: ainda há <b style={{ color: 'var(--amar)' }}>{motivo}</b>. A 1ª ida livre já foi usada.</small>}
+      </Bloco>
+      <Bloco t="Chance de captura (rolagem mínima no D6)"><Tabela cab={['HP do selvagem', 'Poké', 'Great', 'Ultra']} linhas={[['51–100%', '6', '5+', '4+'], ['21–50%', '5+', '4+', '3+'], ['11–20%', '4+', '3+', '2+'], ['1–10%', '3+', '2+', '2+']]} /></Bloco>
+      <Bloco t="Regras"><Regras itens={['Básico: qualquer Ball · 2º estágio: Great ou melhor · 3º estágio: Ultra ou melhor.', 'Sono ou Paralisia: +1 (básicos e 2º estágio). Master Ball captura sempre.', 'Com 0 HP não dá para capturar. Fila de 4: no 5º, o mais antigo foge.']} /></Bloco>
+    </>;
+  } else if (zona === 'gin') {
+    const lider = DADOS.lideres.find((l) => l.nome === liderDaArea(j))!;
+    const min = REGRAS.areas.ginasioPrestigioMin[g]; const taxa = REGRAS.areas.ginasioTaxa[g];
+    const falta = j.prestigio < min ? `Faltam ${min - j.prestigio}★ de Prestígio` : j.dinheiro < taxa ? `Falta dinheiro para a taxa (₽${taxa})` : '';
+    sub = `Líder: ${lider.nome}`;
+    icone = <Retrato src={retratoLider(lider.nome)} size={26} />;
+    corpo = <>
+      <Bloco t="O que fazer aqui">
+        <Acao_ ic={<Retrato src={retratoLider(lider.nome)} />} titulo={`Desafiar ${lider.nome}`} sub={falta || `Usa ${lider.equipe.slice(0, j.area).map((p) => p.nome).join(', ')}`} custo={`1 ação + ₽${taxa}`} bloq={!!falta} onClick={() => usar({ t: 'ginasio' })} ver={(el) => verCarta({ t: 'lider' }, el)} />
+      </Bloco>
+      <Bloco t="Valores por Área"><Tabela cab={['Área', '★ mínimo', 'Taxa', 'Líder usa', 'Pioneiro']} agora={g} linhas={[['I', '4', '₽300', '1 Pokémon', '₽300'], ['II', '7', '₽500', '2 Pokémon', '₽500'], ['III', '10', '₽700', '3 Pokémon', '₽700 + Super Potion']]} /></Bloco>
+      <Bloco t="Regras"><Regras itens={['Não tem fuga: só a Rendição, que é única na partida.', 'A taxa é paga ao entrar, mesmo se perder.', 'Vitória Perfeita (sem nocaute) e Equipe Preparada (3+ de pé) dão prêmios extras.']} /></Bloco>
+    </>;
+  } else if (zona === 'centro') {
+    const p1 = REGRAS.areas.curaPokemon[g]; const pe = REGRAS.areas.curaEquipe[g];
+    sub = 'Cura HP, status e nocauteados';
+    icone = <IconeItem nome="Revive" size={26} />;
+    corpo = <>
+      <Bloco t="O que fazer aqui">
+        <Acao_ ic={<IconeItem nome="Revive" size={36} />} titulo="Curar a equipe" sub="Todos os Pokémon, inclusive nocauteados" custo={`1 ação · ₽${pe}`} bloq={j.dinheiro < pe} onClick={() => usar({ t: 'centro', alvo: 'equipe' }, false)} />
+        {j.equipe.map((m, i) => (m.hp < m.hpMax || m.status) && <Acao_ key={m.uid} ic={<Sprite id={m.id} size={36} />} titulo={`Curar ${m.nome}`} sub={`HP ${m.hp}/${m.hpMax}${m.status ? ' · com status' : ''}`} custo={`1 ação · ₽${p1}`} bloq={j.dinheiro < p1} onClick={() => usar({ t: 'centro', alvo: i }, false)} />)}
+      </Bloco>
+      <Bloco t="Valores por Área"><Tabela cab={['Área', '1 Pokémon', 'Equipe']} agora={g} linhas={[['I', '₽100', '₽300'], ['II', '₽150', '₽450'], ['III', '₽200', '₽600']]} /></Bloco>
+    </>;
+  } else if (zona === 'mart') {
+    const total = compra.reduce((s, v) => s + (ITEM.get(j.mart.vagas[v] ?? '')?.preco ?? 0), 0);
+    sub = 'Uma visita gasta 1 ação e permite comprar várias';
+    icone = <IconeItem nome="Potion" size={26} />;
+    corpo = <>
+      <Bloco t="À venda agora">
+        {j.mart.vagas.map((n, i) => {
+          if (!n) return <Acao_ key={i} ic={<span />} titulo="Vaga vazia" sub="Reposta no início da próxima rodada" custo="—" bloq />;
+          const it = ITEM.get(n)!; const on = compra.includes(i);
+          return <button key={i} className={`acao ${on ? 'selecionado' : ''}`} onClick={() => setCompra(on ? compra.filter((x) => x !== i) : [...compra, i])}>
+            <span><IconeItem nome={n} size={36} /></span><span><b>{n}</b><small>{it.efeito}{contaNoLimite(n) ? ' · item de combate' : ''}</small></span><span className="custo">{on ? '✓ ' : ''}₽{it.preco}</span>
+          </button>;
+        })}
+        <button className="btn p" style={{ width: '100%' }} disabled={!compra.length} onClick={() => { usar({ t: 'mart', vagas: compra }, false); setCompra([]); }}>
+          {compra.length ? `Comprar ${compra.length} por ₽${total} · 1 ação` : 'Toque nos itens para escolher'}
+        </button>
+      </Bloco>
+      <Bloco t="Limite de itens de combate"><Tabela cab={['Área', 'Limite']} agora={g} linhas={[['I', '2'], ['II', '3'], ['III', '4']]} />
+        <Regras itens={[`Você tem ${itensDeCombate(j)} de ${limiteItens(j)}. Balls, Evolution Stone e equipamentos não contam.`]} /></Bloco>
+      <Bloco t="Tabela de preços"><Tabela cab={['Item', 'Preço', 'Item', 'Preço']} linhas={[['Potion', '₽150', 'Super Potion', '₽300'], ['Antidote', '₽100', 'Awakening', '₽150'], ['Paralyze Heal', '₽150', 'Burn Heal', '₽100'], ['Ice Heal', '₽150', 'Revive', '₽450'], ['Poké Ball', '₽150', 'Great Ball', '₽300'], ['Ultra Ball', '₽500', 'Master Ball', '₽1500'], ['Evolution Stone', '₽500', 'Equipamento', '₽600']]} /></Bloco>
+    </>;
+  } else if (zona === 'arena') {
+    sub = 'Opcional';
+    icone = <Retrato src="./treinadores/blackbelt.png" size={26} />;
+    corpo = <>
+      <Bloco t="O que fazer aqui"><Acao_ ic={<Retrato src="./treinadores/blackbelt.png" />} titulo={`Desafiar a Arena (Etapa ${AREA_ROMANO[g]})`} sub="A Arena chega na Etapa 4 do desenvolvimento" custo="em breve" bloq /></Bloco>
+      <Bloco t="Valores por etapa"><Tabela cab={['Etapa', '★ mín.', '★ gasto', 'Entrada', 'Prêmio']} agora={g} linhas={[['I', '2', '1', '₽200', '₽300–400 + carta'], ['II', '5', '2', '₽300', '₽500–650 + carta'], ['III', '8', '3', '₽400', '₽750–900 + carta']]} /></Bloco>
+    </>;
+  } else {
+    titulo = 'Cidade de Pallet'; sub = 'Ponto de partida';
+    icone = <Retrato src="./treinadores/oak.png" size={26} />;
+    corpo = <>
+      <Bloco t="O que fazer aqui"><Acao_ ic={<Retrato src="./treinadores/oak.png" />} titulo="Encerrar o turno" sub={`Você ainda tem ${j.acoes} ação(ões) nesta rodada`} custo="grátis" onClick={() => usar({ t: 'passar' })} /></Bloco>
+      <Bloco t="Resumo do turno"><Regras itens={['3 ações por turno: entrar num confronto, curar, comprar ou explorar.', 'Evoluir e Dominar não gastam ação.', `A cada 3 rodadas, Rotas e áreas de captura recebem reforço (próximo: rodada ${proxReforco}).`]} /></Bloco>
+    </>;
+  }
+
+  return (
+    <section className={`local ${saindo ? '' : 'on'}`} aria-label={titulo} style={saindo ? { visibility: 'visible' } : undefined}>
+      <div className="topo"><button className="voltar" onClick={sair}>← Mapa</button><h2>{icone}{titulo}</h2><small>{sub}</small></div>
+      <div className="corpo">
+        <div className="janela" ref={janela}>
+          {tam && <Mapa j={j} modo="janela" onCarta={verCarta} style={{ position: 'absolute', width: W * esc, height: H * esc, left: tam.w / 2 - (z.r[0] + z.r[2] / 2) * esc, top: tam.h / 2 - (z.r[1] + z.r[3] / 2) * esc }} />}
+        </div>
+        <div className="info">{corpo}</div>
+      </div>
+    </section>
+  );
+}

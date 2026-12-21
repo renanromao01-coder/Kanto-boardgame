@@ -256,6 +256,7 @@ function terminarCombate(j: Jogo) {
     j.fase = 'eliminado';
     log(j, 'Todos os seus Pokémon foram nocauteados. A jornada terminou.');
   }
+  j.ultimo = JSON.parse(JSON.stringify(c));
   j.combate = null;
   if (j.equipe.length > REGRAS.equipeMax) j.liberar = true;
   talvezNovaRodada(j);
@@ -313,6 +314,7 @@ const exigeForaDeCombate = (j: Jogo) => {
 export function acao(original: Jogo, a: Acao): Jogo {
   const j = clonar(original);
   j.log = [];
+  j.ultimo = null;
   if (j.combate) acaoDeCombate(j, a);
   else acaoDeMapa(j, a);
   return j;
