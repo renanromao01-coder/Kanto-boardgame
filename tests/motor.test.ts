@@ -70,8 +70,15 @@ describe('preparação', () => {
 });
 
 describe('mapa e turno', () => {
-  it('a área de captura só abre com a Rota livre', () => {
-    expect(() => acao(jogo(), { t: 'explorar', area: 1 })).toThrow(/Derrote os 3 treinadores/);
+  it('a primeira ida a cada área de captura é livre; depois, só com a Rota vencida', () => {
+    let j = jogo();
+    j.capturas[0].baralho = [16];
+    j = faz(j, { t: 'explorar', area: 1 }, { t: 'fugir' });
+    while (j.combate) j = faz(j, { t: 'fugir' });
+    if (j.fase !== 'jogando') return;
+    expect(j.idaLivre).toEqual([false, true]);
+    expect(() => acao(j, { t: 'explorar', area: 1 })).toThrow(/Derrote os 3 treinadores/);
+    expect(() => acao(j, { t: 'selvagem', area: 1, idx: 0 })).toThrow(/Derrote os 3 treinadores/);
   });
   it('entrar num confronto gasta 1 ação; o confronto vai até o fim sem gastar mais', () => {
     let j = faz(jogo(), { t: 'rota', rota: 1, vaga: 0 });

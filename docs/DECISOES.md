@@ -40,6 +40,7 @@ Registro do que foi combinado com o autor. Regras do jogo: **Documento Mestre V2
 12. **Idioma:** tipos em português na interface; nomes de golpes e Pokémon no original, como nas cartas.
 13. **Save:** prefixo `pj.` no localStorage, para não misturar com o Poke Battle (`pa.`).
 14. **Imagens (aprovadas):** ícones de itens e Insígnias da PokéAPI e retratos de treinadores do Showdown, conforme `docs/previa-imagens-pokeapi.png` e `docs/previa-treinadores.png`. A Evolution Stone usa a Fire Stone (opção A).
+15. **Primeira ida à área de captura (21/12/2026):** a primeira ida a cada área de captura, em cada Área, não enfrenta ninguém: não precisa vencer os treinadores da Rota. Depois, vale a regra normal.
 
 ## Pendências para o autor confirmar
 
@@ -92,3 +93,14 @@ O motor precisou decidir pontos que o documento não fecha. Em uso:
 Como o jogo começa com 1 Pokémon e a área de captura só abre depois de vencer os 3 treinadores da Rota, uma derrota no início costuma eliminar o jogador.
 
 `scripts/simular.ts` roda 300 partidas com um robô que se cura, foge e escolhe o confronto de tipo mais favorável. Nenhuma chegou à 1ª Insígnia. **Pendente: decisão do autor sobre o equilíbrio do início.**
+
+Depois da regra da primeira ida livre (decisão 15), a mesma simulação ficou entre 93% e 96% de eliminação, dentro da variação normal.
+
+Também testei, só na simulação, três variantes. Nenhuma passou de 3% das partidas com a 1ª Insígnia:
+- área de captura sempre aberta;
+- treinadores de Rota com 25% menos HP;
+- começar com ₽1.000.
+
+O robô é simples (não troca de Pokémon pelo tipo nem usa bem os golpes de status), então esses números servem para comparar variantes, não como a dificuldade final. Para isso, o melhor é o teste do autor na Área 1 jogável (Etapa 3). Para comparar variantes: `VARIANTE=capturaAberta,rota75,din1000 npx vite-node scripts/simular.ts 200`.
+
+**Impasse (pendência):** quando nenhum dos lados consegue causar dano (ex.: Normal contra Ghost, imunes um ao outro), o confronto não termina. Na Rota e com selvagens dá para fugir; no Ginásio, só trocar ou se render. Sugestão: se nenhum dos dois puder causar dano, o confronto termina empatado, sem recompensa e sem eliminação.

@@ -86,6 +86,7 @@ function prepararArea(j: Jogo) {
     j.capturas.push({ baralho: embaralhar(j, ids.filter((id) => copiasLivres(j, id) > 0)), reveladas: [] });
   }
   j.prestigio = 0;
+  j.idaLivre = [true, true];
   log(j, `Área ${j.area}: Ginásio de ${lider}.`);
 }
 
@@ -94,7 +95,7 @@ export function novoJogo(o: Opcoes): Jogo {
   const j: Jogo = {
     v: 1, sorte: o.semente >>> 0, fase: 'jogando', nome: o.nome ?? '', area: 1, lideres: [], rodada: 1,
     acoes: REGRAS.acoesPorTurno, dinheiro: REGRAS.dinheiroInicial, prestigio: 0, insignias: [], rendicao: REGRAS.rendicoes,
-    equipe: [], inventario: {}, rotas: [], capturas: [], mart: { baralho: [], vagas: [] }, combate: null, liberar: false,
+    equipe: [], inventario: {}, rotas: [], capturas: [], mart: { baralho: [], vagas: [] }, combate: null, liberar: false, idaLivre: [true, true],
     proximoUid: 1, log: [],
   };
   j.lideres = o.lideres ?? embaralhar(j, DADOS.lideres.map((l) => l.nome)).slice(0, 3);
@@ -329,7 +330,12 @@ function acaoDeMapa(j: Jogo, a: Acao) {
     }
     case 'explorar':
     case 'selvagem': {
-      if (j.rotas[a.area - 1]?.vagas.some(Boolean)) erro(`Derrote os 3 treinadores da Rota ${a.area} para chegar à área de captura.`);
+      if (!j.capturas[a.area - 1]) erro('Área de captura inválida.');
+      if (j.rotas[a.area - 1].vagas.some(Boolean)) {
+        if (!j.idaLivre[a.area - 1]) erro(`Derrote os 3 treinadores da Rota ${a.area} para chegar à área de captura.`);
+        j.idaLivre[a.area - 1] = false;
+        log(j, `Primeira ida à área de captura ${a.area}: você passou pela Rota sem enfrentar ninguém.`);
+      }
       let idx: number;
       if (a.t === 'explorar') {
         const n = revelar(j, a.area - 1);

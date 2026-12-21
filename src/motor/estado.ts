@@ -119,6 +119,8 @@ export interface Jogo {
   combate: Combate | null;
   /** escolha obrigatória antes de seguir: liberar 1 Pokémon quando a equipe passa de 4 */
   liberar: boolean;
+  /** a primeira ida a cada área de captura, em cada Área, não exige vencer a Rota (decisão do autor, 21/12/2026) */
+  idaLivre: boolean[];
   proximoUid: number;
   /** mensagens para a interface, em ordem */
   log: string[];

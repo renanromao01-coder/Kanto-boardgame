@@ -35,6 +35,12 @@ function combate(j: Jogo): Jogo {
     }
     const eu = ativo(j, 'j'); const alvo = ativo(j, 'i');
     const vivos = j.equipe.filter((p) => p.hp > 0).length;
+    // impasse (ex.: Normal x Ghost, imunes um ao outro): troca ou foge
+    if (c.rodada > 30) {
+      const outro = j.equipe.findIndex((p, i) => i !== c.j && p.hp > 0);
+      const r = (outro >= 0 && tenta(j, { t: 'trocar', idx: outro })) || tenta(j, { t: 'fugir' }) || tenta(j, { t: 'render' });
+      if (r) { j = r; continue; }
+    }
     // perigo: último Pokémon perdendo a troca de golpes (turnos para cair <= turnos para derrubar)
     const meuDano = Math.max(1, danoBase(j, 'j', golpesAtuais(eu, c.vj)[melhorGolpe(j)]));
     const restoInimigo = c.inimigos.slice(c.ai).reduce((s, p) => s + p.hp, 0);
@@ -55,6 +61,11 @@ function combate(j: Jogo): Jogo {
     }
     j = acao(j, { t: 'golpe', i: melhorGolpe(j) });
   }
+  if (j.combate) {
+    const c = j.combate;
+    console.log(`TRAVOU: ${ativo(j, 'j').nome} ${ativo(j, 'j').hp}HP [${golpesAtuais(ativo(j, 'j'), c.vj).map((g) => g.nome).join('/')}] x ${ativo(j, 'i').nome} ${ativo(j, 'i').hp}HP [${golpesAtuais(ativo(j, 'i'), c.vi).map((g) => g.nome).join('/')}] ${j.log.slice(-4).join(' | ')}`);
+    j = { ...j, combate: null, fase: 'eliminado' };
+  }
   return j;
 }
 
@@ -69,6 +80,15 @@ function turno(j: Jogo): Jogo {
   }
   if (j.prestigio >= REGRAS.areas.ginasioPrestigioMin[g] && j.dinheiro >= REGRAS.areas.ginasioTaxa[g] && !ferido) {
     return combate(acao(j, { t: 'ginasio' }));
+  }
+  // sem Ball: compra a mais barata que estiver à venda
+  if (!['Poké Ball', 'Great Ball', 'Ultra Ball'].some((b) => j.inventario[b])) {
+    const v = j.mart.vagas.findIndex((n) => n === 'Poké Ball' || n === 'Great Ball');
+    if (v >= 0) { const r = tenta(j, { t: 'mart', vagas: [v] }); if (r) return r; }
+  }
+  // primeira ida livre às áreas de captura
+  if (j.equipe.length < 4 && ['Poké Ball', 'Great Ball', 'Ultra Ball'].some((b) => j.inventario[b])) {
+    for (let area = 1; area <= 2; area++) if (j.idaLivre[area - 1] && j.rotas[area - 1].vagas.some(Boolean)) { const r = tenta(j, { t: 'explorar', area }); if (r) return combate(r); }
   }
   // Mart: Balls e Potions quando sobra dinheiro
   if (j.dinheiro > 700) {
@@ -96,13 +116,18 @@ function turno(j: Jogo): Jogo {
 }
 
 const N = Number(process.argv[2] ?? 300);
+// variantes de equilíbrio para comparar (não mudam o jogo, só esta simulação)
+const V = (process.env.VARIANTE ?? '').split(',');
+if (V.includes('rota75')) for (const l of Object.values(DADOS.rotas)) for (const t of l) for (const p of t.pokemon) p.hp = Math.round(p.hp * 0.75);
 const res = { area: [0, 0, 0, 0], eliminado: 0, rodadas: [] as number[][], rendicao: 0, acoes: 0 };
 for (let s = 1; s <= N; s++) {
   let j = novoJogo({ semente: s * 7919, inicial: [1, 4, 7][s % 3] });
+  if (V.includes('din1000')) j.dinheiro = 1000;
   const chegada: number[] = [];
   let guard = 0;
   while (j.fase === 'jogando' && j.rodada < 120 && guard++ < 3000) {
     const ins = j.insignias.length;
+    if (V.includes('capturaAberta')) j.idaLivre = [true, true];
     j = turno(j);
     if (j.liberar) j = acao(j, { t: 'liberar', idx: j.equipe.length - 1 });
     if (j.insignias.length > ins) chegada.push(j.rodada);
