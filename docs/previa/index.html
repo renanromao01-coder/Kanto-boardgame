@@ -1,5 +1,5 @@
 <title>Poke Jornada prévia</title>
-<meta name="claude:search" content="Prévia interativa da tela do Poke Jornada, jogo de tabuleiro de Kanto para celular na horizontal. Mostra o mapa da Área com Rotas, áreas de captura, Centro, Mart, Arena e Ginásio, o painel da equipe com HP, status e missão para evoluir, o registro das ações recentes e uma tela de combate com dados, dano e transições. Parecido com um jogo de tabuleiro digital em pixel art.">
+<meta name="claude:search" content="Prévia interativa da tela do Poke Jornada, jogo de tabuleiro de Kanto para celular na horizontal. Mostra o tabuleiro da Área, onde tocar num local entra nele com as ações e os valores, com Rotas, áreas de captura, Centro, Mart, Arena e Ginásio, o painel da equipe com HP, status e missão para evoluir, o registro das ações recentes e uma tela de combate com dados, dano e transições. Parecido com um jogo de tabuleiro digital em pixel art.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9,6 +9,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
@@ -32,30 +33,47 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
 
 /* ---------- mesa: mapa + painel ---------- */
 .mesa{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:8px;min-height:0;padding-bottom:8px}
-.mapa{position:relative;border-radius:18px;overflow:hidden;background:
- radial-gradient(circle at 20% 30%,#6cbc58 0 2px,transparent 3px) 0 0/22px 22px,
- linear-gradient(160deg,#68b955,#4f9e40);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:9px;padding:9px;min-height:0}
-.mapa::before{content:"";position:absolute;inset:0;background:
- linear-gradient(var(--rua),var(--rua)) center 33.5%/100% 9px no-repeat,
- linear-gradient(var(--rua),var(--rua)) center 66.5%/100% 9px no-repeat,
- linear-gradient(var(--rua),var(--rua)) 33.5% center/9px 100% no-repeat,
- linear-gradient(var(--rua),var(--rua)) 66.5% center/9px 100% no-repeat;opacity:.85}
-.zona{position:relative;border-radius:12px;background:#fffdf3;color:#1f2a1c;padding:6px 7px;display:flex;flex-direction:column;gap:3px;box-shadow:0 3px 0 #2f6a26,0 0 0 2px #2f6a26 inset;text-align:left;overflow:hidden;transition:transform .15s}
-.zona:active{transform:translateY(2px)}
-.zona h3{margin:0;font:700 10px/1.2 'Press Start 2P',monospace;display:flex;align-items:center;gap:5px;color:#1f2a1c}
-.zona h3 img{width:16px;height:16px}
-.zona p{margin:0;font-size:11px;color:#55624f;line-height:1.25}
-.zona .fila{display:flex;gap:3px;margin-top:auto;align-items:flex-end}
-.zona .fila .sp{width:30px;height:30px;border-radius:8px;background-color:#e7f0d9}
-.zona .vazia{width:30px;height:30px;border-radius:8px;border:2px dashed #b8c4a8}
-.zona.trancada{background:#e9e6da}
-.zona.trancada::after{content:attr(data-trava);position:absolute;right:6px;top:6px;font-size:10px;font-weight:700;color:#8a4b00;background:#ffe6a6;border-radius:6px;padding:1px 6px}
-.zona.livre::after{content:"1ª ida livre";position:absolute;right:6px;top:6px;font-size:10px;font-weight:700;color:#0a5a2a;background:#c8f5d4;border-radius:6px;padding:1px 6px}
-.zona.centro{background:#fde4e0}.zona.mart{background:#dfe9ff}.zona.pallet{background:transparent;box-shadow:none;align-items:center;justify-content:center}
-.fonte{width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#bfe9ff,#58a8e6 55%,#2f6fb0);box-shadow:0 0 0 7px #d9d3bd,0 0 0 9px #b5ad93}
-.pallet span{position:absolute;bottom:6px;font:8px 'Press Start 2P';color:#fff;text-shadow:0 1px 0 #2f6a26}
-.voce{position:absolute;width:30px;height:30px;image-rendering:pixelated;transition:left .5s cubic-bezier(.3,1.4,.5,1),top .5s cubic-bezier(.3,1.4,.5,1);z-index:3;filter:drop-shadow(0 3px 0 #0005)}
+.mapaBox{min-height:0;display:grid;place-items:center;position:relative}
+.mapa{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #2f6a26,0 6px 20px #0006;transition:transform .55s cubic-bezier(.6,0,.3,1),opacity .4s}
+.quadro{position:absolute;inset:0;background:url(tabuleiro/area.webp) 0 0/100% 100%}
+.slot{position:absolute;border-radius:7%;background:#fffdf3;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 1px #0003}
+.slot .sp{width:96%;height:96%}
+.slot img{width:78%;height:78%;object-fit:contain;image-rendering:pixelated}
+.slot .mini{position:absolute;right:2%;bottom:2%;width:42%;height:42%;background-color:#e7f0d9;border-radius:30%}
+.slot.hp i{position:absolute;left:8%;right:8%;bottom:5%;height:6%;border-radius:9px;background:var(--hp)}
+.alvo{position:absolute;border-radius:12px;transition:background .2s,box-shadow .2s}
+.alvo:hover,.alvo:focus-visible{background:#ffffff22;box-shadow:0 0 0 3px var(--amar)}
+.etq{position:absolute;transform:translate(-50%,-50%);font-size:clamp(8px,1.5vw,11px);font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 #0003}
+.etq.trava{background:#ffe6a6;color:#7a4200}.etq.livre{background:#c8f5d4;color:#0a5a2a}.etq.ok{background:var(--amar);color:#2b2100}
+.voce{position:absolute;width:6%;aspect-ratio:1;image-rendering:pixelated;transition:left .5s cubic-bezier(.3,1.4,.5,1),top .5s cubic-bezier(.3,1.4,.5,1);z-index:3;filter:drop-shadow(0 3px 0 #0006);transform:translate(-50%,-90%)}
+.dica{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#1f2a1ccc;color:#fff;border-radius:999px;padding:4px 12px;font-size:11px;white-space:nowrap;pointer-events:none}
 
+/* ---------- dentro de uma área ---------- */
+.local{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(10px,env(safe-area-inset-left,0px));opacity:0;pointer-events:none;transition:opacity .35s .2s}
+.local.on{opacity:1;pointer-events:auto}
+.topo{display:flex;align-items:center;gap:10px;padding-top:8px}
+.voltar{background:var(--casca);border-radius:999px;padding:8px 14px;font-weight:800}
+.topo h2{margin:0;font:13px 'Press Start 2P',monospace;display:flex;align-items:center;gap:8px}
+.topo h2 img{width:26px;height:26px;image-rendering:pixelated}
+.topo small{color:var(--mut);margin-left:auto;font-size:12px}
+.corpo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;min-height:0;padding-bottom:8px}
+.janela{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px #2f6a26;background:#4f9e40;min-height:0}
+.janela .mapa{position:absolute;box-shadow:none;border-radius:0}
+.info{overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0;scrollbar-width:thin}
+.bloco{background:var(--casca);border-radius:14px;padding:10px}
+.bloco h4{margin:0 0 8px;font-size:12px;color:var(--amar);font-weight:800}
+.acao{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:var(--casca2);border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.acao img,.acao .sp{width:36px;height:36px;image-rendering:pixelated}
+.acao b{display:block;font-size:13px}.acao small{color:var(--mut);font-size:11.5px}
+.acao .custo{font-weight:800;font-size:12px;background:var(--azul);color:#fff;border-radius:8px;padding:5px 8px;white-space:nowrap}
+.acao[disabled]{opacity:.55}.acao[disabled] .custo{background:#555}
+.tabela{overflow-x:auto}
+.tabela table{width:100%;border-collapse:collapse;font-size:12px}
+.tabela th{color:var(--mut);font-weight:600;text-align:left;padding:4px 6px}
+.tabela td{padding:5px 6px;border-top:1px solid #ffffff12}
+.tabela tr.agora td{background:#ffcb0518;color:var(--amar);font-weight:700}
+.regras{margin:0;padding-left:18px;color:var(--mut);font-size:12px}
+.regras li{margin-bottom:3px}
 .painel{background:var(--casca);border-radius:18px;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .abas{display:flex;gap:4px;padding:6px}
 .abas button{flex:1;padding:8px 4px;border-radius:10px;font-weight:700;font-size:12px;color:var(--mut)}
@@ -92,25 +110,17 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
 .item b{margin-left:auto}
 .limite{grid-column:1/-1;font-size:11px;color:var(--mut);padding:4px 2px}
 
-/* ---------- folha de detalhes da zona ---------- */
-.folha{position:fixed;left:50%;bottom:0;width:min(640px,100%);transform:translate(-50%,105%);transition:transform .35s cubic-bezier(.2,.9,.3,1);background:#fffdf3;color:#1f2a1c;border-radius:18px 18px 0 0;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 -10px 40px #0007;max-height:80%;overflow-y:auto}
-.folha.aberta{transform:translate(-50%,0)}
-.folha h2{margin:0 0 2px;font:12px 'Press Start 2P',monospace}
-.folha p{margin:0 0 10px;color:#55624f;font-size:13px}
 .cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .carta{border-radius:12px;background:#eef4e4;padding:8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 2px 0 #c9d6b6}
 .carta img{width:48px;height:48px;image-rendering:pixelated}
 .carta .sp{width:56px;height:56px}
 .carta b{font-size:12px}.carta small{font-size:11px;color:#55624f}
-.carta button,.folha .botao{margin-top:4px;background:var(--verm);color:#fff;border-radius:9px;padding:8px 10px;font-weight:800;font-size:12px;width:100%}
+.carta button{margin-top:4px;background:var(--verm);color:#fff;border-radius:9px;padding:8px 10px;font-weight:800;font-size:12px;width:100%}
 .carta.vaga{background:none;border:2px dashed #c9d6b6;box-shadow:none;justify-content:center;color:#8a957f;min-height:120px}
-.veu{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .3s;z-index:15}
-.veu.on{opacity:1;pointer-events:auto}
-
 /* ---------- combate ---------- */
-.combate{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:minmax(0,1fr) auto;background:linear-gradient(#bfe8ff 0 46%,#8fd36f 46% 100%);clip-path:circle(0% at 50% 50%);transition:clip-path .6s cubic-bezier(.7,0,.3,1);padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px))}
+.combate{position:fixed;inset:0;z-index:30;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;background:linear-gradient(#bfe8ff 0 46%,#8fd36f 46% 100%);clip-path:circle(0% at 50% 50%);transition:clip-path .6s cubic-bezier(.7,0,.3,1);padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(12px,env(safe-area-inset-left,0px))}
 .combate.on{clip-path:circle(150% at 50% 50%)}
-.arena{position:relative;min-height:0}
+.arena{position:relative;min-height:0;overflow:hidden}
 .base{position:absolute;border-radius:50%;background:radial-gradient(#6aa956,#4b8d3c 60%,transparent 62%)}
 .lado{position:absolute;display:flex;align-items:flex-end;gap:12px}
 .lado.ini{right:6%;top:6%;flex-direction:row-reverse}
@@ -173,7 +183,8 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
  body{overflow:auto}
  .app{height:auto;min-height:100%}
  .mesa{grid-template-columns:minmax(0,1fr)}
- .mapa{aspect-ratio:1.15}
+ .corpo{grid-template-columns:minmax(0,1fr)}
+ .janela{aspect-ratio:1.5}
  .painel{min-height:360px}
  .comandos{grid-template-columns:minmax(0,1fr)}
  .texto{min-height:48px}
@@ -194,7 +205,7 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
   </header>
 
   <main class="mesa">
-    <section class="mapa" id="mapa" aria-label="Mapa da Área 1"></section>
+    <section class="mapaBox" id="mapaBox"><div class="mapa" id="mapa" aria-label="Tabuleiro da Área 1"></div><div class="dica">Toque num local para entrar</div></section>
     <aside class="painel">
       <div class="abas" role="tablist">
         <button role="tab" aria-selected="true" data-aba="equipe">Equipe</button>
@@ -206,8 +217,10 @@ button:focus-visible{outline:2px solid var(--amar);outline-offset:2px}
   </main>
 </div>
 
-<div class="veu" id="veu"></div>
-<div class="folha" id="folha" role="dialog" aria-modal="true"></div>
+<section class="local" id="local" aria-label="Local do tabuleiro">
+  <div class="topo"><button class="voltar" id="voltar">← Mapa</button><h2 id="lNome"></h2><small id="lSub"></small></div>
+  <div class="corpo"><div class="janela" id="janela"></div><div class="info" id="info"></div></div>
+</section>
 
 <section class="combate" id="combate" aria-label="Confronto">
   <div class="arena" id="arena">
@@ -262,31 +275,44 @@ const mochila = [['potion', 'Potion', 1], ['poke-ball', 'Poké Ball', 2], ['grea
 const pintaAcoes = () => { $('#acoes').innerHTML = [0, 1, 2].map((i) => `<span class="${i < 3 - acoes ? 'gasta' : ''}"></span>`).join(''); };
 pintaAcoes();
 
-// ---------- mapa ----------
-const ZONAS = [
-  { k: 'rota1', nome: 'Rota 1', ic: 'treinadores/youngster.png', txt: '2 treinadores · recompensa ₽150–200 e ★', fila: [16, 46, 0] },
-  { k: 'cap1', nome: 'Captura 1', ic: 'itens/poke-ball.png', txt: '3 selvagens à vista', fila: [19, 10, 43], trava: 'Rota com treinadores' },
-  { k: 'gin', nome: 'Ginásio', ic: 'insignias/boulder.png', txt: 'Brock · taxa ₽300', fila: [95], trava: '★ 3/4' },
-  { k: 'centro', nome: 'Centro', ic: 'itens/revive.png', txt: '1 Pokémon ₽100 · equipe ₽300', cls: 'centro' },
-  { k: 'pallet', nome: '', cls: 'pallet' },
-  { k: 'mart', nome: 'Mart', ic: 'itens/potion.png', txt: 'Potion · Poké Ball · Great Ball', cls: 'mart', itens: ['potion', 'poke-ball', 'great-ball'] },
-  { k: 'arena', nome: 'Arena', ic: 'treinadores/blackbelt.png', txt: 'Etapa I · ₽200 · ★ mín. 2', trava: 'opcional' },
-  { k: 'rota2', nome: 'Rota 2', ic: 'treinadores/hiker.png', txt: '3 treinadores', fila: [69, 56, 41] },
-  { k: 'cap2', nome: 'Captura 2', ic: 'itens/great-ball.png', txt: 'ninguém à vista ainda', fila: [], livre: true },
-];
-$('#mapa').innerHTML = ZONAS.map((z) => z.cls === 'pallet'
-  ? `<div class="zona pallet"><div class="fonte"></div><span>PALLET</span></div>`
-  : `<button class="zona ${z.cls ?? ''} ${z.trava && z.k !== 'arena' ? 'trancada' : ''} ${z.livre ? 'livre' : ''}" data-z="${z.k}" ${z.trava && z.k !== 'arena' ? `data-trava="${z.trava}"` : ''}>
-      <h3><img src="${z.ic}" alt="">${z.nome}</h3><p>${z.txt}</p>
-      <div class="fila">${(z.fila ?? []).map((id) => (id ? `<div class="sp" style="${sp(id)}"></div>` : '<div class="vazia"></div>')).join('')}${(z.itens ?? []).map((n) => `<img src="itens/${n}.png" alt="" style="width:30px;height:30px;image-rendering:pixelated">`).join('')}</div>
-    </button>`).join('') + '<img class="voce" id="voce" src="treinadores/red.png" alt="Você">';
-const moveVoce = (k) => {
-  const el = document.querySelector(`[data-z="${k}"]`) ?? document.querySelector('.pallet');
-  const m = $('#mapa').getBoundingClientRect(); const r = el.getBoundingClientRect();
-  Object.assign($('#voce').style, { left: `${r.left - m.left + r.width - 34}px`, top: `${r.top - m.top + r.height - 36}px` });
+// ---------- tabuleiro (arte original do autor + cartas por cima) ----------
+const W = 1226, H = 1055;
+const pc = ([x, y, w, h]) => `left:${(x / W) * 100}%;top:${(y / H) * 100}%;width:${(w / W) * 100}%;height:${(h / H) * 100}%`;
+const ZONAS = {
+  rota1: { nome: 'Rota 1', ic: 'treinadores/youngster.png', r: [22, 60, 360, 245], sub: '2 treinadores na Rota' },
+  cap1: { nome: 'Área de Captura 1', ic: 'itens/poke-ball.png', r: [418, 60, 362, 245], sub: '3 selvagens à vista', trava: 'Vença a Rota 1' },
+  gin: { nome: 'Ginásio', ic: 'insignias/boulder.png', r: [820, 60, 388, 262], sub: 'Líder: Brock', trava: '★ 3/4' },
+  centro: { nome: 'Poké Center', ic: 'itens/revive.png', r: [40, 355, 358, 262], sub: 'Cura HP, status e nocauteados' },
+  pallet: { nome: 'Cidade de Pallet', ic: 'treinadores/oak.png', r: [425, 355, 348, 298], sub: 'Ponto de partida' },
+  mart: { nome: 'Poké Mart', ic: 'itens/potion.png', r: [805, 360, 388, 272], sub: '3 itens à venda' },
+  arena: { nome: 'Arena', ic: 'treinadores/blackbelt.png', r: [25, 655, 330, 282], sub: 'Opcional · Etapa I' },
+  rota2: { nome: 'Rota 2', ic: 'treinadores/hiker.png', r: [408, 665, 380, 222], sub: '3 treinadores na Rota' },
+  cap2: { nome: 'Área de Captura 2', ic: 'itens/great-ball.png', r: [840, 680, 362, 227], sub: 'ninguém à vista ainda', livre: true },
 };
-requestAnimationFrame(() => moveVoce('pallet'));
-addEventListener('resize', () => moveVoce('pallet'));
+const TREIN1 = [
+  { nome: 'Jovem 1', img: 'youngster', poke: 16, din: 150, est: 1 },
+  { nome: 'Pescador 5', img: 'fisherman', poke: 46, din: 200, est: 1 },
+  null,
+];
+const TREIN2 = [{ nome: 'Campista 4', img: 'camper', poke: 56, din: 150, est: 1 }, { nome: 'Explorador 9', img: 'hiker', poke: 69, din: 200, est: 1 }, { nome: 'Marinheiro 6', img: 'sailor', poke: 43, din: 150, est: 1 }];
+const SLOTS = [
+  ...TREIN1.map((t, i) => t && { r: [[115, 170, 70, 102], [197, 170, 71, 102], [280, 170, 72, 102]][i], img: `treinadores/${t.img}.png`, mini: t.poke }),
+  ...TREIN2.map((t, i) => ({ r: [[510, 755, 70, 100], [590, 755, 70, 100], [668, 755, 72, 100]][i], img: `treinadores/${t.img}.png`, mini: t.poke })),
+  ...[19, 10, 43].map((id, i) => ({ r: [[455, 137, 72, 65], [541, 137, 72, 65], [455, 213, 72, 65]][i], sp: id, hp: true })),
+  { r: [843, 205, 87, 95], img: 'treinadores/brock.png' }, { r: [986, 208, 62, 79], sp: 95 },
+  ...['potion', 'poke-ball', 'great-ball'].map((n, i) => ({ r: [[913, 510, 74, 90], [999, 510, 73, 90], [1084, 510, 73, 90]][i], img: `itens/${n}.png` })),
+].filter(Boolean);
+const quadro = (alvos) => `<div class="quadro"></div>${SLOTS.map((s) => `<div class="slot ${s.hp ? 'hp' : ''}" style="${pc(s.r)}">${s.sp ? `<div class="sp" style="${sp(s.sp)}"></div>` : `<img src="${s.img}" alt="">`}${s.mini ? `<div class="mini sp" style="${sp(s.mini)}"></div>` : ''}${s.hp ? '<i></i>' : ''}</div>`).join('')}
+  ${alvos ? Object.entries(ZONAS).map(([k, z]) => `<button class="alvo" data-z="${k}" aria-label="${z.nome}" style="${pc(z.r)}"></button>${z.trava ? `<span class="etq trava" style="left:${((z.r[0] + z.r[2] / 2) / W) * 100}%;top:${((z.r[1] + 22) / H) * 100}%">${z.trava}</span>` : ''}${z.livre ? `<span class="etq livre" style="left:${((z.r[0] + z.r[2] / 2) / W) * 100}%;top:${((z.r[1] + 22) / H) * 100}%">1ª ida livre</span>` : ''}`).join('') + '<img class="voce" id="voce" src="treinadores/red.png" alt="Você">' : ''}`;
+$('#mapa').innerHTML = quadro(true);
+function ajustaMapa() {
+  const box = $('#mapaBox').getBoundingClientRect();
+  const w = Math.min(box.width, box.height * (W / H));
+  Object.assign($('#mapa').style, { width: `${w}px`, height: `${w * (H / W)}px` });
+}
+const moveVoce = (k) => { const z = ZONAS[k]; Object.assign($('#voce').style, { left: `${((z.r[0] + z.r[2] * 0.88) / W) * 100}%`, top: `${((z.r[1] + z.r[3] * 0.92) / H) * 100}%` }); };
+ajustaMapa(); moveVoce('pallet');
+addEventListener('resize', ajustaMapa);
 
 // ---------- painel ----------
 let aba = 'equipe';
@@ -310,29 +336,70 @@ document.querySelectorAll('[data-aba]').forEach((b) => (b.onclick = () => { aba 
 pintaPainel();
 const anota = (t) => { registro.unshift(['R5', t]); if (aba === 'registro') pintaPainel(); };
 
-// ---------- folha de zona ----------
-const TREIN = [
-  { nome: 'Jovem 1', img: 'youngster', poke: 16, rec: '₽150 · 1★', luta: true },
-  { nome: 'Pescador 5', img: 'fisherman', poke: 46, rec: '₽200 · 1★' },
-  null,
-];
-function abreFolha(k) {
-  const z = ZONAS.find((x) => x.k === k);
-  let html = `<h2>${z.nome}</h2><p>${z.txt}</p>`;
-  if (k === 'rota1') html += `<div class="cartas">${TREIN.map((t) => (t ? `<div class="carta"><img src="treinadores/${t.img}.png" alt=""><b>${t.nome}</b><small>Usa <span class="sp" style="display:inline-block;width:22px;height:22px;vertical-align:middle;${sp(t.poke)}"></span> ${t.rec}</small><button data-lutar="${t.nome}">Enfrentar · 1 ação</button></div>` : '<div class="carta vaga">vaga vazia<br>volta na rodada 7</div>')).join('')}</div>`;
-  else if (k === 'cap1' || k === 'cap2') html += k === 'cap2' ? `<p>Primeira ida livre: dá para explorar sem vencer a Rota 2.</p><button class="botao">Explorar · 1 ação</button>` : `<div class="cartas">${z.fila.map((id) => `<div class="carta"><div class="sp" style="${sp(id)}"></div><small>HP cheio</small></div>`).join('')}</div><p style="margin-top:10px">Vença os 2 treinadores da Rota 1 para voltar aqui.</p>`;
-  else if (k === 'mart') html += `<div class="cartas">${[['potion', 'Potion', 150], ['poke-ball', 'Poké Ball', 150], ['great-ball', 'Great Ball', 300]].map(([f, n, v]) => `<div class="carta"><img src="itens/${f}.png" alt=""><b>${n}</b><small>₽${v}</small><button>Comprar</button></div>`).join('')}</div>`;
-  else if (k === 'gin') html += `<p>Faltam <b>1★</b> de Prestígio. Brock usa 1 Pokémon na Área 1.</p><div class="cartas"><div class="carta"><img src="treinadores/brock.png" alt=""><b>Brock</b><small>Rock/Ground</small></div><div class="carta"><div class="sp" style="${sp(95)}"></div><b>Onix</b><small>HP 48 · VEL 4</small></div></div>`;
-  else html += `<button class="botao">Usar · 1 ação</button>`;
-  $('#folha').innerHTML = html;
-  $('#folha').classList.add('aberta'); $('#veu').classList.add('on');
-  moveVoce(k);
-  const b = document.querySelector('[data-lutar="Jovem 1"]');
-  if (b) b.onclick = () => { fechaFolha(); setTimeout(entraCombate, 250); };
+// ---------- dentro de um local: ilustração ampliada + o que dá para fazer + valores ----------
+const tabela = (cab, linhas, agora = 0) => `<div class="tabela"><table><thead><tr>${cab.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map((l, i) => `<tr class="${i === agora ? 'agora' : ''}">${l.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const acao = (ic, titulo, sub, custo, extra = '') => `<button class="acao" ${extra}>${ic}<span><b>${titulo}</b><small>${sub}</small></span><span class="custo">${custo}</span></button>`;
+const icImg = (src) => `<img src="${src}" alt="">`;
+const icSp = (id) => `<span class="sp" style="${sp(id)}"></span>`;
+const regras = (lis) => `<ul class="regras">${lis.map((l) => `<li>${l}</li>`).join('')}</ul>`;
+const bloco = (t, h) => `<div class="bloco"><h4>${t}</h4>${h}</div>`;
+const rota = (lista) => bloco('O que fazer aqui', lista.map((t) => (t ? acao(icImg(`treinadores/${t.img}.png`), `Enfrentar ${t.nome}`, `Usa ${t.nomePoke ?? ''}<span class="sp" style="display:inline-block;width:20px;height:20px;vertical-align:middle;${sp(t.poke)}"></span> · vale ₽${t.din} e +${t.est}★`, '1 ação', t.nome === 'Jovem 1' ? 'data-lutar' : '') : acao('<span></span>', 'Vaga vazia', 'Volta na rodada 7 (a cada 3 rodadas)', '—', 'disabled'))).join(''))
+  + bloco('Valores por Área', tabela(['Área', 'Treinador usa', 'Prêmio', 'Prestígio'], [['I', '1 Pokémon', '₽150–300', '+1 a 2★'], ['II', '2 Pokémon', '₽250–450', '+2 a 3★'], ['III', '3 Pokémon', '₽400–600', '+3 a 4★']]))
+  + bloco('Regras', regras(['Fugir no confronto: 4+ no D6.', 'Vencer os 3 treinadores libera a área de captura desta Rota.', 'Vagas vazias recebem treinador novo a cada 3 rodadas.']));
+const LOCAIS = {
+  rota1: () => rota(TREIN1),
+  rota2: () => rota(TREIN2),
+  cap1: () => bloco('O que fazer aqui', acao(icImg('itens/poke-ball.png'), 'Explorar', 'Revela 1 selvagem e você enfrenta', '1 ação', 'disabled') + [19, 10, 43].map((id) => acao(icSp(id), `Enfrentar ${{ 19: 'Rattata', 10: 'Caterpie', 43: 'Oddish' }[id]}`, 'À vista · HP cheio', '1 ação', 'disabled')).join('') + '<small style="color:var(--mut)">Bloqueado: vença os treinadores da Rota 1 (a 1ª ida livre já foi usada).</small>')
+    + capturaValores(),
+  cap2: () => bloco('O que fazer aqui', acao(icImg('itens/great-ball.png'), 'Explorar', '1ª ida livre: não precisa vencer a Rota 2', '1 ação')) + capturaValores(),
+  gin: () => bloco('O que fazer aqui', acao(icImg('treinadores/brock.png'), 'Desafiar Brock', 'Faltam 1★ de Prestígio · usa Onix', '1 ação + ₽300', 'disabled'))
+    + bloco('Valores por Área', tabela(['Área', '★ mínimo', 'Taxa', 'Líder usa', 'Pioneiro'], [['I', '4', '₽300', '1 Pokémon', '₽300'], ['II', '7', '₽500', '2 Pokémon', '₽500'], ['III', '10', '₽700', '3 Pokémon', '₽700 + Super Potion']]))
+    + bloco('Prêmios extras de Brock', regras(['Vitória Perfeita (sem nocaute): Evolution Stone.', 'Equipe Preparada (3+ de pé): Potion + cura de status.', 'A Insígnia traz 1 carta de Evento.']))
+    + bloco('Regras', regras(['Não tem fuga: só a Rendição, que é única na partida.', 'A taxa é paga ao entrar, mesmo se perder.'])),
+  centro: () => bloco('O que fazer aqui', acao(icSp(29), 'Curar 1 Pokémon', 'Escolha quem: HP cheio, sem status', '1 ação · ₽100') + acao(icImg('itens/revive.png'), 'Curar a equipe', 'Todos os Pokémon, inclusive nocauteados', '1 ação · ₽300'))
+    + bloco('Valores por Área', tabela(['Área', '1 Pokémon', 'Equipe'], [['I', '₽100', '₽300'], ['II', '₽150', '₽450'], ['III', '₽200', '₽600']])),
+  mart: () => bloco('À venda agora', [['potion', 'Potion', '+10 HP', 150], ['poke-ball', 'Poké Ball', 'Captura Pokémon básicos', 150], ['great-ball', 'Great Ball', 'Captura básicos e 2º estágio', 300]].map(([f, n, d, v]) => acao(icImg(`itens/${f}.png`), n, d, `₽${v}`)).join('') + '<small style="color:var(--mut)">Uma visita gasta 1 ação e permite comprar várias.</small>')
+    + bloco('Tabela de preços', tabela(['Item', 'Preço', 'Item', 'Preço'], [['Potion', '₽150', 'Super Potion', '₽300'], ['Antidote', '₽100', 'Awakening', '₽150'], ['Paralyze Heal', '₽150', 'Burn Heal', '₽100'], ['Ice Heal', '₽150', 'Revive', '₽450'], ['Poké Ball', '₽150', 'Great Ball', '₽300'], ['Ultra Ball', '₽500', 'Master Ball', '₽1500'], ['Evolution Stone', '₽500', 'Equipamento', '₽600']], -1))
+    + bloco('Limite de itens de combate', tabela(['Área', 'Limite'], [['I', '2'], ['II', '3'], ['III', '4']]) + regras(['Balls, Evolution Stone e equipamentos não contam.', 'Vagas compradas são repostas no início da rodada seguinte.'])),
+  arena: () => bloco('O que fazer aqui', acao(icImg('treinadores/blackbelt.png'), 'Desafiar a Arena (Etapa I)', 'Rival com 2 Pokémon e 4 golpes · gasta 1★', '1 ação · ₽200'))
+    + bloco('Valores por etapa', tabela(['Etapa', '★ mín.', '★ gasto', 'Entrada', 'Prêmio'], [['I', '2', '1', '₽200', '₽300–400 + carta'], ['II', '5', '2', '₽300', '₽500–650 + carta'], ['III', '8', '3', '₽400', '₽750–900 + carta']]))
+    + bloco('Regras', regras(['Fuga: 5+ na Etapa I, 6 nas Etapas II e III.', 'Render-se não dá prêmio e gasta a Rendição única.'])),
+  pallet: () => bloco('O que fazer aqui', acao(icImg('treinadores/oak.png'), 'Encerrar o turno', 'Passa para a próxima rodada', 'grátis', 'id="aPassar"'))
+    + bloco('Resumo do turno', regras(['3 ações por turno: entrar num confronto, curar, comprar ou explorar.', 'Evoluir e Dominar não gastam ação.', 'A cada 3 rodadas, Rotas e áreas de captura recebem reforço.'])),
+};
+function capturaValores() {
+  return bloco('Chance de captura (rolagem mínima no D6)', tabela(['HP do selvagem', 'Poké', 'Great', 'Ultra'], [['51–100%', '6', '5+', '4+'], ['21–50%', '5+', '4+', '3+'], ['11–20%', '4+', '3+', '2+'], ['1–10%', '3+', '2+', '2+']], -1))
+    + bloco('Regras', regras(['Básico: qualquer Ball · 2º estágio: Great ou melhor · 3º estágio: Ultra ou melhor.', 'Sono ou Paralisia: +1 (básicos e 2º estágio).', 'Master Ball captura sempre. Com 0 HP não dá para capturar.', 'Fila de 4: quando o 5º aparece, o mais antigo foge.']));
 }
-const fechaFolha = () => { $('#folha').classList.remove('aberta'); $('#veu').classList.remove('on'); };
-$('#veu').onclick = fechaFolha;
-document.querySelectorAll('[data-z]').forEach((b) => (b.onclick = () => abreFolha(b.dataset.z)));
+function entra(k) {
+  const z = ZONAS[k];
+  moveVoce(k);
+  const mapa = $('#mapa');
+  const m = mapa.getBoundingClientRect();
+  const cx = ((z.r[0] + z.r[2] / 2) / W) * 100; const cy = ((z.r[1] + z.r[3] / 2) / H) * 100;
+  mapa.style.transformOrigin = `${cx}% ${cy}%`;
+  mapa.style.transform = `scale(${Math.min(3, (W / z.r[2]) * 0.9)})`;
+  $('#lNome').innerHTML = `<img src="${z.ic}" alt="">${z.nome}`;
+  $('#lSub').textContent = z.sub;
+  $('#info').innerHTML = LOCAIS[k]();
+  $('#local').classList.add('on');
+  // ilustração ampliada: o mesmo tabuleiro, recortado no local
+  const j = $('#janela');
+  j.innerHTML = `<div class="mapa">${quadro(false)}</div>`;
+  requestAnimationFrame(() => {
+    const jr = j.getBoundingClientRect();
+    const esc = Math.min(jr.width / z.r[2], jr.height / z.r[3]);
+    const q = j.firstElementChild;
+    Object.assign(q.style, { width: `${W * esc}px`, height: `${H * esc}px`, left: `${jr.width / 2 - (z.r[0] + z.r[2] / 2) * esc}px`, top: `${jr.height / 2 - (z.r[1] + z.r[3] / 2) * esc}px` });
+  });
+  const b = document.querySelector('[data-lutar]');
+  if (b) b.onclick = () => { sai(); setTimeout(entraCombate, 300); };
+  const p = $('#aPassar');
+  if (p) p.onclick = () => { $('#fim').click(); sai(); };
+}
+function sai() { $('#local').classList.remove('on'); $('#mapa').style.transform = ''; }
+$('#voltar').onclick = sai;
+document.querySelectorAll('[data-z]').forEach((b) => (b.onclick = () => entra(b.dataset.z)));
 
 // ---------- combate (exemplo roteirizado) ----------
 const GOLPES = [
