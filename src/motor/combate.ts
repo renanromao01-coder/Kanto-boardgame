@@ -2,13 +2,41 @@
 import { multiplicador, REGRAS, type Tipo } from '../data';
 import type { Efeito } from './efeitos';
 import type { Combate, GolpeVivo, Jogo, Lutador, Membro, Volatil } from './estado';
+import { regNovo, type RegConfronto } from './registro';
 import { d6 } from './sorte';
 
 export const volatilNovo = (): Volatil => ({
   velMod: 0, fortalece: 0, expoe: 0, enfraquece: 0, protege: 0, perdeAcao: false, recarga: false, preso: false,
   bloqueado: null, semente: null, furia: 0, usandoFuria: 0, usos: {}, ultimoGolpe: null, ultimoRecebido: null,
-  tipos: null, golpes: null, vel: null,
+  tipos: null, golpes: null, vel: null, protegeDe: null,
 });
+
+/** Registro do confronto do Pokémon ativo do jogador */
+export function rg(j: Jogo): RegConfronto {
+  const c = j.combate!;
+  const m = j.equipe[c.j];
+  return (c.reg[m.uid] ??= regNovo(m.id, c.tipo));
+}
+const alvoKey = (c: Combate) => `${c.numero}:${c.ai}`;
+const pct = (p: Lutador) => Math.round((p.hp / p.hpMax) * 100);
+
+/** Anota HP baixo e adversário mais rápido (chamado a cada mudança relevante) */
+export function anotaEstado(j: Jogo) {
+  const c = j.combate!;
+  const r = rg(j);
+  const eu = j.equipe[c.j];
+  if (eu.hp > 0) { r.menorHp = Math.min(r.menorHp, eu.hp); r.menorHpPct = Math.min(r.menorHpPct, pct(eu)); }
+  if (eu.status) r.afetadoPorStatus = true;
+}
+
+/** Quando um adversário entra (ou o meu Pokémon entra), anota quem ele enfrenta */
+export function anotaAdversario(j: Jogo) {
+  const c = j.combate!;
+  const r = rg(j);
+  const ini = c.inimigos[c.ai];
+  if (!r.adversarios.some((a, k) => k === r.adversarios.length - 1 && a.id === ini.id)) r.adversarios.push({ id: ini.id, tipos: tiposAtuais(ini, c.vi), vel: velocidade(ini, c.vi) });
+  if (velocidade(ini, c.vi) > velocidade(j.equipe[c.j], c.vj)) r.enfrentouMaisRapido = true;
+}
 
 const NOME_STATUS = { veneno: 'envenenado', queimadura: 'queimado', paralisia: 'paralisado', sono: 'dormindo', congelamento: 'congelado' };
 
@@ -94,6 +122,7 @@ function aplicaDano(j: Jogo, lado: Lado, alvoLado: Lado, g: GolpeVivo, terceiroU
   }
   if (e.desespero && eu.hp * 100 <= eu.hpMax * e.desespero.pct) base = e.desespero.dano;
   if (base <= 0) return { dano: 0, mult: 1 };
+  if (lado === 'j' && g.nome === 'Metronome') rg(j).metronomeMaior = Math.max(rg(j).metronomeMaior, base);
   if (e.furia && v.furia) { base += v.furia; v.furia = 0; }
   base += v.fortalece; v.fortalece = 0;
   base -= v.enfraquece; v.enfraquece = 0;
@@ -111,9 +140,38 @@ function aplicaDano(j: Jogo, lado: Lado, alvoLado: Lado, g: GolpeVivo, terceiroU
   if (!e.fixo && mult > 1) { const r = d6(j); dano += r; log(j, `Super efetivo! +${r}.`); }
   if (!e.fixo && mult < 1) { const r = d6(j); dano -= r; log(j, `Pouco efetivo: -${r}.`); }
   dano = Math.max(1, dano);
-  if (va.protege) { dano = Math.max(1, dano - va.protege); va.protege = 0; }
+  if (va.protege) {
+    const antes = dano;
+    dano = Math.max(1, dano - va.protege);
+    if (alvoLado === 'j') { const r = rg(j); r.reduzido += antes - dano; if (va.protegeDe) r.reduzidoPorGolpe[va.protegeDe] = (r.reduzidoPorGolpe[va.protegeDe] ?? 0) + antes - dano; }
+    va.protege = 0; va.protegeDe = null;
+  }
   dano = Math.min(dano, alvo.hp);
+  const dormia = alvo.status?.tipo === 'sono';
   alvo.hp -= dano;
+  if (lado === 'j') {
+    const r = rg(j);
+    const k = alvoKey(c);
+    r.danoCausado += dano;
+    r.danoPorGolpe[g.nome] = (r.danoPorGolpe[g.nome] ?? 0) + dano;
+    r.danoPorTipo[tipoGolpe] = (r.danoPorTipo[tipoGolpe] ?? 0) + dano;
+    if (!r.tiposComDano.includes(tipoGolpe)) r.tiposComDano.push(tipoGolpe);
+    if (mult > 1) r.superEfetivosCausados.push({ tipo: tipoGolpe, golpe: g.nome });
+    if (dormia && c.adormecidos.includes(k)) r.danoEmAdormecidos.push(k);
+    if (g.nome === 'Dream Eater') r.dreamEater.push(k);
+    if (alvo.hp <= 0) {
+      r.kos.push({
+        golpe: g.nome, tipo: tipoGolpe, superEfetivo: mult > 1, prioridade: !!e.prioridade, hpPct: pct(eu), menorHpPct: Math.min(r.menorHpPct, pct(eu)),
+        agiAntes: c.ordem === 'j', acoesDoAlvo: c.acoesInimigo, jaRecebiDano: r.danoRecebido > 0, alvo: k, alvoVel: velocidade(alvo, va),
+        minhaVel: velocidade(eu, v), golpesAntes: r.golpes.slice(0, -1), alvoQueEuAdormeci: c.adormecidos.includes(k),
+      });
+    }
+  } else {
+    const r = rg(j);
+    r.danoRecebido += dano;
+    if (mult > 1) { r.superEfetivosSofridos++; if (alvo.hp > 0) r.superEfetivosSobrevividos++; }
+    anotaEstado(j);
+  }
   log(j, `${g.nome} causou ${dano} de dano em ${quem(j, alvoLado)}.`);
   va.ultimoRecebido = g;
   if (va.usandoFuria) va.furia = va.usandoFuria;
@@ -141,6 +199,11 @@ function aplicaStatus(j: Jogo, lado: Lado, alvoLado: Lado, st: NonNullable<Efeit
   }
   alvo.status = { tipo: st.tipo, rodadas: 0 };
   log(j, `${quem(j, alvoLado)} ficou ${NOME_STATUS[st.tipo]}.`);
+  if (lado === 'j') {
+    const c = j.combate!;
+    rg(j).status.push({ tipo: st.tipo, alvo: alvoKey(c) });
+    if (st.tipo === 'sono') c.adormecidos.push(alvoKey(c));
+  } else anotaEstado(j);
   conta(j, lado, 'statusAplicados', 1);
   conta(j, lado, `status_${st.tipo}`, 1);
 }
@@ -157,6 +220,14 @@ function usarGolpe(j: Jogo, lado: Lado, g: GolpeVivo) {
   const va = vol(c, alvoLado);
   let e = g.efeito;
   log(j, `${quem(j, lado)} usou ${g.nome}.`);
+  const R = lado === 'j' ? rg(j) : null;
+  if (R) {
+    R.golpes.push(g.nome);
+    const t = g.tipo === 'variável' ? 'normal' : g.tipo;
+    if (!R.tiposUsados.includes(t)) R.tiposUsados.push(t);
+    if (g.nome === 'Headache' && eu.hp * 2 <= eu.hpMax) R.usosHeadacheBaixo++;
+    if (e.especial === 'transformar') R.transformouEm.push(alvo.id);
+  }
 
   if (e.especial === 'espelho') {
     if (!v.ultimoRecebido) { log(j, 'Não há golpe para copiar.'); return; }
@@ -171,6 +242,7 @@ function usarGolpe(j: Jogo, lado: Lado, g: GolpeVivo) {
     const atual = tiposAtuais(eu, v);
     const novo = opcoes.find((t) => !atual.includes(t)) ?? opcoes[0];
     v.tipos = [novo];
+    if (R && !R.conversao.includes(novo)) R.conversao.push(novo);
     log(j, `${eu.nome} agora é do tipo ${novo}.`);
     return;
   }
@@ -195,16 +267,23 @@ function usarGolpe(j: Jogo, lado: Lado, g: GolpeVivo) {
   if (e.custoHp) { eu.hp = Math.max(1, eu.hp - e.custoHp); }
   const r = ofensivo ? aplicaDano(j, lado, alvoLado, g, terceiro) : { dano: 0, mult: 1 };
 
-  if (r.dano > 0 && e.dreno && secundario) { const n = cura(eu, e.dreno); if (n) { log(j, `${eu.nome} recuperou ${n} HP.`); conta(j, lado, 'curaDreno', n); } }
-  if (e.dinheiro && r.dano > 0 && lado === 'j' && secundario) { j.dinheiro += e.dinheiro; log(j, `Pay Day: +₽${e.dinheiro}.`); conta(j, lado, 'payDay', e.dinheiro); }
+  if (r.dano > 0 && e.dreno && secundario) {
+    const n = cura(eu, e.dreno);
+    if (n) { log(j, `${eu.nome} recuperou ${n} HP.`); if (R) { R.curaDreno += n; R.curaTotal += n; R.curaPorGolpe[g.nome] = (R.curaPorGolpe[g.nome] ?? 0) + n; } }
+  }
+  if (e.dinheiro && r.dano > 0 && lado === 'j' && secundario) { j.dinheiro += e.dinheiro; log(j, `Pay Day: +₽${e.dinheiro}.`); R!.payDay += e.dinheiro; }
   if (e.recuo) { eu.hp = Math.max(0, eu.hp - e.recuo); log(j, `${eu.nome} sofreu ${e.recuo} de recuo.`); }
   if (e.recuoSeFalhar && ofensivo && (r.mult < 1 && (r.mult > 0 || e.recuoSeFalhar.imunidade))) {
     eu.hp = Math.max(0, eu.hp - e.recuoSeFalhar.dano); log(j, `${eu.nome} sofreu ${e.recuoSeFalhar.dano} de dano.`);
   }
   if (e.recarga) v.recarga = true;
-  if (e.cura) { const n = cura(eu, e.cura); log(j, `${eu.nome} recuperou ${n} HP.`); conta(j, lado, 'cura', n); }
+  if (e.cura) {
+    const n = cura(eu, e.cura);
+    log(j, `${eu.nome} recuperou ${n} HP.`);
+    if (R) { R.curaTotal += n; R.curaPorGolpe[g.nome] = (R.curaPorGolpe[g.nome] ?? 0) + n; }
+  }
   if (e.dormeUsuario) { eu.status = { tipo: 'sono', rodadas: 0 }; log(j, `${eu.nome} dormiu.`); }
-  if (e.protege) v.protege = e.protege;
+  if (e.protege) { v.protege = e.protege; v.protegeDe = g.nome; }
   if (e.fortalece) v.fortalece = e.fortalece;
   if (e.velUsuario) { v.velMod += e.velUsuario; log(j, `A VEL de ${eu.nome} subiu ${e.velUsuario}.`); }
 
@@ -213,18 +292,18 @@ function usarGolpe(j: Jogo, lado: Lado, g: GolpeVivo) {
   if (e.status) aplicaStatus(j, lado, alvoLado, e.status);
   if (e.perdeAcao) {
     const x = d6(j);
-    if (x >= e.perdeAcao.min) { va.perdeAcao = true; log(j, `Rolou ${x}: ${alvo.nome} vai perder a próxima ação.`); }
+    if (x >= e.perdeAcao.min) { va.perdeAcao = true; if (R) R.controles++; log(j, `Rolou ${x}: ${alvo.nome} vai perder a próxima ação.`); }
     else log(j, `Rolou ${x}: não pegou.`);
   }
-  if (e.prende) { va.preso = true; log(j, `${alvo.nome} não pode trocar.`); }
+  if (e.prende) { va.preso = true; if (R) R.prendeu++; log(j, `${alvo.nome} não pode trocar.`); }
   if (e.expoe) va.expoe = e.expoe;
   if (e.enfraquece) {
     const x = e.enfraqueceMin ? d6(j) : 6;
-    if (x >= (e.enfraqueceMin ?? 0)) va.enfraquece = e.enfraquece;
+    if (x >= (e.enfraqueceMin ?? 0)) { va.enfraquece = e.enfraquece; if (R && g.nome === 'Smokescreen') R.usouReducaoVel = true; }
   }
   if (e.velAlvo) {
     const x = e.velAlvo.min ? d6(j) : 6;
-    if (x >= e.velAlvo.min) { va.velMod -= e.velAlvo.n; log(j, `A VEL de ${alvo.nome} caiu ${e.velAlvo.n}.`); }
+    if (x >= e.velAlvo.min) { va.velMod -= e.velAlvo.n; if (R) R.usouReducaoVel = true; log(j, `A VEL de ${alvo.nome} caiu ${e.velAlvo.n}.`); }
   }
   if (e.semente) { va.semente = { ...e.semente }; log(j, `${alvo.nome} foi semeado.`); }
   if (e.bloqueia && va.ultimoGolpe) { va.bloqueado = va.ultimoGolpe; log(j, `${va.ultimoGolpe} de ${alvo.nome} ficou bloqueado.`); }
@@ -290,11 +369,12 @@ function fimDaAcao(j: Jogo, lado: Lado) {
     const n = Math.min(v.semente.perde, p.hp);
     p.hp -= n;
     const o = ativo(j, outro(lado));
-    if (o.hp > 0) cura(o, v.semente.cura);
+    const curou = o.hp > 0 ? cura(o, v.semente.cura) : 0;
     log(j, `A semente drenou ${n} HP de ${p.nome}.`);
-    if (lado === 'i') conta(j, 'j', 'curaDreno', v.semente.cura);
+    if (lado === 'i') { const r = rg(j); r.curaSemente += curou; r.curaDreno += curou; r.curaTotal += curou; r.curaPorGolpe['Leech Seed'] = (r.curaPorGolpe['Leech Seed'] ?? 0) + curou; }
     if (--v.semente.rodadas <= 0) v.semente = null;
   }
+  if (lado === 'j' && p.hp > 0) anotaEstado(j);
   if (p.status && ++p.status.rodadas >= REGRAS.status.duracaoMax) {
     log(j, `${p.nome} não está mais ${NOME_STATUS[p.status.tipo]}.`);
     p.status = null;
@@ -304,6 +384,7 @@ function fimDaAcao(j: Jogo, lado: Lado) {
 function agir(j: Jogo, lado: Lado, g: GolpeVivo | null) {
   const c = j.combate!;
   if (c.fim || ativo(j, lado).hp <= 0) return;
+  if (lado === 'i') c.acoesInimigo++;
   if (podeAgir(j, lado) && g) usarGolpe(j, lado, g);
   fimDaAcao(j, lado);
 }
@@ -394,7 +475,13 @@ export function rodadaComGolpe(j: Jogo, i: number) {
     agir(j, 'j', gj);
   } else {
     const gi = escolhaInimigo(j);
-    const ordem: Lado[] = primeiro(j, gj, gi) === 'j' ? ['j', 'i'] : ['i', 'j'];
+    const quemPrimeiro = primeiro(j, gj, gi);
+    c.ordem = quemPrimeiro;
+    const R = rg(j);
+    if (R.agiPrimeiro === null) R.agiPrimeiro = quemPrimeiro === 'j';
+    if (quemPrimeiro === 'i') R.inimigoAgiuAntes = true;
+    if (velocidade(ativo(j, 'j'), c.vj) < velocidade(ativo(j, 'i'), c.vi)) R.fuiMaisLento = true;
+    const ordem: Lado[] = quemPrimeiro === 'j' ? ['j', 'i'] : ['i', 'j'];
     for (const lado of ordem) {
       if (c.fim) break;
       agir(j, lado, lado === 'j' ? gj : gi);
@@ -408,6 +495,7 @@ export function rodadaComGolpe(j: Jogo, i: number) {
 export function inimigoAge(j: Jogo) {
   const c = j.combate!;
   if (c.fim) return;
+  c.ordem = 'j';
   if (!inimigoUsaItem(j)) agir(j, 'i', escolhaInimigo(j));
   verificaKO(j);
   fecharRodada(j);
@@ -464,8 +552,10 @@ export function verificaKO(j: Jogo): boolean {
     c.ai = prox;
     c.vi = volatilNovo();
     c.vj.usos = {};
+    c.acoesInimigo = 0;
     log(j, `O adversário enviou ${ativo(j, 'i').nome}.`);
     aoEntrar(j, 'i');
+    anotaAdversario(j);
   }
   const eu = ativo(j, 'j');
   if (eu.hp <= 0 && !c.aguardandoTroca) {
@@ -490,6 +580,8 @@ export function trocarAtivo(j: Jogo, idx: number) {
   if (!c.participantes.includes(m.uid)) c.participantes.push(m.uid);
   log(j, `Vai, ${m.nome}!`);
   aoEntrar(j, 'j');
+  anotaAdversario(j);
+  anotaEstado(j);
 }
 
 export const podeTrocarVoluntario = (j: Jogo) => !j.combate!.vj.preso;

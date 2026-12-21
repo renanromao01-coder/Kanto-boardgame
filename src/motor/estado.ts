@@ -1,5 +1,6 @@
 import type { Tipo } from '../data';
 import type { Efeito, Status } from './efeitos';
+import type { RegConfronto } from './registro';
 
 export interface GolpeVivo {
   nome: string;
@@ -26,8 +27,14 @@ export interface Lutador {
 export interface Membro extends Lutador {
   uid: number;
   dominado: boolean;
-  /** contadores para Progressão/Domínio (Etapa 1b) */
+  /** contadores gerais (Prestígio ganho na equipe, dano recebido sem KO etc.) */
   cont: Record<string, number>;
+  /** registro de cada confronto desde que virou esta espécie (Progressão/Domínio) */
+  hist: RegConfronto[];
+  /** habilidade passiva do lado Dominado (texto; regras em etapa própria) */
+  passiva?: string | null;
+  /** Eevee: Afinidades cumpridas (134 Vaporeon, 135 Jolteon, 136 Flareon) */
+  afinidades?: number[];
 }
 
 /** Selvagem revelado numa área de captura: fica público e guarda HP e status entre encontros */
@@ -57,6 +64,8 @@ export interface Volatil {
   tipos: Tipo[] | null;
   golpes: GolpeVivo[] | null;
   vel: number | null;
+  /** golpe que criou a redução ativa (Withdraw, Barrier…) */
+  protegeDe: string | null;
 }
 
 export type TipoCombate = 'selvagem' | 'rota' | 'ginasio';
@@ -88,6 +97,16 @@ export interface Combate {
   participantes: number[];
   /** KOs sofridos pelo jogador neste confronto */
   kosSofridos: number;
+  /** número do confronto na partida (identifica os alvos) */
+  numero: number;
+  /** registro deste confronto de cada Pokémon do jogador que entrou (uid → registro) */
+  reg: Record<number, RegConfronto>;
+  /** quem agiu primeiro na troca de golpes atual */
+  ordem: 'j' | 'i' | null;
+  /** ações do adversário ativo desde que entrou */
+  acoesInimigo: number;
+  /** alvos que o jogador adormeceu neste confronto */
+  adormecidos: string[];
 }
 
 export type Fase = 'jogando' | 'eliminado' | 'elite';
@@ -122,6 +141,8 @@ export interface Jogo {
   /** a primeira ida a cada área de captura, em cada Área, não exige vencer a Rota (decisão do autor, 21/12/2026) */
   idaLivre: boolean[];
   proximoUid: number;
+  /** contador de confrontos da partida */
+  confrontos: number;
   /** mensagens para a interface, em ordem */
   log: string[];
 }

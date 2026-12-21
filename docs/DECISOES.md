@@ -103,3 +103,28 @@ Também testei, só na simulação, três variantes. Nenhuma passou de 3% das pa
 - começar com ₽1.000.
 
 O robô é simples (não troca de Pokémon pelo tipo nem usa bem os golpes de status), então esses números servem para comparar variantes, não como a dificuldade final. Para isso, o melhor é o teste do autor na Área 1 jogável (Etapa 3). Para comparar variantes: `VARIANTE=capturaAberta,rota75,din1000 npx vite-node scripts/simular.ts 200`.
+
+## Etapa 1b: Progressão e Domínio (interpretações para o autor conferir)
+
+As 151 condições estão em `src/motor/progressao.ts`. Elas são calculadas a partir de um registro do que cada Pokémon fez em cada confronto.
+
+1. **Quando:** Evoluir e Dominar podem ser feitos a qualquer momento fora do confronto e não gastam ação.
+2. **HP na troca de carta:** o dano sofrido continua; se faltavam 5 HP, continua faltando 5 na carta nova.
+3. **Progresso:** zera ao evoluir ("o progresso de uma carta anterior não passa para a seguinte").
+4. **Vitória:** só conta derrotar o adversário. Captura e fuga não contam. O Pokémon precisa ter entrado no confronto e terminado de pé.
+5. **KO:** fica com o Pokémon cujo golpe derrubou o alvo.
+6. **"Diferentes":** quer dizer adversários diferentes. Dois Pidgey em confrontos diferentes contam como 2.
+7. **"Sem KO" (Slowpoke, Rhyhorn, Onix, Muk):** o dano recebido acumula entre confrontos e volta a 0 se o Pokémon for nocauteado.
+8. **"Agindo antes/primeiro":** no confronto, agiu antes do adversário na primeira troca de golpes; num KO, agiu antes naquela troca.
+9. **Eevee:** as Afinidades são verificadas depois de cada confronto. Com uma Evolution Stone, a evolução escolhida tem que estar desbloqueada.
+   - **Water:** vitória contra um Pokémon Water usando Bite.
+   - **Electric:** vitória contra um Pokémon com VEL 9+ usando Quick Attack.
+   - **Fire:** KO depois de cair a ≤50% do HP.
+10. **Lado Dominado:** HP, VEL e os novos valores dos golpes são lidos da linha resumida do banco. Exemplos de leitura:
+    - "Tackle 6" muda o dano;
+    - "3+" muda a rolagem mínima;
+    - "self2" muda o recuo;
+    - "cura4" muda a cura;
+    - "-4" e "+4" mudam reduções e bônus.
+
+**Pendente: habilidades passivas.** Cerca de 60 cartas Dominadas têm uma habilidade a mais, por exemplo "ao cair ≤50%, próximo golpe +2". O texto já fica guardado no Pokémon, mas as regras dessas habilidades ainda não foram feitas.

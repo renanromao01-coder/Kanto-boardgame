@@ -2,9 +2,11 @@
 // Funções puras: cada ação recebe o jogo e devolve uma cópia nova (o original não muda).
 import { carta, DADOS, REGRAS, type Golpe, type Pokemon4, type PokemonAuto } from '../data';
 import {
-  ativo, destravarGolpes, verificaImpasse, golpeBloqueado, golpesAtuais, inimigoAge, podeTrocarVoluntario, rodadaComGolpe, trocarAtivo, verificaKO, volatilNovo, aoEntrar,
+  anotaAdversario, anotaEstado, ativo, destravarGolpes, verificaImpasse, golpeBloqueado, golpesAtuais, inimigoAge, podeTrocarVoluntario, rodadaComGolpe, trocarAtivo, verificaKO, volatilNovo, aoEntrar,
 } from './combate';
 import { lerEfeito } from './efeitos';
+import { lerDominado } from './dominado';
+import { afinidadesEevee, condicao, cumprida, type Condicao } from './progressao';
 import type { Combate, GolpeVivo, Jogo, Lutador, Membro, Selvagem, TipoCombate } from './estado';
 import { d6, embaralhar } from './sorte';
 
@@ -23,6 +25,9 @@ export type Acao =
   | { t: 'ginasio' }
   | { t: 'passar' }
   | { t: 'liberar'; idx: number }
+  // Progressão (§8): não gastam ação; fora do confronto
+  | { t: 'evoluir'; idx: number; para: number }
+  | { t: 'dominar'; idx: number }
   // dentro do confronto (não gastam ações do turno)
   | { t: 'golpe'; i: number }
   | { t: 'trocar'; idx: number }
@@ -39,7 +44,7 @@ export function membroNovo(j: Jogo, id: number, hp?: number): Membro {
   const c = carta(id);
   return {
     uid: j.proximoUid++, id, nome: c.nome, hp: hp ?? c.hp, hpMax: c.hp, vel: c.vel, tipos: [...c.tipos],
-    golpes: c.golpes.map(golpeVivo), status: null, dominado: false, cont: {},
+    golpes: c.golpes.map(golpeVivo), status: null, dominado: false, cont: {}, hist: [],
   };
 }
 
@@ -96,7 +101,7 @@ export function novoJogo(o: Opcoes): Jogo {
     v: 1, sorte: o.semente >>> 0, fase: 'jogando', nome: o.nome ?? '', area: 1, lideres: [], rodada: 1,
     acoes: REGRAS.acoesPorTurno, dinheiro: REGRAS.dinheiroInicial, prestigio: 0, insignias: [], rendicao: REGRAS.rendicoes,
     equipe: [], inventario: {}, rotas: [], capturas: [], mart: { baralho: [], vagas: [] }, combate: null, liberar: false, idaLivre: [true, true],
-    proximoUid: 1, log: [],
+    proximoUid: 1, confrontos: 0, log: [],
   };
   j.lideres = o.lideres ?? embaralhar(j, DADOS.lideres.map((l) => l.nome)).slice(0, 3);
   j.equipe.push(membroNovo(j, o.inicial));
@@ -196,10 +201,12 @@ function iniciarCombate(j: Jogo, tipo: TipoCombate, inimigos: Lutador[], extra: 
   j.combate = {
     tipo, local: null, origem: null, vaga: null, selvagem: null, inimigos, automatico: tipo !== 'ginasio', itensInimigo: [],
     ai: 0, j: idx, vj: volatilNovo(), vi: volatilNovo(), aguardandoTroca: false, rodada: 1, fim: null,
-    participantes: [j.equipe[idx].uid], kosSofridos: 0, ...extra,
+    participantes: [j.equipe[idx].uid], kosSofridos: 0, numero: ++j.confrontos, reg: {}, ordem: null, acoesInimigo: 0, adormecidos: [], ...extra,
   };
   aoEntrar(j, 'j');
   aoEntrar(j, 'i');
+  anotaAdversario(j);
+  anotaEstado(j);
   verificaImpasse(j);
 }
 
@@ -211,9 +218,15 @@ function terminarCombate(j: Jogo) {
   // efeitos temporários somem; status e HP ficam
   for (const uid of c.participantes) {
     const m = j.equipe.find((p) => p.uid === uid);
-    if (!m) continue;
-    if (fim === 'vitoria' || fim === 'captura') { if (m.hp > 0) m.cont.vitorias = (m.cont.vitorias ?? 0) + 1; }
-    if (m.hp > 0) m.cont.confrontosSobrevividos = (m.cont.confrontosSobrevividos ?? 0) + 1;
+    const r = c.reg[uid];
+    if (!m || !r) continue;
+    r.venceu = fim === 'vitoria' && m.hp > 0;
+    r.sobreviveu = m.hp > 0;
+    r.hpFinalPct = Math.round((m.hp / m.hpMax) * 100);
+    if (m.hp <= 0) m.cont.recebidoSemKO = 0;
+    else m.cont.recebidoSemKO = (m.cont.recebidoSemKO ?? 0) + r.danoRecebido;
+    m.hist.push(r);
+    if (m.id === 133 && !m.dominado) m.afinidades = afinidadesEevee(m.hist);
   }
   if (c.tipo === 'selvagem') {
     const a = j.capturas[c.local! - 1];
@@ -234,6 +247,7 @@ function terminarCombate(j: Jogo) {
     const r = t.recompensa[escala(j)];
     j.dinheiro += r.dinheiro;
     j.prestigio += r.prestigio;
+    for (const m of j.equipe) m.cont.prestigio = (m.cont.prestigio ?? 0) + r.prestigio;
     j.rotas[c.local! - 1].vagas[c.vaga!] = null;
     log(j, `Vitória sobre ${t.nome}! +₽${r.dinheiro} e +${r.prestigio} de Prestígio.`);
   }
@@ -304,7 +318,52 @@ export function acao(original: Jogo, a: Acao): Jogo {
   return j;
 }
 
+/** Condição de Progressão/Domínio do Pokémon da equipe, com progresso (para a interface) */
+export function progresso(j: Jogo, idx: number): Condicao | null {
+  const m = j.equipe[idx];
+  if (!m || m.dominado) return null;
+  return condicao(m, carta(m.id).progressao.condicao);
+}
+
+/** Troca a carta mantendo o dano sofrido (HP perdido continua perdido) */
+function trocaHp(m: Membro, novoMax: number) {
+  if (m.hp > 0) m.hp = Math.max(1, Math.min(novoMax, m.hp + (novoMax - m.hpMax)));
+  m.hpMax = novoMax;
+}
+
+function progredir(j: Jogo, a: Extract<Acao, { t: 'evoluir' | 'dominar' }>) {
+  const m = j.equipe[a.idx] ?? erro('Pokémon inválido.');
+  if (m.dominado) erro(`${m.nome} já está Dominado.`);
+  const c = progresso(j, a.idx)!;
+  if (!cumprida(c)) erro(`${m.nome} ainda não cumpriu a condição.`);
+  if (c.pedra && !j.inventario['Evolution Stone']) erro('É preciso uma Evolution Stone.');
+  if (a.t === 'evoluir') {
+    if (!c.evolucoes.includes(a.para)) erro(`${m.nome} não pode evoluir para essa espécie.`);
+    if (copiasLivres(j, a.para) <= 0) erro(`Não há carta de ${carta(a.para).nome} disponível.`);
+    if (c.pedra) gastar(j, 'Evolution Stone');
+    const antes = m.nome;
+    const nova = carta(a.para);
+    trocaHp(m, nova.hp);
+    Object.assign(m, { id: a.para, nome: nova.nome, vel: nova.vel, tipos: [...nova.tipos], golpes: nova.golpes.map(golpeVivo), hist: [], cont: {}, afinidades: undefined });
+    log(j, `${antes} evoluiu para ${nova.nome}!`);
+  } else {
+    if (c.pedra) gastar(j, 'Evolution Stone');
+    const d = lerDominado(m.id);
+    trocaHp(m, d.hp);
+    m.vel = d.vel;
+    m.golpes = m.golpes.map((g, i) => (d.golpes[i] ? { ...g, efeito: d.golpes[i]! } : g));
+    m.dominado = true;
+    m.passiva = d.passiva;
+    log(j, `${m.nome} foi Dominado! A linha evolutiva termina aqui.`);
+  }
+}
+
 function acaoDeMapa(j: Jogo, a: Acao) {
+  if (a.t === 'evoluir' || a.t === 'dominar') {
+    if (j.combate) erro('Termine o confronto primeiro.');
+    progredir(j, a);
+    return;
+  }
   if (a.t === 'liberar') {
     if (!j.liberar) erro('Não há Pokémon para liberar agora.');
     const m = j.equipe[a.idx] ?? erro('Pokémon inválido.');
