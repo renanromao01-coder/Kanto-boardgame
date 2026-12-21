@@ -62,6 +62,7 @@ const AVISOS: [RegExp, string, string][] = [
   [/^3º uso de/, 'Golpe repetido: −3 de dano', 'pe'],
   [/ficou envenenado/, 'Envenenado!', 'st'], [/ficou queimado/, 'Queimado!', 'st'], [/ficou paralisado/, 'Paralisado!', 'st'],
   [/ficou dormindo/, 'Dormiu!', 'st'], [/ficou congelado/, 'Congelado!', 'st'], [/vai perder a próxima ação/, 'Vai perder a vez!', 'st'],
+  [/^Habilidade de .+: \+/, 'Habilidade: mais dano!', 'se'], [/^Habilidade de .+: −/, 'Habilidade: menos dano!', 'st'], [/\(habilidade\)\.$/, 'Habilidade!', 'st'],
   [/foi nocauteado/, 'Nocaute!', 'ko'], [/capturado!/, 'Capturado!', 'se'], [/você fugiu/, 'Fugiu!', 'st'],
   [/acordou|descongelou/, 'Acordou!', 'st'], [/precisa recarregar|perdeu a ação|continua dormindo|continua congelado|está paralisado e não age/, 'Perdeu a vez', 'pe'],
 ];
@@ -279,6 +280,7 @@ export function Combate({ j: j0, fila, faz, fechar }: Props) {
                 <li><b>Status (um por vez, até 3 rodadas):</b> Veneno −3 HP e Queimadura −2 HP no fim da própria ação (Queimadura também tira 1 de dano); Paralisia −3 VEL e perde a vez com 1–2 no D6; Sono acorda com 4–6; Congelamento sai com 5–6.</li>
                 <li><b>Trocar, usar item, fugir ou lançar Ball</b> gastam a sua vez: o adversário age depois. Depois de um nocaute, a troca é grátis.</li>
                 <li><b>Fuga:</b> 4+ no D6 contra selvagens, treinadores de Rota e Recrutas (a 1ª tentativa de cada confronto é garantida). Arena: 5+ na etapa I e 6 nas etapas II e III. Ginásio, Executivos e Giovanni: só a Rendição (uma por partida). Elite e duelo final: nem fuga nem Rendição.</li>
+                <li><b>Habilidades:</b> Pokémon Dominados (✦) têm uma habilidade extra, escrita na carta (ex.: "1º super efetivo +2"). Ela age sozinha e aparece na tela quando acontece. "1º" e "1×" valem uma vez por confronto.</li>
                 <li><b>Adversários:</b> selvagens, Rotas e Recrutas usam só o golpe ☆. Arena, Ginásio, Executivos, Giovanni, Mewtwo e Elite escolhem entre os 4 golpes e usam itens.</li>
                 <li><b>Captura:</b> só de selvagens, com a Ball certa para o estágio (lendários e Mewtwo: Ultra Ball ou melhor). Quanto menos HP, mais fácil. Sono ou Paralisia ajudam +1. Os Pokémon da Rocket, da Arena e dos Líderes não podem ser capturados.</li>
                 <li><b>Fim:</b> se todos os seus Pokémon caírem, a jornada termina. Se ninguém consegue causar dano, o confronto acaba empatado.</li>

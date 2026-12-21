@@ -106,6 +106,28 @@ describe('multijogador local', () => {
   });
 });
 
+describe('impasse', () => {
+  it('selvagem automático: só o golpe ☆ conta (Gastly × Pidgey termina empatado)', () => {
+    let j = solo();
+    j.equipe[0] = { ...membroNovo(j, 92), uid: j.equipe[0].uid };
+    j.capturas[0].reveladas = [{ id: 16, hp: 27, status: null }];
+    j = faz(j, { t: 'selvagem', area: 1, idx: 0 });
+    expect(j.combate).toBeNull();
+    expect(j.ultimo?.fim).toBe('empate');
+  });
+});
+
+describe('Cura de emergência', () => {
+  it('sem dinheiro para nenhuma cura, o Centro cura 1 Pokémon até a metade, de graça', () => {
+    let j = solo();
+    j.dinheiro = 50; j.equipe[0].hp = 3;
+    expect(() => faz(j, { t: 'centro', alvo: 'equipe' })).toThrow(/custa/);
+    j = faz(j, { t: 'centro', alvo: 0 });
+    expect([j.equipe[0].hp, j.dinheiro, j.acoes]).toEqual([14, 50, 2]);
+    expect(() => faz(j, { t: 'centro', alvo: 0 })).toThrow(/metade/);
+  });
+});
+
 describe('Arena', () => {
   it('exige Prestígio, cobra entrada, consome Prestígio e dá prêmio + carta de recompensa', () => {
     let j = solo();

@@ -46,6 +46,7 @@ const PAGINAS: Pagina[] = [
       'Quanto menos HP o selvagem tem, mais fácil. Sono ou Paralisia ajudam +1.',
       'A equipe tem no máximo 4 Pokémon.',
       'Cada Pokémon tem uma missão. Cumprida, você escolhe: Evoluir (continua a linha) ou Dominar (vira a carta, fica mais forte e a linha termina). O HP enche nos dois casos.',
+      'Muitos Dominados ganham uma habilidade (ex.: "1º super efetivo +2", "Veneno causa 4"). Ela age sozinha no combate; "1º" e "1×" valem uma vez por confronto.',
     ],
   },
   {

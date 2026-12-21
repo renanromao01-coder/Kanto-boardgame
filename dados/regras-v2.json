@@ -948,6 +948,8 @@
    1,
    1
   ],
-  "primeiraFugaGarantida": true
+  "primeiraFugaGarantida": true,
+  "curaEmergencia": true,
+  "_curaEmergencia": "Sem dinheiro para nenhuma cura: o Centro cura 1 Pokémon até a metade do HP, de graça (1 ação). Evita ficar preso sem dinheiro e sem HP."
  }
 }

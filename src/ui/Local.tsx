@@ -148,7 +148,8 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
     corpo = <>
       <Bloco t="O que fazer aqui">
         <Acao_ ic={<IconeItem nome="Revive" size={36} />} titulo="Curar a equipe" sub="Todos os Pokémon, inclusive nocauteados" custo={`1 ação · ₽${pe}`} bloq={j.dinheiro < pe} onClick={() => usar({ t: 'centro', alvo: 'equipe' }, false)} />
-        {j.equipe.map((m, i) => (m.hp < m.hpMax || m.status) && <Acao_ key={m.uid} ic={<Sprite id={m.id} size={36} />} titulo={`Curar ${m.nome}`} sub={`HP ${m.hp}/${m.hpMax}${m.status ? ' · com status' : ''}`} custo={`1 ação · ₽${p1}`} bloq={j.dinheiro < p1} onClick={() => usar({ t: 'centro', alvo: i }, false)} />)}
+        {j.dinheiro < p1 && REGRAS.ajustes.curaEmergencia && j.equipe.map((m, i) => (m.hp < Math.ceil(m.hpMax / 2) || m.status) && <Acao_ key={`e${m.uid}`} ic={<Sprite id={m.id} size={36} />} titulo={`Cura de emergência: ${m.nome}`} sub={`Sem dinheiro: cura até ${Math.ceil(m.hpMax / 2)} HP (metade), de graça`} custo="1 ação · grátis" onClick={() => usar({ t: 'centro', alvo: i }, false)} />)}
+        {j.equipe.map((m, i) => (m.hp < m.hpMax || m.status) && j.dinheiro >= p1 && <Acao_ key={m.uid} ic={<Sprite id={m.id} size={36} />} titulo={`Curar ${m.nome}`} sub={`HP ${m.hp}/${m.hpMax}${m.status ? ' · com status' : ''}`} custo={`1 ação · ₽${p1}`} bloq={j.dinheiro < p1} onClick={() => usar({ t: 'centro', alvo: i }, false)} />)}
       </Bloco>
       <Bloco t="Valores por Área"><Tabela cab={['Área', '1 Pokémon', 'Equipe']} agora={g} linhas={[['I', '₽100', '₽300'], ['II', '₽150', '₽450'], ['III', '₽200', '₽600']]} /></Bloco>
     </>;

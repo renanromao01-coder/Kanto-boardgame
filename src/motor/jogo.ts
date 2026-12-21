@@ -733,6 +733,15 @@ function acaoDeMapa(j: Jogo, a: Acao) {
     case 'centro': {
       let preco = a.alvo === 'equipe' ? REGRAS.areas.curaEquipe[escala(j)] : REGRAS.areas.curaPokemon[escala(j)];
       if (j.globais.calmaria) preco = Math.max(0, preco - 100);
+      if (j.dinheiro < preco && a.alvo !== 'equipe' && REGRAS.ajustes.curaEmergencia && j.dinheiro < Math.max(0, REGRAS.areas.curaPokemon[escala(j)] - (j.globais.calmaria ? 100 : 0))) {
+        const m = j.equipe[a.alvo] ?? erro('Pokémon inválido.');
+        const meta = Math.ceil(m.hpMax / 2);
+        if (m.hp >= meta && !m.status) erro(`${m.nome} já tem metade do HP ou mais.`);
+        m.hp = Math.max(m.hp, meta); m.status = null;
+        gastarAcao(j);
+        log(j, `Cura de emergência: ${m.nome} foi curado até ${m.hp} HP, de graça.`);
+        break;
+      }
       if (j.dinheiro < preco) erro(`A cura custa ₽${preco}.`);
       const alvos = a.alvo === 'equipe' ? j.equipe : [j.equipe[a.alvo] ?? erro('Pokémon inválido.')];
       j.dinheiro -= preco;

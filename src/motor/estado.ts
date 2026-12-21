@@ -1,6 +1,7 @@
 import type { Tipo } from '../data';
 import type { Efeito, Status } from './efeitos';
 import type { RegConfronto } from './registro';
+import type { EstadoPassiva } from './passivas';
 
 export interface GolpeVivo {
   nome: string;
@@ -124,6 +125,8 @@ export interface Combate {
   /** duelo final: índice do rival e a escolha dele nesta rodada (golpe ou item) */
   duelo?: { rival: number; escolha: number | string | null };
   /** no confronto encerrado: equipe e dados de quem lutou (a vez pode já ter passado) */
+  /** estado das habilidades passivas dos Dominados do jogador (uid → estado) */
+  pas?: Record<number, EstadoPassiva>;
   quem?: { equipe: Membro[]; nome: string; retrato: string; inventario: Record<string, number>; rendicao: number };
 }
 
