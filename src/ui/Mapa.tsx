@@ -11,13 +11,27 @@ export type CartaRef =
   | { t: 'lider' }
   | { t: 'ginpk'; i: number }
   | { t: 'item'; nome: string; vaga: number }
-  | { t: 'membro'; idx: number };
+  | { t: 'membro'; idx: number }
+  | { t: 'arena'; id: string };
 
 /** Quantos treinadores ainda estão na Rota k (0 ou 1) */
 export const noCaminho = (j: Jogo, k: number) => j.rotas[k].vagas.filter(Boolean).length;
 
 /** Etiqueta de situação de cada local no mapa */
+const LOCAL_DA_ZONA: Partial<Record<ZonaId, string>> = { rota1: 'rota1', rota2: 'rota2', cap1: 'captura1', cap2: 'captura2', mart: 'mart', centro: 'centro', arena: 'arena' };
 export function etiqueta(j: Jogo, z: ZonaId): { txt: string; cls: string } | null {
+  if (j.giovanni && j.giovanni.area === j.area && LOCAL_DA_ZONA[z] === j.giovanni.local) return { txt: 'Giovanni está aqui!', cls: 'trava giovanni' };
+  if (j.fase === 'elite') {
+    if (z === 'gin') return { txt: `Liga: Elite ${j.pess.eliteIdx}/3`, cls: 'ok' };
+    if (z === 'rota1' || z === 'rota2' || z === 'centro' || z === 'mart' || z === 'arena') return { txt: 'fechado na Elite', cls: 'trava' };
+  }
+  if (z === 'arena') {
+    const id = j.arena[Math.min(j.area, 3) - 1]?.[0];
+    if (!id) return { txt: 'etapa vencida', cls: 'livre' };
+    const min = DADOS.arena.find((t) => t.id === id)!.prestigioMin;
+    return j.prestigio >= min ? { txt: 'Arena aberta', cls: 'ok' } : { txt: `Arena ★ ${j.prestigio}/${min}`, cls: 'trava' };
+  }
+  if (z === 'pallet' && (j.contratos.some((c) => c.concluido !== null && !c.ativado) || j.pess.encontros.length || j.perdido)) return { txt: 'há algo para fazer aqui', cls: 'ok' };
   if (z === 'cap1' || z === 'cap2') {
     const k = z === 'cap1' ? 0 : 1;
     const n = noCaminho(j, k);
@@ -96,7 +110,7 @@ export function Mapa({ j, modo, voce, onZona, onCarta, style }: Props) {
         );
       })}
       {modo === 'mapa' && voce && (
-        <img className="voce" src="./treinadores/red.png" alt="Você" style={{ left: `${((ZONAS[voce].r[0] + ZONAS[voce].r[2] * 0.9) / W) * 100}%`, top: `${((ZONAS[voce].r[1] + ZONAS[voce].r[3] * 0.95) / H) * 100}%` }} />
+        <img className="voce" src={`./treinadores/${j.retrato || "red"}.png`} alt="Você" style={{ left: `${((ZONAS[voce].r[0] + ZONAS[voce].r[2] * 0.9) / W) * 100}%`, top: `${((ZONAS[voce].r[1] + ZONAS[voce].r[3] * 0.95) / H) * 100}%` }} />
       )}
     </div>
   );

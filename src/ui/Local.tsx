@@ -1,12 +1,14 @@
 import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { carta, DADOS, REGRAS, TIPO_PT, type Tipo } from '../data';
-import type { Jogo } from '../motor/estado';
-import { contaNoLimite, itensDeCombate, liderDaArea, limiteItens, type Acao } from '../motor/jogo';
-import { AREA_ROMANO, IconeItem, Retrato, retratoLider, retratoTreinador, Sprite, treinador } from './comum';
+import type { Jogo, LocalG } from '../motor/estado';
+import { contaNoLimite, giovanniAqui, itensDeCombate, LOCAIS_G, liderDaArea, limiteItens, NOME_LOCAL, proximoArena, type Acao } from '../motor/jogo';
+import { metasContrato, podeAtivar } from '../motor/eventos';
+import { AREA_ROMANO, arenaTreinador, IconeItem, Retrato, retratoArena, retratoLider, retratoRocket, retratoTreinador, Sprite, treinador } from './comum';
 import { Mapa, noCaminho, type CartaRef } from './Mapa';
 import { ZONAS, W, H, type ZonaId } from './tabuleiro';
 
 const ITEM = new Map(DADOS.itens.map((i) => [i.nome, i]));
+const ZONA_LOCAL: Partial<Record<ZonaId, LocalG>> = { rota1: 'rota1', rota2: 'rota2', cap1: 'captura1', cap2: 'captura2', mart: 'mart', centro: 'centro', arena: 'arena' };
 const EQUIP_TIPO: Record<string, Tipo> = {
   'Fishing Rod': 'water', 'Thermal Detector': 'fire', 'Botanical Kit': 'grass', 'Voltage Detector': 'electric', 'Geological Kit': 'rock',
   'Excavation Kit': 'ground', 'Psychic Sensor': 'psychic', 'Silph Scope': 'ghost', 'Bug Net': 'bug', 'Sample Kit': 'poison',
@@ -50,7 +52,9 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
   const [saindo, setSaindo] = useState(false);
   const [compra, setCompra] = useState<number[]>([]);
   const z = ZONAS[zona];
-  const g = j.area - 1;
+  const g = Math.min(j.area, 3) - 1;
+  const [pagando, setPagando] = useState(false);
+  const naElite = j.fase === 'elite';
 
   useLayoutEffect(() => {
     const el = janela.current!;
@@ -137,8 +141,9 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
       <Bloco t="Regras"><Regras itens={['Não tem fuga: só a Rendição, que é única na partida.', 'A taxa é paga ao entrar, mesmo se perder.', 'Vitória Perfeita (sem nocaute) e Equipe Preparada (3+ de pé) dão prêmios extras.']} /></Bloco>
     </>;
   } else if (zona === 'centro') {
-    const p1 = REGRAS.areas.curaPokemon[g]; const pe = REGRAS.areas.curaEquipe[g];
-    sub = 'Cura HP, status e nocauteados';
+    const desc = j.globais.calmaria ? 100 : 0;
+    const p1 = Math.max(0, REGRAS.areas.curaPokemon[g] - desc); const pe = Math.max(0, REGRAS.areas.curaEquipe[g] - desc);
+    sub = j.globais.calmaria ? 'Calmaria: curas −₽100 até o próximo Evento' : 'Cura HP, status e nocauteados';
     icone = <IconeItem nome="Revive" size={26} />;
     corpo = <>
       <Bloco t="O que fazer aqui">
@@ -149,7 +154,8 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
     </>;
   } else if (zona === 'mart') {
     const total = compra.reduce((s, v) => s + (ITEM.get(j.mart.vagas[v] ?? '')?.preco ?? 0), 0);
-    sub = 'Uma visita gasta 1 ação e permite comprar várias';
+    const promo = !!j.globais.promocao && !j.globais.promocao.includes(j.vez);
+    sub = promo ? 'Promoção no Mart: sua 1ª compra custa −₽200' : 'Uma visita gasta 1 ação e permite comprar várias';
     icone = <IconeItem nome="Potion" size={26} />;
     corpo = <>
       <Bloco t="À venda agora">
@@ -161,7 +167,7 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
           </button>;
         })}
         <button className="btn p" style={{ width: '100%' }} disabled={!compra.length} onClick={() => { usar({ t: 'mart', vagas: compra }, false); setCompra([]); }}>
-          {compra.length ? `Comprar ${compra.length} por ₽${total} · 1 ação` : 'Toque nos itens para escolher'}
+          {compra.length ? `Comprar ${compra.length} por ₽${promo ? Math.max(0, total - 200) : total} · 1 ação` : 'Toque nos itens para escolher'}
         </button>
       </Bloco>
       <Bloco t="Limite de itens de combate"><Tabela cab={['Área', 'Limite']} agora={g} linhas={[['I', '2'], ['II', '3'], ['III', '4']]} />
@@ -169,18 +175,85 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
       <Bloco t="Tabela de preços"><Tabela cab={['Item', 'Preço', 'Item', 'Preço']} linhas={[['Potion', '₽150', 'Super Potion', '₽300'], ['Antidote', '₽100', 'Awakening', '₽150'], ['Paralyze Heal', '₽150', 'Burn Heal', '₽100'], ['Ice Heal', '₽150', 'Revive', '₽450'], ['Poké Ball', '₽150', 'Great Ball', '₽300'], ['Ultra Ball', '₽500', 'Master Ball', '₽1500'], ['Evolution Stone', '₽500', 'Equipamento', '₽600']]} /></Bloco>
     </>;
   } else if (zona === 'arena') {
-    sub = 'Opcional';
-    icone = <Retrato src="./treinadores/blackbelt.png" size={26} />;
+    const id = proximoArena(j);
+    const t = id ? arenaTreinador(id) : null;
+    const falta = !t ? 'Todos os treinadores desta etapa já foram vencidos' : j.prestigio < t.prestigioMin ? `Faltam ${t.prestigioMin - j.prestigio}★ (mínimo ${t.prestigioMin})` : j.dinheiro < t.entrada ? `Falta dinheiro para a entrada (₽${t.entrada})` : '';
+    sub = `Etapa ${AREA_ROMANO[g]} · opcional · ${j.arena[g].length} treinador(es) restantes`;
+    icone = <Retrato src={t ? retratoArena(t.nome) : './treinadores/blackbelt.png'} size={26} />;
     corpo = <>
-      <Bloco t="O que fazer aqui"><Acao_ ic={<Retrato src="./treinadores/blackbelt.png" />} titulo={`Desafiar a Arena (Etapa ${AREA_ROMANO[g]})`} sub="A Arena chega na Etapa 4 do desenvolvimento" custo="em breve" bloq /></Bloco>
-      <Bloco t="Valores por etapa"><Tabela cab={['Etapa', '★ mín.', '★ gasto', 'Entrada', 'Prêmio']} agora={g} linhas={[['I', '2', '1', '₽200', '₽300–400 + carta'], ['II', '5', '2', '₽300', '₽500–650 + carta'], ['III', '8', '3', '₽400', '₽750–900 + carta']]} /></Bloco>
+      <Bloco t="O que fazer aqui">
+        {t && <Acao_ ic={<Retrato src={retratoArena(t.nome)} />} titulo={`Desafiar ${t.nome}`} sub={falta || `Usa ${t.equipe.slice(0, t.etapa === 1 ? 2 : 3).map((p) => p.nome).join(', ')} · vale ₽${t.premio} + carta de recompensa`}
+          custo={`1 ação · ₽${t.entrada} · −${t.prestigioGasto}★`} bloq={!!falta} onClick={() => usar({ t: 'arena' })} ver={(el) => verCarta({ t: 'arena', id: t.id }, el)} />}
+        {!t && <Acao_ ic={<span />} titulo="Arena vencida nesta etapa" sub="Na próxima Área, a etapa seguinte abre" custo="—" bloq />}
+      </Bloco>
+      <Bloco t="Valores por etapa"><Tabela cab={['Etapa', '★ mín.', '★ gasto', 'Entrada', 'Pokémon', 'Fuga']} agora={g} linhas={[['I', '2', '1', '₽200', '2', '5+'], ['II', '5', '2', '₽300', '3', '6'], ['III', '8', '3', '₽400', '3', '6']]} /></Bloco>
+      <Bloco t="Regras"><Regras itens={['O adversário é tático: escolhe entre os 4 golpes e usa itens.', 'Entrar consome Prestígio: cuidado com o mínimo do Ginásio.', 'Vitória: dinheiro + 1 carta do baralho de recompensa (Potion, Super Potion, Revive, Balls, Stone, equipamento ou Master Ball).', 'Rendição (a única da partida) não dá recompensa. A 1ª fuga não é garantida aqui.']} /></Bloco>
     </>;
   } else {
     titulo = 'Cidade de Pallet'; sub = 'Ponto de partida';
     icone = <Retrato src="./treinadores/oak.png" size={26} />;
+    const temRocket = j.contratos.some((c) => c.id === 'T08-04' && c.concluido === null);
     corpo = <>
-      <Bloco t="O que fazer aqui"><Acao_ ic={<Retrato src="./treinadores/oak.png" />} titulo="Encerrar o turno" sub={`Você ainda tem ${j.acoes} ação(ões) nesta rodada`} custo="grátis" onClick={() => usar({ t: 'passar' })} /></Bloco>
-      <Bloco t="Resumo do turno"><Regras itens={['3 ações por turno: entrar num confronto, curar, comprar ou explorar.', 'Evoluir e Dominar não gastam ação.', `A cada 3 rodadas, Rotas e áreas de captura recebem reforço (próximo: rodada ${proxReforco}).`]} /></Bloco>
+      <Bloco t="O que fazer aqui">
+        {j.contratos.map((c, i) => {
+          const info = DADOS.contratos.find((x) => x.id === c.id)!;
+          if (c.ativado || c.concluido === null) return null;
+          const motivo = podeAtivar(j, i);
+          return <Acao_ key={c.id} ic={<IconeItem nome="Master Ball" size={36} />} titulo={`Ativar Contrato: ${info.nome}`} sub={motivo ?? 'Compra 1 Evento Especial: um lendário aparece numa área de captura'} custo="grátis" bloq={!!motivo} onClick={() => usar({ t: 'contrato', idx: i })} />;
+        })}
+        {j.pess.encontros.map((e, i) => (
+          <Acao_ key={`e${i}`} ic={<Sprite id={e.id} size={36} />} titulo={`Encontro especial: ${carta(e.id).nome}`} sub={e.garantida ? 'Recompensa de Ginásio · captura garantida (com a Ball certa)' : 'Recompensa de Ginásio · confronto com um selvagem'} custo="1 ação"
+            bloq={naElite && j.pess.eliteIdx > 0} onClick={() => usar({ t: 'encontro', k: i })} />
+        ))}
+        {j.perdido && <Acao_ ic={<Sprite id={j.perdido.id} size={36} />} titulo={`Procurar ${j.perdido.nome}`} sub="Pokémon Perdido: volta para a equipe" custo="1 ação" onClick={() => usar({ t: 'procurar' }, false)} />}
+        {temRocket && !naElite && <Acao_ ic={<Retrato src={retratoRocket('Recruta Veneno')} />} titulo="Investigar a Equipe Rocket" sub="Contrato Investigador Rocket: enfrente um Recruta · vitória ₽300" custo="1 ação" onClick={() => usar({ t: 'investigar' })} />}
+        <Acao_ ic={<Retrato src="./treinadores/oak.png" />} titulo="Encerrar o turno" sub={`Você ainda tem ${j.acoes} ação(ões) neste turno`} custo="grátis" onClick={() => usar({ t: 'passar' })} />
+      </Bloco>
+      <Bloco t="Contratos de Pesquisa">
+        {j.contratos.map((c) => {
+          const info = DADOS.contratos.find((x) => x.id === c.id)!;
+          const metas = metasContrato(j, c.id);
+          return <div key={c.id} className="contrato"><b>{info.nome}</b> <small>{c.ativado ? '· ativado' : c.concluido !== null ? '· concluído' : ''}</small>
+            <small>{info.objetivo}</small>
+            <small>{metas.map((m) => `${m.rotulo} ${m.atual}/${m.alvo}`).join(' · ')}</small></div>;
+        })}
+      </Bloco>
+      <Bloco t="Resumo do turno"><Regras itens={['3 ações por turno: entrar num confronto, curar, comprar ou explorar.', 'Evoluir e Dominar não gastam ação. Contrato concluído: ative no início de um turno futuro, antes da 1ª ação.', `A cada 3 rodadas, Rotas e áreas de captura recebem reforço (próximo: rodada ${proxReforco}).`]} /></Bloco>
+    </>;
+  }
+
+  // Caminho da Elite: só áreas de captura (antes do 1º confronto), Liga e Pallet
+  if (naElite && (zona === 'rota1' || zona === 'rota2' || zona === 'centro' || zona === 'mart' || zona === 'arena')) {
+    sub = 'Indisponível no caminho da Elite';
+    corpo = <Bloco t="Caminho da Elite"><Regras itens={['Depois da 3ª Insígnia não há Rotas, Centro, Mart nem Arena.', 'Antes do 1º confronto da Elite, ainda dá para usar as áreas de captura (lendários, encontros) e desafiar Mewtwo na Liga.', 'A Cura da Liga recupera toda a equipe ao entrar na Elite.']} /></Bloco>;
+  }
+  if (naElite && zona === 'gin') {
+    titulo = 'Liga Pokémon'; sub = `Elite: ${j.pess.eliteIdx}/3 Líderes vencidos`;
+    icone = <Retrato src={retratoLider(j.lideres[Math.min(j.pess.eliteIdx, 2)])} size={26} />;
+    const prox = j.lideres[j.pess.eliteIdx];
+    corpo = <>
+      <Bloco t="O que fazer aqui">
+        {prox && <Acao_ ic={<Retrato src={retratoLider(prox)} />} titulo={`Elite ${j.pess.eliteIdx + 1}/3: enfrentar ${prox}`} sub={j.pess.eliteIdx === 0 ? 'Cura da Liga ao entrar · equipe completa do Líder, 3 Pokémon' : 'HP, nocautes e itens continuam de um confronto para o outro'} custo="1 ação" onClick={() => usar({ t: 'elite' })} />}
+        {j.pess.eliteIdx === 0 && <Acao_ ic={<Sprite id={150} size={36} />} titulo="Desafio opcional: Mewtwo" sub={j.pess.mewtwo ? 'Você já desafiou Mewtwo' : 'Uma tentativa · tático · Ultra Ball ou melhor para capturar'} custo="1 ação" bloq={!!j.pess.mewtwo} onClick={() => usar({ t: 'mewtwo' })} />}
+      </Bloco>
+      <Bloco t="Ordem da Elite"><Tabela cab={['#', 'Líder', 'Situação']} agora={j.pess.eliteIdx} linhas={j.lideres.map((l, i) => [String(i + 1), l, i < j.pess.eliteIdx ? 'vencido' : i === j.pess.eliteIdx ? 'próximo' : '—'])} /></Bloco>
+      <Bloco t="Regras"><Regras itens={['Os 3 Líderes, na mesma ordem dos Ginásios, com a configuração completa.', 'Sem Centro, Mart, fuga ou Rendição. Limite de 5 itens de combate.', 'Vencer os 3 torna você Campeão. Se mais de um jogador completar, há duelo final.']} /></Bloco>
+    </>;
+  }
+
+  // Giovanni ocupa este local
+  const lg = ZONA_LOCAL[zona];
+  if (lg && giovanniAqui(j, lg)) {
+    const custo = REGRAS.giovanni.custoEvitar;
+    corpo = <>
+      <Bloco t="Giovanni está aqui!">
+        <Acao_ ic={<Retrato src={retratoRocket('Giovanni')} />} titulo="Enfrentar Giovanni" sub={`Tático, sem fuga · vitória ₽700 + Ultra Ball e Giovanni sai do mapa`} custo="1 ação" onClick={() => usar({ t: 'giovanni' })} />
+        <Acao_ ic={<span style={{ fontWeight: 800 }}>₽</span>} titulo={`Pagar ₽${custo} para evitá-lo`} sub={j.dinheiro < custo ? 'Dinheiro insuficiente: é preciso lutar' : 'Você escolhe para onde ele vai e usa este local normalmente'} custo="grátis" bloq={j.dinheiro < custo} onClick={() => setPagando(true)} />
+        {pagando && <div className="lista-troca">{LOCAIS_G.filter((l) => l !== lg).map((l) => (
+          <button key={l} className="acao" onClick={() => { setPagando(false); usar({ t: 'giovanni', pagar: l }, false); }}><span /><span><b>Mandar para {NOME_LOCAL[l]}</b></span><span className="custo">₽{custo}</span></button>
+        ))}</div>}
+      </Bloco>
+      <div style={{ opacity: 0.45, pointerEvents: 'none' }}>{corpo}</div>
     </>;
   }
 

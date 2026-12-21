@@ -2,7 +2,7 @@ import { ReactNode, useLayoutEffect, useRef } from 'react';
 import { carta, DADOS, TIPO_PT, type Tipo } from '../data';
 import type { Jogo } from '../motor/estado';
 import { liderDaArea, progresso } from '../motor/jogo';
-import { AREA_ROMANO, HpBar, IconeItem, retratoLider, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
+import { AREA_ROMANO, arenaTreinador, HpBar, IconeItem, retratoArena, retratoLider, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
 import type { CartaRef } from './Mapa';
 
 const ITEM = new Map(DADOS.itens.map((i) => [i.nome, i]));
@@ -65,6 +65,20 @@ export function Carta({ j, c, origem, fechar, acao }: Props) {
       <div><h3>{lider.nome}</h3><div className="classe">Líder do Ginásio · {lider.identidade.map((t) => TIPO_PT[t]).join('/')} · Insígnia {lider.insignia}</div></div>
       {lider.equipe.map((p, i) => <div key={i} className={`pkl ${i < j.area ? '' : 'off'}`}><Sprite id={p.id} size={44} /><div><b>{p.nome}</b><small>HP {p.hp} · VEL {p.vel} · {i < j.area ? 'luta nesta Área' : `entra a partir da Área ${AREA_ROMANO[i]}`}</small></div></div>)}
       <div className="mini2">Itens nesta Área: {lider.itens[j.area - 1].join(', ') || 'nenhum'} · sem fuga, só a Rendição.</div>
+    </>;
+  } else if (c.t === 'arena') {
+    const t = arenaTreinador(c.id);
+    const n = t.etapa === 1 ? 2 : 3;
+    foto = <img src={retratoArena(t.nome)} alt="" />;
+    dados = <>
+      <div><h3>{t.nome}</h3><div className="classe">Arena {'I'.repeat(t.etapa)} · tático (4 golpes) · usa {t.itens.join(', ')}</div></div>
+      {t.equipe.slice(0, n).map((p, i) => (
+        <div key={i} className="pkl"><Sprite id={p.id} size={44} /><div>
+          <b>{p.nome}</b> <span className="tags" style={{ display: 'inline-flex' }}>{p.tipos.map((x) => <TipoChip key={x} t={x} />)}</span>
+          <small>HP {p.hp} · VEL {p.vel} · {p.golpes.map((g) => g.nome).join(', ')}</small>
+        </div></div>
+      ))}
+      <div className="mini2">Entrada ₽{t.entrada} · Prestígio mínimo {t.prestigioMin}, consome {t.prestigioGasto}★ · vitória ₽{t.premio} + 1 carta de recompensa.</div>
     </>;
   } else if (c.t === 'item') {
     const it = ITEM.get(c.nome)!;

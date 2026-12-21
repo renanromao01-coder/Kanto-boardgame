@@ -141,3 +141,48 @@ Na simulação com os mesmos 300 jogos:
 - **1ª Insígnia:** 13 partidas chegaram a ela, em média na rodada 9.
 
 O robô ainda é cauteloso demais para medir o ritmo do jogo.
+
+## Etapa 4: jogo completo e multijogador local (23/12/2026)
+
+Pedido do autor: "gere o jogo completo e o modo multiplayer local". Os pontos abaixo são **interpretações minhas** onde o Documento Mestre ou as cartas não dizem tudo. Todos podem ser trocados.
+
+### Multijogador no mesmo celular
+1. De 2 a 4 jogadores. Ao fim de cada turno aparece "Passe o celular para…", e o próximo toca para começar.
+2. **Compartilhados:** Mart, baralhos da Arena e de recompensa, Eventos, Eventos Especiais, Giovanni e as Conquistas de Ginásio. **Por Área:** Rotas e áreas de captura; quem está na mesma Área divide o mesmo mapa.
+3. A rodada avança quando todos jogaram. O reforço de 3 em 3 rodadas vale para todos os mapas abertos.
+4. Eliminado sai da rotação. Quando sobra 1, ele é o **Treinador Mais Apto**: o grupo escolhe encerrar ou continuar até a Elite.
+5. **Duelo final** (mais de um Campeão): as duas equipes começam curadas; até 4 Pokémon e até 5 itens de combate do rival. Cada um escolhe a jogada sem ver a do outro, passando o celular. O próximo Pokémon do rival entra sozinho depois de um nocaute. Empate: vence quem tem mais HP somado. Com 3 ou 4 finalistas, quem vence fica e enfrenta o próximo.
+
+### Arena
+6. A etapa da Arena é a da Área do jogador. Os 4 treinadores de cada etapa ficam num baralho compartilhado; o vencido sai.
+7. O Prestígio é consumido na entrada. A 1ª fuga garantida (ajuste do autor) **não vale** na Arena, só em selvagens, Rotas e Recrutas.
+8. Carta "Equipamento de Exploração": um equipamento aleatório do baralho do Mart; se não houver, ₽300.
+
+### Equipe Rocket e Giovanni
+9. Recrutas: automáticos, fuga 4+. Executivos e Giovanni: táticos, sem fuga, com Rendição. Número de Pokémon pela Área (Giovanni usa pelo menos 2). O Recruta/Executivo é sorteado.
+10. Giovanni fica na Área de quem comprou o Evento e só afeta aquela Área. Pagar ₽400 não gasta ação.
+
+### Eventos
+11. Os efeitos Globais valem até o próximo Evento comprado por qualquer jogador.
+12. "Disponível" (Carga Abandonada, Treinador Generoso, Achado Raro) = tirado do baralho do Mart.
+13. Pokémon Perdido só tem efeito com 2+ Pokémon. Procurar: 1 ação na Cidade de Pallet.
+14. Oportunidade de Treino: o Pokémon escolhido ganha +1 registro de participação na próxima vitória.
+15. Professor Oak e Premonição: mostram os 3 primeiros dos dois baralhos de encontros; Oak põe o escolhido na fila, Premonição põe no topo.
+16. Item de combate ganho acima do limite fica para trás (vale para Eventos, Arena e Ginásio).
+
+### Ginásio
+17. Os prêmios saem depois de mudar de Área, então vale o limite de itens da nova Área.
+18. "Encontro Lapras/Eevee/Ditto/Charmander" vira um encontro guardado, usado na Cidade de Pallet (1 ação).
+19. "Cura de status útil ao próximo Ginásio": a cura do status que a equipe do próximo Líder mais aplica.
+
+### Contratos e Eventos Especiais
+20. O documento não diz como os Contratos são obtidos: **cada jogador recebe 2 ao começar** (8 cartas para até 4 jogadores).
+21. Investigador Rocket: a "regra especial" de encontros extras não está no banco. Enquanto incompleto, o jogador pode gastar 1 ação na Cidade de Pallet para enfrentar um Recruta (vitória ₽300).
+22. Eventos Especiais só saem quando o jogador pode recebê-los: aves a partir da 2ª Insígnia, Mew a partir da 3ª. Sem nenhum disponível, o Contrato espera.
+23. Lendários e Mewtwo escolhem entre os 4 golpes e exigem Ultra Ball.
+
+### Elite
+24. Depois da 3ª Insígnia, até o 1º confronto da Elite, ainda dá para usar as áreas de captura da Área 3. Sem isso, Mew (que só sai depois da 3ª Insígnia) e Mewtwo ficariam impossíveis. A **Cura da Liga** acontece ao entrar na Elite.
+25. Mewtwo: 1 tentativa por jogador, fuga 4+.
+
+**Ainda pendente:** as habilidades passivas das cartas Dominadas (83 textos diferentes e abreviados). O texto aparece na carta, mas o efeito ainda não age no combate.

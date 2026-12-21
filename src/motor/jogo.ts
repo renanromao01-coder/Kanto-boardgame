@@ -80,7 +80,7 @@ export interface Opcoes { semente: number; inicial?: number; nome?: string; lide
 const clonar = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 export const log = (j: Jogo, s: string) => j.log.push(s);
 export const liderDaArea = (j: Jogo) => j.lideres[Math.min(j.area, 3) - 1];
-const RETRATOS = ['red', 'leaf', 'blue', 'ethan'];
+const RETRATOS = ['red', 'leaf', 'blue', 'acetrainer'];
 
 /** Baralho do Mart: cada item na quantidade do banco; Master Ball tem 1 cópia no Mart (a outra é da Arena); equipamentos, 1 cópia. */
 function baralhoMart(): string[] {
@@ -451,6 +451,7 @@ function terminarCombate(j: Jogo) {
     log(j, j.jogadores.length > 1 ? `Todos os Pokémon de ${j.nome} foram nocauteados. A jornada dele(a) terminou.` : 'Todos os seus Pokémon foram nocauteados. A jornada terminou.');
   }
   j.ultimo = clonar(c);
+  j.ultimo.quem = clonar({ equipe: j.equipe, nome: j.nome, retrato: j.retrato, inventario: j.inventario, rendicao: j.rendicao });
   j.combate = null;
   if (j.equipe.length > REGRAS.equipeMax) j.liberar = true;
   talvezNovaRodada(j);
@@ -465,6 +466,7 @@ function fimDuelo(j: Jogo, c: Combate) {
   const perdedor = venceA ? b : a;
   log(j, `${jogador(j, vencedor).nome} venceu o duelo contra ${jogador(j, perdedor).nome}!`);
   j.ultimo = clonar(c);
+  j.ultimo.quem = clonar({ equipe: j.equipe, nome: j.nome, retrato: j.retrato, inventario: j.inventario, rendicao: j.rendicao });
   j.combate = null;
   j.finalistas = [vencedor, ...j.finalistas.filter((k) => k !== a && k !== b)];
   if (j.finalistas.length === 1) { salvar(j); j.fim = { tipo: 'campeao', vencedor }; return; }

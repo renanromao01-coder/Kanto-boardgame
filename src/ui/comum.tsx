@@ -1,7 +1,7 @@
 import { CSSProperties } from 'react';
 import { DADOS, TIPO_COR, TIPO_PT, type Tipo } from '../data';
 import { iconeItemUrl, ehPixel } from '../data/icones';
-import { classeDe, RETRATO_CLASSE, RETRATO_LIDER, retratoUrl } from '../data/retratos';
+import { classeDe, RETRATO_ARENA, RETRATO_CLASSE, RETRATO_LIDER, RETRATO_ROCKET, retratoUrl } from '../data/retratos';
 import type { Lutador } from '../motor/estado';
 
 export { Sprite } from '../core/Sprite';
@@ -35,3 +35,7 @@ export const Retrato = ({ src, size = 36 }: { src: string; size?: number | strin
   <img src={src} alt="" style={{ width: size, height: size, objectFit: 'contain', imageRendering: 'pixelated' }} />;
 
 export const AREA_ROMANO = ['I', 'II', 'III'];
+export const retratoArena = (nome: string) => retratoUrl(RETRATO_ARENA[nome] ?? 'acetrainer');
+export const retratoRocket = (nome: string) => retratoUrl(RETRATO_ROCKET[nome] ?? 'rocketgrunt');
+export const retratoJogador = (r: string) => retratoUrl(r || 'red');
+export const arenaTreinador = (id: string) => DADOS.arena.find((t) => t.id === id)!;

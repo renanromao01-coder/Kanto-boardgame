@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { DADOS, multiplicador, TIPO_COR, TIPO_PT, type Tipo } from '../data';
 import { golpeBloqueado, golpesAtuais, podeTrocarVoluntario, tiposAtuais, velocidade } from '../motor/combate';
 import type { Combate as C, Jogo, Lutador, Volatil } from '../motor/estado';
-import { chanceCaptura, type Acao } from '../motor/jogo';
+import { chanceCaptura, jogador, podeRender, type Acao } from '../motor/jogo';
 import { Cenario } from './Cenario';
-import { corHp, IconeItem, retratoLider, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
+import { arenaTreinador, corHp, IconeItem, retratoArena, retratoJogador, retratoLider, retratoRocket, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
 
 const ITEM = new Map(DADOS.itens.map((i) => [i.nome, i]));
 const CURAS = ['Potion', 'Super Potion', 'Revive', 'Antidote', 'Awakening', 'Paralyze Heal', 'Burn Heal', 'Ice Heal'];
@@ -66,12 +66,15 @@ const AVISOS: [RegExp, string, string][] = [
   [/acordou|descongelou/, 'Acordou!', 'st'], [/precisa recarregar|perdeu a ação|continua dormindo|continua congelado|está paralisado e não age/, 'Perdeu a vez', 'pe'],
 ];
 
-export function Combate({ j, fila, faz, fechar }: Props) {
-  const c = (j.combate ?? j.ultimo) as C;
+export function Combate({ j: j0, fila, faz, fechar }: Props) {
+  const c = (j0.combate ?? j0.ultimo) as C;
+  // confronto que acabou: mostra a equipe e o nome de quem lutou (a vez pode já ter passado)
+  const j = !j0.combate && c.quem ? { ...j0, ...c.quem } : j0;
   const [texto, setTexto] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [painel, setPainel] = useState<null | 'troca' | 'item' | 'ball' | 'ajuda'>(null);
   const [itemSel, setItemSel] = useState<string | null>(null);
+  const [duelo, setDuelo] = useState<{ pedido: Acao; etapa: 'passa' | 'escolhe' | 'volta' } | null>(null);
   const [aberto, setAberto] = useState(false);
   const [dado, setDado] = useState<number | null>(null);
   const [aviso, setAviso] = useState<{ t: string; cls: string; k: number } | null>(null);
@@ -169,10 +172,20 @@ export function Combate({ j, fila, faz, fechar }: Props) {
   const hpEu = hpJ[eu.uid] ?? eu.hp; const hpIni = hpI[aiV] ?? ini.hp;
   const veu = velocidade(eu, c.vj); const vini = velocidade(ini, c.vi);
   const origem = c.tipo === 'rota' && c.origem ? treinador(c.origem) : null;
-  const titulo = c.tipo === 'ginasio' ? `Líder ${c.origem}` : origem ? origem.nome : `${ini.nome} selvagem`;
-  const ativo = !!j.combate && !ocupado;
+  const arenaT = c.tipo === 'arena' && c.origem ? arenaTreinador(c.origem) : null;
+  const rivalNome = c.duelo ? jogador(j, c.duelo.rival).nome : '';
+  const titulo = c.tipo === 'ginasio' ? `Líder ${c.origem}` : c.tipo === 'elite' ? `Elite · ${c.origem}` : arenaT ? `Arena ${'I'.repeat(arenaT.etapa)} · ${arenaT.nome}`
+    : c.tipo === 'rocket' ? `Equipe Rocket · ${c.origem}` : c.tipo === 'duelo' ? `Duelo final · ${rivalNome}` : origem ? origem.nome : `${ini.nome} selvagem`;
+  const retratoIni = c.tipo === 'ginasio' || c.tipo === 'elite' ? retratoLider(c.origem!) : arenaT ? retratoArena(arenaT.nome) : c.tipo === 'rocket' ? retratoRocket(c.origem!)
+    : c.tipo === 'duelo' ? retratoJogador(jogador(j, c.duelo!.rival).retrato) : origem ? retratoTreinador(origem.nome) : null;
+  const ativo = !!j.combate && !ocupado && !duelo;
   const golpes = golpesAtuais(eu, c.vj);
-  const fazer = (a: Acao) => { setPainel(null); setItemSel(null); faz(a); };
+  const fazer = (a: Acao) => {
+    setPainel(null); setItemSel(null);
+    // duelo final: guarda a escolha e passa o celular para o rival escolher a dele
+    if (c.duelo && !c.aguardandoTroca && (a.t === 'golpe' || a.t === 'trocar' || a.t === 'usarItem')) { setDuelo({ pedido: a, etapa: 'passa' }); return; }
+    faz(a);
+  };
 
   return (
     <section className={`combate ${aberto ? 'on' : ''}`} aria-label="Confronto">
@@ -181,7 +194,7 @@ export function Combate({ j, fila, faz, fechar }: Props) {
         <div className="ordem">{titulo} · {veu === vini ? `VEL ${veu} × ${vini}: empate no D6` : veu > vini ? `Você age primeiro · VEL ${veu} × ${vini}` : `Adversário age primeiro · VEL ${vini} × ${veu}`}</div>
         <button className="ajuda" onClick={() => setPainel('ajuda')} aria-label="Como funciona o combate">?</button>
         <div className="plataforma pi" /><div className="plataforma pj" />
-        {(origem || c.tipo === 'ginasio') && <img className="treinadorIni" src={c.tipo === 'ginasio' ? retratoLider(c.origem!) : retratoTreinador(origem!.nome)} alt="" />}
+        {retratoIni && <img className="treinadorIni" src={retratoIni} alt="" />}
         <div className="lado ini"><div className="anim" ref={spI}><Sprite id={ini.id} size="clamp(90px,26vh,150px)" style={{ transition: 'transform .5s, opacity .5s', transform: hpIni <= 0 ? 'translateY(40px)' : undefined, opacity: hpIni <= 0 ? 0 : 1 }} /></div><Ficha p={ini} hp={hpIni} v={c.vi} /></div>
         <div className="lado meu"><div className="anim" ref={spJ}><Sprite id={eu.id} size="clamp(110px,32vh,190px)" style={{ transform: 'scaleX(-1)', opacity: hpEu <= 0 ? 0.3 : 1 }} /></div><Ficha p={eu} hp={hpEu} v={c.vj} meu /></div>
         {c.inimigos.length > 1 && <div className="restantes">{c.inimigos.map((p, i) => <span key={i} className={(hpI[i] ?? p.hp) > 0 ? 'vivo' : ''} />)}</div>}
@@ -211,9 +224,10 @@ export function Combate({ j, fila, faz, fechar }: Props) {
         <div className="outros">
           <button disabled={!ativo} onClick={() => setPainel('troca')}>Trocar</button>
           <button disabled={!ativo || c.aguardandoTroca} onClick={() => setPainel('item')}>Item</button>
-          {c.tipo === 'ginasio'
-            ? <button disabled={!ativo || j.rendicao <= 0} onClick={() => fazer({ t: 'render' })}>Render-se</button>
-            : <button disabled={!ativo || c.aguardandoTroca} onClick={() => fazer({ t: 'fugir' })}>Fugir · 4+</button>}
+          {c.fugaMin != null
+            ? <button disabled={!ativo || c.aguardandoTroca} onClick={() => fazer({ t: 'fugir' })}>Fugir · {c.fugaMin}+</button>
+            : podeRender(c) ? <button disabled={!ativo || j.rendicao <= 0} onClick={() => fazer({ t: 'render' })}>Render-se{j.rendicao <= 0 ? ' (usada)' : ''}</button>
+            : <button disabled>Sem fuga</button>}
           <button disabled={!ativo || c.tipo !== 'selvagem' || c.aguardandoTroca} onClick={() => setPainel('ball')}>Ball</button>
         </div>
       </div>
@@ -264,13 +278,44 @@ export function Combate({ j, fila, faz, fechar }: Props) {
                 <li><b>Golpe repetido:</b> contra o mesmo adversário, o 3º uso causa −3 de dano e perde o efeito extra; depois, o golpe fica bloqueado até alguém trocar. As bolinhas no botão mostram os usos.</li>
                 <li><b>Status (um por vez, até 3 rodadas):</b> Veneno −3 HP e Queimadura −2 HP no fim da própria ação (Queimadura também tira 1 de dano); Paralisia −3 VEL e perde a vez com 1–2 no D6; Sono acorda com 4–6; Congelamento sai com 5–6.</li>
                 <li><b>Trocar, usar item, fugir ou lançar Ball</b> gastam a sua vez: o adversário age depois. Depois de um nocaute, a troca é grátis.</li>
-                <li><b>Fuga:</b> 4+ no D6 contra selvagens e treinadores de Rota. No Ginásio não há fuga, só a Rendição (uma por partida).</li>
-                <li><b>Captura:</b> só de selvagens, com a Ball certa para o estágio. Quanto menos HP, mais fácil. Sono ou Paralisia ajudam +1.</li>
+                <li><b>Fuga:</b> 4+ no D6 contra selvagens, treinadores de Rota e Recrutas (a 1ª tentativa de cada confronto é garantida). Arena: 5+ na etapa I e 6 nas etapas II e III. Ginásio, Executivos e Giovanni: só a Rendição (uma por partida). Elite e duelo final: nem fuga nem Rendição.</li>
+                <li><b>Adversários:</b> selvagens, Rotas e Recrutas usam só o golpe ☆. Arena, Ginásio, Executivos, Giovanni, Mewtwo e Elite escolhem entre os 4 golpes e usam itens.</li>
+                <li><b>Captura:</b> só de selvagens, com a Ball certa para o estágio (lendários e Mewtwo: Ultra Ball ou melhor). Quanto menos HP, mais fácil. Sono ou Paralisia ajudam +1. Os Pokémon da Rocket, da Arena e dos Líderes não podem ser capturados.</li>
                 <li><b>Fim:</b> se todos os seus Pokémon caírem, a jornada termina. Se ninguém consegue causar dano, o confronto acaba empatado.</li>
               </ul>
             </>}
             {!c.aguardandoTroca && <button className="btn" style={{ marginTop: 8, width: '100%' }} onClick={() => { setPainel(null); setItemSel(null); }}>Voltar</button>}
           </div>
+        </div>
+      )}
+      {duelo && (
+        <div className="passe">
+          {duelo.etapa === 'passa' && <div>
+            <img src={retratoJogador(jogador(j, c.duelo!.rival).retrato)} alt="" />
+            <h2>Passe o celular para {rivalNome}</h2>
+            <p>{j.nome} já escolheu. Agora {rivalNome} escolhe sem ver a jogada do outro.</p>
+            <button className="btn a" onClick={() => setDuelo({ ...duelo, etapa: 'escolhe' })}>Sou {rivalNome}: escolher</button>
+          </div>}
+          {duelo.etapa === 'escolhe' && <div>
+            <h2>{rivalNome}: o que {ini.nome} vai fazer?</h2>
+            <div className="lista-troca">
+              {golpesAtuais(ini, c.vi).map((g, i) => {
+                const motivo = golpeBloqueado(j, 'i', g);
+                return <button key={i} className="acao" disabled={!!motivo} onClick={() => { setDuelo({ ...duelo, etapa: 'volta' }); faz({ ...duelo.pedido, rival: i } as Acao); }}>
+                  <span className="tp" style={{ background: TIPO_COR[(g.tipo === 'variável' ? 'normal' : g.tipo) as Tipo] }}>{TIPO_PT[(g.tipo === 'variável' ? 'normal' : g.tipo) as Tipo]}</span>
+                  <span><b>{g.nome}</b><small>{motivo ?? g.texto}</small></span><span className="custo">golpe</span></button>;
+              })}
+              {[...new Set(c.itensInimigo.filter((n) => n === 'Potion' || n === 'Super Potion'))].map((n) => (
+                <button key={n} className="acao" onClick={() => { setDuelo({ ...duelo, etapa: 'volta' }); faz({ ...duelo.pedido, rival: n } as Acao); }}>
+                  <IconeItem nome={n} size={30} /><span><b>{n}</b><small>Cura {ini.nome} · HP {ini.hp}/{ini.hpMax}</small></span><span className="custo">item</span></button>
+              ))}
+            </div>
+          </div>}
+          {duelo.etapa === 'volta' && <div>
+            <img src={retratoJogador(j.retrato)} alt="" />
+            <h2>Devolva o celular para {j.nome}</h2>
+            <button className="btn a" onClick={() => setDuelo(null)}>Ver o resultado</button>
+          </div>}
         </div>
       )}
     </section>

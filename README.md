@@ -42,9 +42,9 @@ public/sw.js    cache offline: subir o nome do cache a cada entrega
   - Etapa 1b: as 151 Condições de Progressão/Domínio e o lado Dominado ✅ (habilidades passivas dos Dominados: pendente)
   - Etapa 2: prévia visual para aprovação
   - Etapa 3: Área 1 jogável ✅ (interface em `src/ui/`, ligada ao motor)
-  - Etapa 4: resto do solo (Áreas 2–3, Arena, Eventos, Rocket, Contratos, Eventos Especiais, lendários, Elite, IA estratégica)
-  - Etapa 5: tutorial
+  - Etapa 4: jogo completo ✅ (Áreas 2–3, Arena, Eventos, Rocket/Giovanni, Contratos, Eventos Especiais, lendários, Mewtwo, Elite, IA estratégica; `src/motor/eventos.ts`)
+  - Etapa 5: tutorial ✅ (`src/ui/Tutorial.tsx`, inclui Contratos e Eventos Especiais)
+- **Bloco 2, multijogador local:** ✅ 2 a 4 jogadores no mesmo celular, passando a vez, com duelo final
 - **Próximos blocos:**
-  - PvP local (passar o celular)
   - tabuleiro compartilhado (site com o tabuleiro + celulares para as decisões)
   - PvP online

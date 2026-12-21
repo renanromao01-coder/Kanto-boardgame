@@ -3,7 +3,9 @@ import { carta, DADOS, REGRAS } from './data';
 import { insigniaUrl } from './data/icones';
 import { gravar, ler } from './core/storage';
 import type { Jogo } from './motor/estado';
-import { acao, ErroRegra, liderDaArea, novoJogo, type Acao } from './motor/jogo';
+import { acao, ErroRegra, jogador, liderDaArea, novoJogo, type Acao, type JogadorNovo } from './motor/jogo';
+import { retratoJogador } from './ui/comum';
+import { Tutorial } from './ui/Tutorial';
 import { Carta } from './ui/Carta';
 import { Combate } from './ui/Combate';
 import { Sprite } from './ui/comum';
@@ -13,10 +15,10 @@ import { Painel, Progressao, type Linha } from './ui/Painel';
 import type { ZonaId } from './ui/tabuleiro';
 
 /** Mensagens que valem guardar no registro da jornada (o detalhe dos golpes fica só no combate) */
-const IMPORTA = /₽|★|Prestígio|capturad|evoluiu|Dominado|Insígnia|Rodada|curad|Comprou|desafiou|fugiu|liberado|Área|apareceu|empatado|jornada|encontrou|Reabastecid|reabastecid|foi derrotado|Vitória|rendeu/;
+const IMPORTA = /₽|★|Prestígio|capturad|evoluiu|Dominado|Insígnia|Rodada|curad|Comprou|desafiou|fugiu|liberado|Área|apareceu|empatado|jornada|encontrou|Reabastecid|reabastecid|foi derrotado|Vitória|rendeu|Evento|Contrato|Giovanni|Arena|Elite|Campeão|Vez de|Mais Apto|duelo|Recebeu|Rocket|Encontro|Pokémon Perdido|Migração|Surto|Promoção|Calmaria|Professor|Premonição|Mochila/;
 
 export function App() {
-  const [j, setJ] = useState<Jogo | null>(() => ler<Jogo>('jogo'));
+  const [j, setJ] = useState<Jogo | null>(() => { const x = ler<Jogo>('jogo'); return x && Array.isArray(x.jogadores) && x.pendentes ? x : null; });
   const [registro, setRegistro] = useState<Linha[]>(() => ler<Linha[]>('registro') ?? []);
   const [inicio, setInicio] = useState(true);
   const [local, setLocal] = useState<{ z: ZonaId; origem: DOMRect | null } | null>(null);
@@ -26,6 +28,10 @@ export function App() {
   const [fila, setFila] = useState<string[]>([]);
   const [prog, setProg] = useState<number | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [tutorial, setTutorial] = useState(false);
+  const [vistoTurno, setVistoTurno] = useState<string>(() => ler<string>('turno') ?? '');
+  const [aptoVisto, setAptoVisto] = useState(false);
+  useEffect(() => { gravar('turno', vistoTurno); }, [vistoTurno]);
 
   useEffect(() => { gravar('jogo', j); }, [j]);
   useEffect(() => { gravar('registro', registro.slice(0, 200)); }, [registro]);
@@ -36,7 +42,8 @@ export function App() {
     if (!j) return;
     try {
       const n = acao(j, a);
-      const novas = n.log.filter((l) => IMPORTA.test(l)).map((txt) => ({ r: n.rodada, txt }));
+      const multi = j.jogadores.length > 1;
+      const novas = n.log.filter((l) => IMPORTA.test(l)).map((txt) => ({ r: n.rodada, txt: multi && !/^Vez de|^Rodada/.test(txt) && !txt.startsWith(j.nome) ? `${j.nome}: ${txt}` : txt }));
       if (novas.length) setRegistro((r) => [...novas.reverse(), ...r]);
       if (n.combate || n.ultimo) { setVerCombate(true); setFila(n.log); }
       setJ(n);
@@ -45,15 +52,21 @@ export function App() {
     }
   };
 
-  const nova = (inicial: number) => {
-    const n = novoJogo({ semente: Date.now() % 2147483647, inicial });
+  const nova = (jogadores: JogadorNovo[]) => {
+    const n = novoJogo({ semente: Date.now() % 2147483647, jogadores });
     setRegistro(n.log.map((txt) => ({ r: 1, txt })).reverse());
-    setJ(n); setInicio(false); setVoce('pallet');
+    setJ(n); setInicio(false); setVoce('pallet'); setVistoTurno(''); setAptoVisto(false);
   };
 
-  if (!j || inicio) return <Inicio temJogo={!!j && j.fase === 'jogando'} continuar={() => setInicio(false)} nova={nova} />;
+  if (!j || inicio) return <>
+    <Inicio temJogo={!!j && !j.fim} continuar={() => setInicio(false)} nova={nova} tutorial={() => setTutorial(true)} />
+    {tutorial && <Tutorial fechar={() => setTutorial(false)} />}
+  </>;
 
-  const g = j.area - 1;
+  const multi = j.jogadores.length > 1;
+  const chaveTurno = `${j.vez}:${j.pess.turnos}:${j.rodada}`;
+  const passe = multi && !j.fim && !j.combate && !verCombate && vistoTurno !== chaveTurno;
+  const g = Math.min(j.area, 3) - 1;
   const min = REGRAS.areas.ginasioPrestigioMin[g];
   const lider = liderDaArea(j);
   const acaoCarta = (c: CartaRef) => {
@@ -66,13 +79,14 @@ export function App() {
   return (
     <div className="app">
       <header className="hud">
-        <button className="eu" onClick={() => setInicio(true)} title="Menu"><img src="./treinadores/red.png" alt="" /><div><b>Treinador</b><small>Área {j.area} · Ginásio de {lider}</small></div></button>
+        <button className="eu" onClick={() => setInicio(true)} title="Menu"><img src={retratoJogador(j.retrato)} alt="" /><div><b>{multi ? `Vez de ${j.nome}` : j.nome || 'Treinador'}</b><small>{j.fase === 'elite' ? `Liga Pokémon · Elite ${j.pess.eliteIdx}/3` : `Área ${j.area} · Ginásio de ${lider}`}</small></div></button>
         <span className="chip">₽ {j.dinheiro}</span>
         <span className="chip"><span className="estrela">★</span> {j.prestigio}/{min}</span>
         <span className="chip ins" title="Insígnias">{[0, 1, 2].map((i) => <span key={i}>{j.insignias[i] ? <img src={insigniaUrl(j.insignias[i])} alt={j.insignias[i]} style={{ filter: 'none' }} /> : <img src={insigniaUrl(DADOS.lideres.find((l) => l.nome === j.lideres[i])!.insignia)} alt="" />}</span>)}</span>
         <span className="chip">Rodada {j.rodada} <span className="acoes">{[0, 1, 2].map((i) => <span key={i} className={i < REGRAS.acoesPorTurno - j.acoes ? 'gasta' : ''} />)}</span></span>
-        <span className="chip">Rendição <i>{j.rendicao}</i></span>
-        <button className="fim" onClick={() => faz({ t: 'passar' })}>Encerrar turno</button>
+        <span className="chip" title="Rendição"><span className="longo">Rendição</span><span className="curto">Rend.</span> <i>{j.rendicao}</i></span>
+        <button className="chip ajuda-chip" onClick={() => setTutorial(true)} aria-label="Como jogar">?</button>
+        <button className="fim" onClick={() => faz({ t: 'passar' })}>Encerrar<span className="longo"> turno</span></button>
       </header>
       <main className="mesa">
         <MapaBox j={j} voce={voce} onZona={(z, el) => { setVoce(z); setLocal({ z, origem: el.getBoundingClientRect() }); }} />
@@ -91,14 +105,28 @@ export function App() {
           ))}</div>
         </div></div>
       )}
-      {j.fase !== 'jogando' && !verCombate && (
-        <div className="fimjogo"><div>
-          <h2>{j.fase === 'elite' ? 'Três Insígnias!' : 'Fim da jornada'}</h2>
-          <p style={{ color: 'var(--mut)' }}>{j.fase === 'elite' ? 'A Elite chega na Etapa 4 do desenvolvimento.' : 'Todos os seus Pokémon foram nocauteados.'}</p>
-          <p>Rodada {j.rodada} · Área {j.area} · {j.insignias.length} Insígnia(s) · {j.equipe.map((m) => m.nome).join(', ')}</p>
-          <button className="btn a" onClick={() => { setJ(null); setInicio(true); }}>Nova jornada</button>
+      {j.pendentes[0] && !j.combate && !verCombate && !passe && !j.liberar && <PendenteCarta j={j} faz={faz} />}
+      {passe && (
+        <div className="passe"><div>
+          <img src={retratoJogador(j.retrato)} alt="" />
+          <h2>Passe o celular para {j.nome}</h2>
+          <p>Rodada {j.rodada} · Área {j.area} · {j.insignias.length} Insígnia(s) · ₽{j.dinheiro}</p>
+          <button className="btn a" onClick={() => setVistoTurno(chaveTurno)}>Sou {j.nome}: começar o turno</button>
         </div></div>
       )}
+      {multi && j.maisApto !== null && !aptoVisto && !j.fim && !verCombate && (
+        <div className="fimjogo"><div>
+          <img src={retratoJogador(jogador(j, j.maisApto).retrato)} alt="" style={{ width: 72, imageRendering: 'pixelated' }} />
+          <h2>{jogador(j, j.maisApto).nome} é o Treinador Mais Apto!</h2>
+          <p style={{ color: 'var(--mut)' }}>Só resta um treinador com a jornada em andamento. A partida competitiva termina aqui; continuar até a Elite é opcional.</p>
+          <div className="botoes-linha">
+            <button className="btn" onClick={() => setAptoVisto(true)}>Continuar até a Elite</button>
+            <button className="btn a" onClick={() => faz({ t: 'encerrar' })}>Encerrar a partida</button>
+          </div>
+        </div></div>
+      )}
+      {j.fim && !verCombate && <FimDeJogo j={j} nova={() => { setJ(null); setInicio(true); }} />}
+      {tutorial && <Tutorial fechar={() => setTutorial(false)} />}
       {erro && <div className="aviso-erro" role="alert">{erro}</div>}
     </div>
   );
@@ -122,22 +150,82 @@ function MapaBox({ j, voce, onZona }: { j: Jogo; voce: ZonaId; onZona: (z: ZonaI
   );
 }
 
-function Inicio({ temJogo, continuar, nova }: { temJogo: boolean; continuar: () => void; nova: (id: number) => void }) {
-  const [esc, setEsc] = useState(4);
+function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; continuar: () => void; nova: (p: JogadorNovo[]) => void; tutorial: () => void }) {
+  const [modo, setModo] = useState<'solo' | 'multi'>('solo');
+  const [qtd, setQtd] = useState(2);
+  const [jog, setJog] = useState<JogadorNovo[]>([
+    { nome: 'Jogador 1', inicial: 4 }, { nome: 'Jogador 2', inicial: 7 }, { nome: 'Jogador 3', inicial: 1 }, { nome: 'Jogador 4', inicial: 4 },
+  ]);
+  const lista = modo === 'solo' ? [{ ...jog[0], nome: jog[0].nome === 'Jogador 1' ? 'Treinador' : jog[0].nome }] : jog.slice(0, qtd);
+  const muda = (k: number, p: Partial<JogadorNovo>) => setJog(jog.map((x, i) => (i === k ? { ...x, ...p } : x)));
   return (
     <main className="inicio"><div>
       <h1>Poke Jornada</h1>
-      <p>Jogo de tabuleiro de Kanto · modo solo</p>
-      {temJogo && <p><button className="btn p" onClick={continuar}>Continuar jornada</button></p>}
-      <p style={{ marginBottom: 8 }}>{temJogo ? 'Ou comece uma nova jornada:' : 'Escolha seu Pokémon inicial:'}</p>
-      <div className="iniciais">
-        {REGRAS.iniciais.map((id) => {
-          const c = carta(id);
-          return <button key={id} aria-pressed={esc === id} onClick={() => setEsc(id)}><Sprite id={id} size={96} /><b>{c.nome}</b><small style={{ color: 'var(--mut)' }}>HP {c.hp} · VEL {c.vel}</small></button>;
-        })}
+      <p>Jogo de tabuleiro de Kanto</p>
+      {temJogo && <p><button className="btn p" onClick={continuar}>Continuar partida</button></p>}
+      <div className="modos" role="tablist">
+        <button role="tab" aria-selected={modo === 'solo'} onClick={() => setModo('solo')}>Solo</button>
+        <button role="tab" aria-selected={modo === 'multi'} onClick={() => setModo('multi')}>Multijogador local</button>
+        <button onClick={tutorial}>Como jogar</button>
       </div>
-      <button className="btn a" onClick={() => nova(esc)}>Começar com {carta(esc).nome}</button>
+      {modo === 'multi' && <div className="qtd">Jogadores: {[2, 3, 4].map((n) => <button key={n} aria-pressed={qtd === n} onClick={() => setQtd(n)}>{n}</button>)}<small>no mesmo celular, passando a vez</small></div>}
+      <div className="jogadores-ini">
+        {lista.map((p, k) => (
+          <div key={k} className="jog-ini">
+            <img src={retratoJogador(['red', 'leaf', 'blue', 'acetrainer'][k])} alt="" />
+            {modo === 'multi' && <input aria-label={`Nome do jogador ${k + 1}`} value={p.nome} maxLength={14} onChange={(e) => muda(k, { nome: e.target.value })} />}
+            <div className="iniciais">
+              {REGRAS.iniciais.map((id) => (
+                <button key={id} aria-pressed={p.inicial === id} onClick={() => muda(k, { inicial: id })} aria-label={carta(id).nome}><Sprite id={id} size={modo === 'solo' ? 96 : 56} />{modo === 'solo' && <><b>{carta(id).nome}</b><small style={{ color: 'var(--mut)' }}>HP {carta(id).hp} · VEL {carta(id).vel}</small></>}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <button className="btn a" onClick={() => nova(lista.map((p, k) => ({ ...p, nome: p.nome.trim() || `Jogador ${k + 1}` })))}>
+        {modo === 'solo' ? `Começar com ${carta(lista[0].inicial).nome}` : `Começar partida com ${qtd} jogadores`}
+      </button>
       <p style={{ fontSize: 12, marginTop: 18 }}>Projeto de fã, sem fins lucrativos · Versão {__APP_VERSION__}</p>
     </div></main>
+  );
+}
+
+function PendenteCarta({ j, faz }: { j: Jogo; faz: (a: Acao) => void }) {
+  const p = j.pendentes[0];
+  const ev = p.carta ? DADOS.eventos.find((e) => e.id === p.carta) : null;
+  return (
+    <div className="janelinha pendente"><div>
+      <small className="sobre">{p.t === 'evento' ? `Evento ${ev?.tipo === 'global' ? 'Global' : 'Pessoal'}` : p.t === 'lendario' ? 'Evento Especial' : 'Recompensa'}{j.jogadores.length > 1 ? ` · ${j.nome}` : ''}</small>
+      <h3>{p.titulo}</h3>
+      <p>{p.texto}</p>
+      <div className="lista-troca">
+        {p.opcoes.map((o, k) => (
+          <button key={k} className="acao" aria-disabled={!!o.bloq || undefined} onClick={() => faz({ t: 'escolher', k })}>
+            <span /><span><b>{o.rotulo}</b>{(o.sub || o.bloq) && <small>{o.bloq ?? o.sub}</small>}</span><span className="custo">escolher</span>
+          </button>
+        ))}
+      </div>
+    </div></div>
+  );
+}
+
+function FimDeJogo({ j, nova }: { j: Jogo; nova: () => void }) {
+  const f = j.fim!;
+  const multi = j.jogadores.length > 1;
+  const v = f.vencedor !== null ? jogador(j, f.vencedor) : null;
+  const titulo = f.tipo === 'campeao' ? (multi ? `${v!.nome} é Campeão de Kanto!` : 'Você é Campeão de Kanto!') : f.tipo === 'maisApto' ? `${v!.nome}: Treinador Mais Apto!` : multi ? 'Todos foram eliminados' : 'Fim da jornada';
+  return (
+    <div className="fimjogo"><div>
+      {v && <img src={retratoJogador(v.retrato)} alt="" style={{ width: 72, imageRendering: 'pixelated' }} />}
+      <h2>{titulo}</h2>
+      <p style={{ color: 'var(--mut)' }}>{f.tipo === 'eliminados' ? 'Todos os Pokémon foram nocauteados.' : f.tipo === 'campeao' ? 'A Elite foi vencida.' : 'Só restou um treinador de pé.'} Rodada {j.rodada}.</p>
+      <div className="placar">
+        {j.jogadores.map((_, k) => {
+          const p = jogador(j, k);
+          return <div key={k} className={k === f.vencedor ? 'venc' : ''}><img src={retratoJogador(p.retrato)} alt="" /><b>{p.nome}</b><small>{p.fase === 'campeao' ? 'Campeão' : p.fase === 'eliminado' ? 'eliminado' : p.fase === 'elite' ? 'na Elite' : `Área ${p.area}`} · {p.insignias.length} Insígnia(s)</small><span>{p.equipe.map((m) => <Sprite key={m.uid} id={m.id} size={32} />)}</span></div>;
+        })}
+      </div>
+      <button className="btn a" onClick={nova}>Nova partida</button>
+    </div></div>
   );
 }

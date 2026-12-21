@@ -123,6 +123,8 @@ export interface Combate {
   fugaMin?: number | null;
   /** duelo final: índice do rival e a escolha dele nesta rodada (golpe ou item) */
   duelo?: { rival: number; escolha: number | string | null };
+  /** no confronto encerrado: equipe e dados de quem lutou (a vez pode já ter passado) */
+  quem?: { equipe: Membro[]; nome: string; retrato: string; inventario: Record<string, number>; rendicao: number };
 }
 
 export type Fase = 'jogando' | 'eliminado' | 'elite' | 'campeao';

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { carta, DADOS } from '../data';
 import { lerDominado } from '../motor/dominado';
 import type { Jogo } from '../motor/estado';
-import { itensDeCombate, limiteItens, progresso, type Acao } from '../motor/jogo';
+import { itensDeCombate, jogador, limiteItens, progresso, type Acao } from '../motor/jogo';
+import { insigniaUrl } from '../data/icones';
 import { cumprida } from '../motor/progressao';
-import { HpBar, IconeItem, Sprite, StatusChip, TipoChip } from './comum';
+import { HpBar, IconeItem, retratoJogador, Sprite, StatusChip, TipoChip } from './comum';
 import type { CartaRef } from './Mapa';
 
 export interface Linha { r: number; txt: string }
@@ -20,13 +21,14 @@ interface Props {
 }
 
 export function Painel({ j, registro, faz, verCarta, abrirProgresso }: Props) {
-  const [aba, setAba] = useState<'equipe' | 'registro' | 'mochila'>('equipe');
+  const [aba, setAba] = useState<'equipe' | 'registro' | 'mochila' | 'jogadores'>('equipe');
+  const multi = j.jogadores.length > 1;
   const [usando, setUsando] = useState<string | null>(null);
   return (
     <aside className="painel">
       <div className="abas" role="tablist">
-        {(['equipe', 'registro', 'mochila'] as const).map((a) => (
-          <button key={a} role="tab" aria-selected={aba === a} onClick={() => setAba(a)}>{{ equipe: 'Equipe', registro: 'Registro', mochila: 'Mochila' }[a]}</button>
+        {(multi ? (['equipe', 'mochila', 'jogadores', 'registro'] as const) : (['equipe', 'registro', 'mochila'] as const)).map((a) => (
+          <button key={a} role="tab" aria-selected={aba === a} onClick={() => setAba(a)}>{{ equipe: 'Equipe', registro: 'Registro', mochila: 'Mochila', jogadores: 'Jogadores' }[a]}</button>
         ))}
       </div>
       <div className="conteudo">
@@ -45,6 +47,20 @@ export function Painel({ j, registro, faz, verCarta, abrirProgresso }: Props) {
                   ? <div className="missao" style={{ color: '#b9a6ff' }}>Dominado · linha evolutiva encerrada</div>
                   : <div className="missao">→ {proximo}: {c?.metas.map((x) => `${x.rotulo} ${x.atual}/${x.alvo}`).join(' · ') || 'condição pronta'}{c?.pedra ? ' · + Stone' : ''}<span className="bar"><i style={{ width: `${frac * 100}%` }} /></span></div>}
                 {pronto && <div className="pronto" onClick={(e) => e.stopPropagation()}><button onClick={() => abrirProgresso(i)}>{c!.evolucoes.length ? 'Evoluir ou Dominar' : 'Dominar'}</button></div>}
+              </div>
+            </div>
+          );
+        })}
+        {aba === 'equipe' && j.perdido && <p className="vazio">{j.perdido.nome} está perdido: procure na Cidade de Pallet (1 ação).</p>}
+        {aba === 'jogadores' && j.jogadores.map((_, k) => {
+          const p = jogador(j, k);
+          return (
+            <div key={k} className={`jogador-l ${k === j.vez ? 'vez' : ''}`}>
+              <img src={retratoJogador(p.retrato)} alt="" />
+              <div>
+                <div className="linha"><b>{p.nome}{k === j.vez ? ' · vez' : ''}</b><small>{p.fase === 'eliminado' ? 'eliminado' : p.fase === 'campeao' ? 'Campeão' : p.fase === 'elite' ? 'na Elite' : `Área ${p.area}`}</small></div>
+                <small>₽{p.dinheiro} · ★{p.prestigio} · Rendição {p.rendicao} · {p.insignias.map((n) => <img key={n} src={insigniaUrl(n)} alt={n} className="ins-mini" />)}</small>
+                <span className="equipe-mini">{p.equipe.map((m) => <span key={m.uid} title={`${m.nome} ${m.hp}/${m.hpMax}`} style={{ opacity: m.hp > 0 ? 1 : 0.35 }}><Sprite id={m.id} size={30} /></span>)}</span>
               </div>
             </div>
           );

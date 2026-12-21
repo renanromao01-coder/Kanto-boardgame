@@ -320,3 +320,56 @@ button.slot:hover,button.slot:focus-visible{box-shadow:0 0 0 .35cqw var(--amar),
 .texto{border:2px solid #2b2b2b}
 .cena.arte{background-size:cover;background-position:center}
 .cena.arte i{display:none!important}
+
+/* ---------- jogo completo: início, passe do celular, cartas pendentes, jogadores, tutorial */
+.modos{display:inline-flex;gap:6px;background:var(--casca);padding:5px;border-radius:14px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+.modos button{padding:8px 14px;border-radius:10px;font-weight:700;color:var(--mut)}
+.modos button[aria-selected=true]{background:var(--amar);color:#2b2100}
+.qtd{display:flex;gap:6px;align-items:center;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.qtd button{width:38px;height:34px;border-radius:10px;background:var(--casca);font-weight:800}
+.qtd button[aria-pressed=true]{box-shadow:0 0 0 3px var(--amar)}
+.qtd small{color:var(--mut);width:100%}
+.jogadores-ini{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px}
+.jog-ini{display:flex;flex-direction:column;align-items:center;gap:6px;background:#ffffff08;border-radius:16px;padding:8px}
+.jog-ini>img{width:48px;height:48px;image-rendering:pixelated;object-fit:contain}
+.jog-ini input{background:var(--casca);border:2px solid #ffffff22;border-radius:10px;color:inherit;padding:6px 8px;font:inherit;text-align:center;width:150px}
+.jog-ini .iniciais{margin:0;gap:6px}
+.jog-ini .iniciais button{min-width:0;padding:4px 6px}
+.passe{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 30%,#2a2550,#0b0a10 70%);animation:surge .35s ease-out}
+.passe>div{text-align:center;max-width:460px;width:100%;background:var(--casca);border-radius:20px;padding:18px}
+.passe img{width:84px;height:84px;image-rendering:pixelated;object-fit:contain}
+.passe h2{margin:6px 0;font:800 clamp(18px,4vw,26px) Rubik,sans-serif;color:var(--amar)}
+.passe p{color:var(--mut);margin:0 0 14px}
+.passe .lista-troca{text-align:left;max-height:60vh;overflow-y:auto}
+@keyframes surge{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.pendente>div{border:3px solid var(--amar);animation:surge .35s ease-out}
+.pendente .sobre{color:var(--amar);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.pendente h3{font-size:19px}
+.pendente p{color:var(--ink)}
+.botoes-linha{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.placar{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px;text-align:left}
+.placar>div{display:grid;grid-template-columns:36px 1fr;column-gap:8px;align-items:center;background:#ffffff0a;border-radius:12px;padding:6px 8px}
+.placar>div.venc{box-shadow:0 0 0 2px var(--amar)}
+.placar img{width:36px;height:36px;image-rendering:pixelated;grid-row:span 3}
+.placar small{color:var(--mut)}
+.jogador-l{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:8px;border-radius:12px;background:#ffffff08;margin-bottom:6px}
+.jogador-l.vez{box-shadow:0 0 0 2px var(--amar)}
+.jogador-l>img{width:40px;height:40px;image-rendering:pixelated;object-fit:contain}
+.jogador-l small{color:var(--mut);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ins-mini{width:16px;height:16px}
+.equipe-mini{display:flex;gap:2px;margin-top:2px}
+.contrato{background:#ffffff08;border-radius:10px;padding:6px 8px;margin-bottom:6px;font-size:13px}
+.contrato small{display:block;color:var(--mut)}
+.ajuda-chip{font-weight:800;min-width:30px;justify-content:center}
+.tutorial>div{width:min(640px,100%)}
+.tut-topo{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.tut-topo small{color:var(--mut)}
+.tut-topo h3{font-size:20px;margin:0}
+.tut-topo img,.tut-topo canvas{flex:none}
+.tut-pontos{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.tut-pontos button{width:9px;height:9px;border-radius:50%;background:#ffffff33;padding:0}
+.tut-pontos button.on{background:var(--amar)}
+.etq.giovanni,.etq.trava.giovanni{background:#7a1d2c;color:#fff}
+
+.curto{display:none}
+@media (max-width:920px){.hud{gap:5px}.hud .chip{padding:4px 8px;font-size:12px;gap:4px}.hud .longo{display:none}.hud .curto{display:inline}.eu small{display:none}.fim{padding:6px 10px}}
