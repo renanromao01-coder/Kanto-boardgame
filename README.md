@@ -4,7 +4,9 @@ Jogo de fã, sem fins lucrativos, do mesmo autor do Poke Battle. Versão digital
 
 ## Jogar online
 
-https://poke-jornada.pages.dev (Cloudflare Pages; abre em qualquer navegador e pode ser instalado na tela inicial do celular).
+https://poke-jornada.pokebattlemasteredition.workers.dev (Cloudflare Worker; abre em qualquer navegador e pode ser instalado na tela inicial do celular).
+
+Publicar uma versão nova: `npm run build`, depois `node scripts/worker-publicar.mjs <sha do commit enviado ao GitHub> > worker.js` e enviar o `worker.js` ao Worker `poke-jornada`. A página e o código vão dentro do Worker; as imagens vêm de `public/` no GitHub pela jsDelivr, fixadas naquele commit (por isso o commit precisa estar no GitHub antes).
 
 ## Rodar
 
