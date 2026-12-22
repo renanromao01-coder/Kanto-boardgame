@@ -2,6 +2,10 @@
 
 Jogo de fã, sem fins lucrativos, do mesmo autor do Poke Battle. Versão digital (web/PWA para celular) do jogo de tabuleiro de Kanto: explore Rotas, enfrente treinadores, capture, evolua ou domine sua equipe, conquiste 3 Insígnias e vença a Elite.
 
+## Jogar online
+
+https://poke-jornada.pages.dev (Cloudflare Pages; abre em qualquer navegador e pode ser instalado na tela inicial do celular).
+
 ## Rodar
 
 ```bash
