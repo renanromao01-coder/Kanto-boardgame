@@ -154,6 +154,32 @@ describe('Cura de emergência', () => {
   });
 });
 
+describe('modos de jogo', () => {
+  it('Jornada acelerada: ₽800, Ginásio com 3★ e Rota vale +1★', () => {
+    let j = novoJogo({ semente: 7, inicial: 4, lideres: LIDERES, modo: 'acelerada' });
+    expect(j.dinheiro).toBe(800);
+    j = forte(j);
+    j = lutar(faz(j, { t: 'rota', rota: 1, vaga: 0 }));
+    expect(j.prestigio).toBeGreaterThanOrEqual(2);
+    j.prestigio = 3;
+    j = faz(j, { t: 'ginasio' });
+    expect(j.combate?.tipo).toBe('ginasio');
+  });
+  it('Limite de rodadas: acaba no fim da rodada limite e vence o melhor placar', () => {
+    let j = novoJogo({ semente: 7, lideres: LIDERES, modo: 'rodadas', limite: 15, jogadores: [{ nome: 'Ana', inicial: 1 }, { nome: 'Bia', inicial: 4 }] });
+    expect(j.limite).toBe(15);
+    jogador(j, 1).insignias = ['Boulder'];
+    for (let k = 0; k < 40 && !j.fim; k++) j = faz(j, { t: 'passar' });
+    expect(j.rodada).toBe(15);
+    expect(j.fim).toEqual({ tipo: 'limite', vencedor: 1 });
+  });
+  it('Limite de rodadas no solo: sem Campeão dentro do limite, não há vencedor', () => {
+    let j = novoJogo({ semente: 7, inicial: 4, lideres: LIDERES, modo: 'rodadas', limite: 15 });
+    for (let k = 0; k < 20 && !j.fim; k++) j = faz(j, { t: 'passar' });
+    expect(j.fim).toEqual({ tipo: 'limite', vencedor: null });
+  });
+});
+
 describe('Arena', () => {
   it('exige Prestígio, cobra entrada, consome Prestígio e dá prêmio + carta de recompensa', () => {
     let j = solo();

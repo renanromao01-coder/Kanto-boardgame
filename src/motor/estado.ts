@@ -130,6 +130,7 @@ export interface Combate {
   quem?: { equipe: Membro[]; nome: string; retrato: string; inventario: Record<string, number>; rendicao: number };
 }
 
+export type Modo = 'normal' | 'acelerada' | 'rodadas';
 export type Fase = 'jogando' | 'eliminado' | 'elite' | 'campeao';
 
 /** Contadores para os Contratos de Pesquisa */
@@ -205,6 +206,10 @@ export interface Jogo {
   confrontos: number;
   /** mensagens para a interface, em ordem */
   log: string[];
+  // ---- modo de jogo
+  modo: Modo;
+  /** Limite de rodadas: a partida acaba ao fim desta rodada */
+  limite: number | null;
   // ---- jogo completo / multijogador
   contratos: ContratoVivo[];
   stats: Stats;
@@ -230,7 +235,7 @@ export interface Jogo {
   conquistas: Record<string, string[]>;
   pendentes: Pendente[];
   /** fim da partida */
-  fim: { tipo: 'campeao' | 'maisApto' | 'eliminados'; vencedor: number | null } | null;
+  fim: { tipo: 'campeao' | 'maisApto' | 'eliminados' | 'limite'; vencedor: number | null } | null;
   /** multijogador: só resta 1 vivo (Treinador Mais Apto); pode seguir até a Elite */
   maisApto: number | null;
   /** finalistas da Elite aguardando duelo */

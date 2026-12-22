@@ -953,5 +953,22 @@
   "_curaEmergencia": "Sem dinheiro para nenhuma cura: o Centro cura 1 Pokémon até a metade do HP, de graça (1 ação). Evita ficar preso sem dinheiro e sem HP.",
   "falenciasParaPerder": 2,
   "_falencias": "Decisão do autor: toda vez que o dinheiro chega a ₽0 conta 1 falência; na 2ª, o treinador é eliminado."
+ },
+ "modos": {
+  "_fonte": "Decisão do autor (22/12/2026): Jornada acelerada e Limite de rodadas como modos de jogo.",
+  "acelerada": {
+   "ginasioPrestigioMin": [
+    3,
+    5,
+    7
+   ],
+   "dinheiroInicial": 800,
+   "prestigioExtraRota": 1
+  },
+  "limites": [
+   15,
+   20,
+   25
+  ]
  }
 }

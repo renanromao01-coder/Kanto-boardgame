@@ -1,5 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { ligarCliques } from './ui/som';
+ligarCliques();
 import './ui/jogo.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

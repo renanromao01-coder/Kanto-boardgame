@@ -83,6 +83,7 @@ export interface Regras {
   lendarios: Record<string, string>;
   tabelaTipos: { tipos: Tipo[]; m: number[][] };
   /** ajustes de equilíbrio decididos pelo autor */
+  modos: { acelerada: { ginasioPrestigioMin: number[]; dinheiroInicial: number; prestigioExtraRota: number }; limites: number[] };
   ajustes: { inventarioInicial: Record<string, number>; hpTreinadorRota: number[]; primeiraFugaGarantida: boolean; curaEmergencia: boolean; falenciasParaPerder: number };
 }
 

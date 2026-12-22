@@ -1,7 +1,7 @@
 import { CSSProperties, ReactNode } from 'react';
 import { carta, DADOS, REGRAS } from '../data';
 import type { Jogo } from '../motor/estado';
-import { liderDaArea } from '../motor/jogo';
+import { liderDaArea, prestigioMinGinasio } from '../motor/jogo';
 import { HpBar, IconeItem, retratoLider, retratoTreinador, Sprite, treinador } from './comum';
 import { pct, ROTULO_VAGA, TEXTOS, VAGAS, ZONAS, type Ret, type ZonaId, W, H } from './tabuleiro';
 
@@ -40,7 +40,7 @@ export function etiqueta(j: Jogo, z: ZonaId): { txt: string; cls: string } | nul
     return j.idaLivre[k] ? { txt: `1ª ida livre<br>${tr}`, cls: 'livre' } : { txt: tr, cls: 'trava' };
   }
   if (z === 'gin') {
-    const min = REGRAS.areas.ginasioPrestigioMin[j.area - 1];
+    const min = prestigioMinGinasio(j, j.area - 1);
     return j.prestigio >= min ? { txt: 'pronto para o Ginásio!', cls: 'ok' } : { txt: `★ ${j.prestigio}/${min}`, cls: 'trava' };
   }
   return null;

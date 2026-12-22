@@ -3,9 +3,11 @@ import { carta, DADOS, REGRAS } from './data';
 import { insigniaUrl } from './data/icones';
 import { gravar, ler } from './core/storage';
 import type { Jogo } from './motor/estado';
-import { acao, ErroRegra, jogador, liderDaArea, novoJogo, type Acao, type JogadorNovo } from './motor/jogo';
+import { acao, classificacao, ErroRegra, jogador, liderDaArea, novoJogo, prestigioMinGinasio, type Acao, type JogadorNovo } from './motor/jogo';
+import type { Modo } from './motor/estado';
 import { retratoJogador } from './ui/comum';
 import { Tutorial } from './ui/Tutorial';
+import { mudarOpcoes, opcoes, SOM } from './ui/som';
 import { Carta } from './ui/Carta';
 import { Combate } from './ui/Combate';
 import { Sprite } from './ui/comum';
@@ -46,14 +48,21 @@ export function App() {
       const novas = n.log.filter((l) => IMPORTA.test(l)).map((txt) => ({ r: n.rodada, txt: multi && !/^Vez de|^Rodada/.test(txt) && !txt.startsWith(j.nome) ? `${j.nome}: ${txt}` : txt }));
       if (novas.length) setRegistro((r) => [...novas.reverse(), ...r]);
       if (n.combate || n.ultimo) { setVerCombate(true); setFila(n.log); }
+      else {
+        // sons das ações do mapa
+        if (n.log.some((l) => /^Comprou|\+₽|Pay Day/.test(l))) [0, 0.08, 0.16].forEach((q) => SOM.moeda(q));
+        if (n.log.some((l) => /curad|Cura de emergência|recuperou/.test(l))) SOM.cura();
+        if (n.log.some((l) => /falência/.test(l))) SOM.derrota();
+      }
+      if (n.pendentes.length > j.pendentes.length || (n.pendentes[0] && n.pendentes[0] !== j.pendentes[0] && !j.pendentes.length)) setTimeout(() => SOM.carta(), 300);
       setJ(n);
     } catch (e) {
       if (e instanceof ErroRegra) setErro(e.message); else throw e;
     }
   };
 
-  const nova = (jogadores: JogadorNovo[]) => {
-    const n = novoJogo({ semente: Date.now() % 2147483647, jogadores });
+  const nova = (jogadores: JogadorNovo[], modo: Modo, limite: number) => {
+    const n = novoJogo({ semente: Date.now() % 2147483647, jogadores, modo, limite });
     setRegistro(n.log.map((txt) => ({ r: 1, txt })).reverse());
     setJ(n); setInicio(false); setVoce('pallet'); setVistoTurno(''); setAptoVisto(false);
   };
@@ -67,7 +76,7 @@ export function App() {
   const chaveTurno = `${j.vez}:${j.pess.turnos}:${j.rodada}`;
   const passe = multi && !j.fim && !j.combate && !verCombate && vistoTurno !== chaveTurno;
   const g = Math.min(j.area, 3) - 1;
-  const min = REGRAS.areas.ginasioPrestigioMin[g];
+  const min = prestigioMinGinasio(j, g);
   const lider = liderDaArea(j);
   const acaoCarta = (c: CartaRef) => {
     if (c.t === 'tre') return { rotulo: 'Enfrentar · 1 ação', fn: () => { setCartaAberta(null); setLocal(null); faz({ t: 'rota', rota: c.rota, vaga: c.vaga }); } };
@@ -83,7 +92,7 @@ export function App() {
         <span className="chip">₽ {j.dinheiro}</span>
         <span className="chip"><span className="estrela">★</span> {j.prestigio}/{min}</span>
         <span className="chip ins" title="Insígnias">{[0, 1, 2].map((i) => <span key={i}>{j.insignias[i] ? <img src={insigniaUrl(j.insignias[i])} alt={j.insignias[i]} style={{ filter: 'none' }} /> : <img src={insigniaUrl(DADOS.lideres.find((l) => l.nome === j.lideres[i])!.insignia)} alt="" />}</span>)}</span>
-        <span className="chip">Rodada {j.rodada} <span className="acoes">{[0, 1, 2].map((i) => <span key={i} className={i < REGRAS.acoesPorTurno - j.acoes ? 'gasta' : ''} />)}</span></span>
+        <span className={`chip ${j.limite && j.limite - j.rodada <= 2 ? 'falencia' : ''}`}>Rodada {j.rodada}{j.limite ? `/${j.limite}` : ''} <span className="acoes">{[0, 1, 2].map((i) => <span key={i} className={i < REGRAS.acoesPorTurno - j.acoes ? 'gasta' : ''} />)}</span></span>
         <span className="chip" title="Rendição"><span className="longo">Rendição</span><span className="curto">Rend.</span> <i>{j.rendicao}</i></span>
         {!!j.pess.falencias && <span className="chip falencia" title="Zerar o dinheiro de novo elimina">Falência {j.pess.falencias}/{REGRAS.ajustes.falenciasParaPerder}</span>}
         <button className="chip ajuda-chip" onClick={() => setTutorial(true)} aria-label="Como jogar">?</button>
@@ -112,7 +121,7 @@ export function App() {
           <img src={retratoJogador(j.retrato)} alt="" />
           <h2>Passe o celular para {j.nome}</h2>
           <p>Rodada {j.rodada} · Área {j.area} · {j.insignias.length} Insígnia(s) · ₽{j.dinheiro}</p>
-          <button className="btn a" onClick={() => setVistoTurno(chaveTurno)}>Sou {j.nome}: começar o turno</button>
+          <button className="btn a" onClick={() => { SOM.vez(); setVistoTurno(chaveTurno); }}>Sou {j.nome}: começar o turno</button>
         </div></div>
       )}
       {multi && j.maisApto !== null && !aptoVisto && !j.fim && !verCombate && (
@@ -151,8 +160,10 @@ function MapaBox({ j, voce, onZona }: { j: Jogo; voce: ZonaId; onZona: (z: ZonaI
   );
 }
 
-function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; continuar: () => void; nova: (p: JogadorNovo[]) => void; tutorial: () => void }) {
+function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; continuar: () => void; nova: (p: JogadorNovo[], m: Modo, limite: number) => void; tutorial: () => void }) {
   const [modo, setModo] = useState<'solo' | 'multi'>('solo');
+  const [tipo, setTipo] = useState<Modo>('normal');
+  const [limite, setLimite] = useState(20);
   const [qtd, setQtd] = useState(2);
   const [jog, setJog] = useState<JogadorNovo[]>([
     { nome: 'Jogador 1', inicial: 4 }, { nome: 'Jogador 2', inicial: 7 }, { nome: 'Jogador 3', inicial: 1 }, { nome: 'Jogador 4', inicial: 4 },
@@ -169,6 +180,12 @@ function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; cont
         <button role="tab" aria-selected={modo === 'multi'} onClick={() => setModo('multi')}>Multijogador local</button>
         <button onClick={tutorial}>Como jogar</button>
       </div>
+      <div className="tipos-jogo" role="radiogroup" aria-label="Modo de jogo">
+        {([['normal', 'Jornada completa', 'As regras do tabuleiro'], ['acelerada', 'Jornada acelerada', 'Ginásios com 3/5/7★, ₽800, Rotas +1★'], ['rodadas', 'Limite de rodadas', 'Acaba na rodada escolhida']] as const).map(([v, t, d]) => (
+          <button key={v} role="radio" aria-checked={tipo === v} onClick={() => setTipo(v)}><b>{t}</b><small>{d}</small></button>
+        ))}
+      </div>
+      {tipo === 'rodadas' && <div className="qtd">Rodadas: {REGRAS.modos.limites.map((n) => <button key={n} aria-pressed={limite === n} onClick={() => setLimite(n)}>{n}</button>)}<small>{modo === 'solo' ? 'vire Campeão antes do fim' : 'no fim, vence quem tiver mais Insígnias (depois Prestígio e dinheiro)'}</small></div>}
       {modo === 'multi' && <div className="qtd">Jogadores: {[2, 3, 4].map((n) => <button key={n} aria-pressed={qtd === n} onClick={() => setQtd(n)}>{n}</button>)}<small>no mesmo celular, passando a vez</small></div>}
       <div className="jogadores-ini">
         {lista.map((p, k) => (
@@ -183,9 +200,10 @@ function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; cont
           </div>
         ))}
       </div>
-      <button className="btn a" onClick={() => nova(lista.map((p, k) => ({ ...p, nome: p.nome.trim() || `Jogador ${k + 1}` })))}>
+      <button className="btn a" onClick={() => nova(lista.map((p, k) => ({ ...p, nome: p.nome.trim() || `Jogador ${k + 1}` })), tipo, limite)}>
         {modo === 'solo' ? `Começar com ${carta(lista[0].inicial).nome}` : `Começar partida com ${qtd} jogadores`}
       </button>
+      <Opcoes />
       <p style={{ fontSize: 12, marginTop: 18 }}>Projeto de fã, sem fins lucrativos · Versão {__APP_VERSION__}</p>
     </div></main>
   );
@@ -214,19 +232,31 @@ function FimDeJogo({ j, nova }: { j: Jogo; nova: () => void }) {
   const f = j.fim!;
   const multi = j.jogadores.length > 1;
   const v = f.vencedor !== null ? jogador(j, f.vencedor) : null;
-  const titulo = f.tipo === 'campeao' ? (multi ? `${v!.nome} é Campeão de Kanto!` : 'Você é Campeão de Kanto!') : f.tipo === 'maisApto' ? `${v!.nome}: Treinador Mais Apto!` : multi ? 'Todos foram eliminados' : 'Fim da jornada';
+  const titulo = f.tipo === 'limite' ? (v ? (multi ? `${v.nome} venceu no tempo!` : 'Você é Campeão de Kanto!') : multi ? 'Tempo esgotado' : 'Tempo esgotado: sem título desta vez') : f.tipo === 'campeao' ? (multi ? `${v!.nome} é Campeão de Kanto!` : 'Você é Campeão de Kanto!') : f.tipo === 'maisApto' ? `${v!.nome}: Treinador Mais Apto!` : multi ? 'Todos foram eliminados' : 'Fim da jornada';
   return (
     <div className="fimjogo"><div>
       {v && <img src={retratoJogador(v.retrato)} alt="" style={{ width: 72, imageRendering: 'pixelated' }} />}
       <h2>{titulo}</h2>
-      <p style={{ color: 'var(--mut)' }}>{f.tipo === 'eliminados' ? 'Todos os Pokémon foram nocauteados.' : f.tipo === 'campeao' ? 'A Elite foi vencida.' : 'Só restou um treinador de pé.'} Rodada {j.rodada}.</p>
+      <p style={{ color: 'var(--mut)' }}>{f.tipo === 'limite' ? `Acabou a rodada ${j.limite}. Placar: Campeão, etapa da Elite, Insígnias, Prestígio e dinheiro.` : f.tipo === 'eliminados' ? 'Todos os Pokémon foram nocauteados.' : f.tipo === 'campeao' ? 'A Elite foi vencida.' : 'Só restou um treinador de pé.'} Rodada {j.rodada}.</p>
       <div className="placar">
-        {j.jogadores.map((_, k) => {
+        {(f.tipo === 'limite' ? classificacao(j) : j.jogadores.map((_, k) => k)).map((k, pos) => {
           const p = jogador(j, k);
-          return <div key={k} className={k === f.vencedor ? 'venc' : ''}><img src={retratoJogador(p.retrato)} alt="" /><b>{p.nome}</b><small>{p.fase === 'campeao' ? 'Campeão' : p.fase === 'eliminado' ? 'eliminado' : p.fase === 'elite' ? 'na Elite' : `Área ${p.area}`} · {p.insignias.length} Insígnia(s)</small><span>{p.equipe.map((m) => <Sprite key={m.uid} id={m.id} size={32} />)}</span></div>;
+          return <div key={k} className={k === f.vencedor ? 'venc' : ''}><img src={retratoJogador(p.retrato)} alt="" /><b>{f.tipo === 'limite' && multi ? `${pos + 1}º ` : ''}{p.nome}</b><small>{p.fase === 'campeao' ? 'Campeão' : p.fase === 'eliminado' ? 'eliminado' : p.fase === 'elite' ? 'na Elite' : `Área ${p.area}`} · {p.insignias.length} Insígnia(s)</small><span>{p.equipe.map((m) => <Sprite key={m.uid} id={m.id} size={32} />)}</span></div>;
         })}
       </div>
       <button className="btn a" onClick={nova}>Nova partida</button>
     </div></div>
+  );
+}
+
+function Opcoes() {
+  const [o, setO] = useState(opcoes());
+  const muda = (x: Partial<typeof o>) => { mudarOpcoes(x); setO(opcoes()); if (x.som || x.volume !== undefined) SOM.moeda(); };
+  return (
+    <div className="opcoes">
+      <label><input type="checkbox" checked={o.som} onChange={(e) => muda({ som: e.target.checked })} /> Som</label>
+      <label>Volume <input type="range" min="0" max="1" step="0.05" value={o.volume} onChange={(e) => muda({ volume: Number(e.target.value) })} /></label>
+      <label><input type="checkbox" checked={o.rapido} onChange={(e) => muda({ rapido: e.target.checked })} /> Combate rápido (2×)</label>
+    </div>
   );
 }

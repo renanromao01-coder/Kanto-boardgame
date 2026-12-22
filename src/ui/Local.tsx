@@ -1,7 +1,7 @@
 import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { carta, DADOS, REGRAS, TIPO_PT, type Tipo } from '../data';
 import type { Jogo, LocalG } from '../motor/estado';
-import { contaNoLimite, giovanniAqui, itensDeCombate, LOCAIS_G, liderDaArea, limiteItens, NOME_LOCAL, proximoArena, type Acao } from '../motor/jogo';
+import { contaNoLimite, giovanniAqui, prestigioMinGinasio, itensDeCombate, LOCAIS_G, liderDaArea, limiteItens, NOME_LOCAL, proximoArena, type Acao } from '../motor/jogo';
 import { metasContrato, podeAtivar } from '../motor/eventos';
 import { AREA_ROMANO, arenaTreinador, IconeItem, Retrato, retratoArena, retratoLider, retratoRocket, retratoTreinador, Sprite, treinador } from './comum';
 import { Mapa, noCaminho, type CartaRef } from './Mapa';
@@ -129,7 +129,7 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
     </>;
   } else if (zona === 'gin') {
     const lider = DADOS.lideres.find((l) => l.nome === liderDaArea(j))!;
-    const min = REGRAS.areas.ginasioPrestigioMin[g]; const taxa = REGRAS.areas.ginasioTaxa[g];
+    const min = prestigioMinGinasio(j, g); const taxa = REGRAS.areas.ginasioTaxa[g];
     const falta = j.prestigio < min ? `Faltam ${min - j.prestigio}★ de Prestígio` : j.dinheiro < taxa ? `Falta dinheiro para a taxa (₽${taxa})` : '';
     sub = `Líder: ${lider.nome}`;
     icone = <Retrato src={retratoLider(lider.nome)} size={26} />;
@@ -137,7 +137,7 @@ export function Local({ j, zona, origem, faz, verCarta, fechar }: Props) {
       <Bloco t="O que fazer aqui">
         <Acao_ ic={<Retrato src={retratoLider(lider.nome)} />} titulo={`Desafiar ${lider.nome}`} sub={falta || `Usa ${lider.equipe.slice(0, j.area).map((p) => p.nome).join(', ')}`} custo={`1 ação + ₽${taxa}`} bloq={!!falta} onClick={() => usar({ t: 'ginasio' })} ver={(el) => verCarta({ t: 'lider' }, el)} />
       </Bloco>
-      <Bloco t="Valores por Área"><Tabela cab={['Área', '★ mínimo', 'Taxa', 'Líder usa', 'Pioneiro']} agora={g} linhas={[['I', '4', '₽300', '1 Pokémon', '₽300'], ['II', '7', '₽500', '2 Pokémon', '₽500'], ['III', '10', '₽700', '3 Pokémon', '₽700 + Super Potion']]} /></Bloco>
+      <Bloco t="Valores por Área"><Tabela cab={['Área', '★ mínimo', 'Taxa', 'Líder usa', 'Pioneiro']} agora={g} linhas={[['I', '₽300', '1 Pokémon', '₽300'], ['II', '₽500', '2 Pokémon', '₽500'], ['III', '₽700', '3 Pokémon', '₽700 + Super Potion']].map((l, i) => [l[0], String(prestigioMinGinasio(j, i)), ...l.slice(1)])} /></Bloco>
       <Bloco t="Regras"><Regras itens={['Não tem fuga: só a Rendição, que é única na partida.', 'A taxa é paga ao entrar, mesmo se perder.', 'Vitória Perfeita (sem nocaute) e Equipe Preparada (3+ de pé) dão prêmios extras.']} /></Bloco>
     </>;
   } else if (zona === 'centro') {

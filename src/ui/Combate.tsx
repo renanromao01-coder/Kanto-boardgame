@@ -4,12 +4,15 @@ import { golpeBloqueado, golpesAtuais, podeTrocarVoluntario, tiposAtuais, veloci
 import type { Combate as C, Jogo, Lutador, Volatil } from '../motor/estado';
 import { chanceCaptura, jogador, podeRender, type Acao } from '../motor/jogo';
 import { Cenario } from './Cenario';
+import { iconeItemUrl, insigniaUrl } from '../data/icones';
+import { mudarOpcoes, opcoes, SOM, vel } from './som';
 import { arenaTreinador, corHp, IconeItem, retratoArena, retratoJogador, retratoLider, retratoRocket, retratoTreinador, Sprite, StatusChip, TipoChip, treinador } from './comum';
 
 const ITEM = new Map(DADOS.itens.map((i) => [i.nome, i]));
 const CURAS = ['Potion', 'Super Potion', 'Revive', 'Antidote', 'Awakening', 'Paralyze Heal', 'Burn Heal', 'Ice Heal'];
 const BALLS = ['Poké Ball', 'Great Ball', 'Ultra Ball', 'Master Ball'];
-const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const espera = (ms: number) => new Promise((r) => setTimeout(r, ms / vel()));
+const REDUZIR = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 interface Props {
   j: Jogo;
@@ -80,6 +83,8 @@ export function Combate({ j: j0, fila, faz, fechar }: Props) {
   const [dado, setDado] = useState<number | null>(null);
   const [aviso, setAviso] = useState<{ t: string; cls: string; k: number } | null>(null);
   const [premio, setPremio] = useState<string | null>(null);
+  const [insignia, setInsignia] = useState<string | null>(null);
+  const [rapido, setRapido] = useState(opcoes().rapido);
   // o que aparece na tela durante a animação: quem está em campo e o HP mostrado
   const [aiV, setAiV] = useState(c.ai);
   const [jV, setJV] = useState(c.j);
@@ -97,10 +102,81 @@ export function Combate({ j: j0, fila, faz, fechar }: Props) {
     const img = new Image(); img.onload = () => setArte(src); img.src = src;
   }, []);
 
-  // toca as mensagens da última ação, uma a uma, com animações
+  // ---------- efeitos ("juice"): clarão, tremida, faíscas, captura, confete
+  const flashEl = useRef<HTMLDivElement>(null);
+  const reinicia = (el: Element | null, cls: string) => { if (!el) return; el.classList.remove(cls); void (el as HTMLElement).offsetWidth; el.classList.add(cls); };
+  const pos = (el: Element) => { const a = arena.current!.getBoundingClientRect(); const r = el.getBoundingClientRect(); return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height }; };
+  function particulas(el: Element | null, cores: string[], n = 14, forca = 80) {
+    if (!el || !arena.current || REDUZIR) return;
+    const r = pos(el);
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div'); p.className = 'part'; p.style.background = cores[i % cores.length];
+      p.style.left = `${r.x + r.w / 2}px`; p.style.top = `${r.y + r.h / 2}px`;
+      arena.current.appendChild(p);
+      const ang = Math.random() * Math.PI * 2; const d = forca * (0.5 + Math.random());
+      p.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d + 30}px) scale(.2)`, opacity: 0 }],
+        { duration: 650 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => p.remove();
+    }
+  }
+  function confete() {
+    const A = arena.current; if (!A || REDUZIR) return;
+    const cores = ['#ffcb05', '#3d7dca', '#e3350d', '#3ccf62', '#fff'];
+    for (let k = 0; k < 50; k++) {
+      const p = document.createElement('div'); p.className = 'part';
+      Object.assign(p.style, { background: cores[k % 5], left: `${Math.random() * A.clientWidth}px`, top: '-12px', width: `${7 + Math.random() * 6}px`, height: `${10 + Math.random() * 8}px`, borderRadius: '2px' });
+      A.appendChild(p);
+      p.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: `translate(${(Math.random() - 0.5) * 120}px,${A.clientHeight + 40}px) rotate(${Math.random() * 900}deg)` }],
+        { duration: 1600 + Math.random() * 1200, delay: Math.random() * 400, easing: 'cubic-bezier(.3,.2,.6,1)' }).onfinish = () => p.remove();
+    }
+  }
+  /** Ball em arco, puxa o Pokémon, cai, balança e trava (ou estoura) */
+  async function animaCaptura(sucesso: boolean, master: boolean) {
+    const A = arena.current; const alvo = spI.current; const de = spJ.current;
+    if (!A || !alvo || !de) return;
+    const ri = pos(alvo); const rj = pos(de);
+    const b = document.createElement('img'); b.className = 'bola'; b.src = iconeItemUrl(master ? 'Master Ball' : 'Poké Ball'); b.alt = '';
+    A.appendChild(b);
+    const x0 = rj.x + rj.w * 0.6; const y0 = rj.y; const x1 = ri.x + ri.w / 2 - 22; const y1 = ri.y + ri.h * 0.35;
+    SOM.lanca();
+    await b.animate([{ transform: `translate(${x0}px,${y0}px) rotate(0)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - A.clientHeight * 0.25}px) rotate(540deg)`, offset: 0.5 }, { transform: `translate(${x1}px,${y1}px) rotate(1080deg)` }],
+      { duration: 650 / vel(), easing: 'cubic-bezier(.3,.1,.6,1)', fill: 'forwards' }).finished;
+    SOM.abre(); reinicia(flashEl.current, 'on');
+    const raio = document.createElement('div'); raio.className = 'raio';
+    Object.assign(raio.style, { left: `${ri.x}px`, top: `${ri.y}px`, width: `${ri.w}px`, height: `${ri.h}px` }); A.appendChild(raio);
+    const some = alvo.animate([{ transform: 'scale(1)', filter: 'none', opacity: 1 }, { transform: `translate(${x1 + 22 - ri.x - ri.w / 2}px,${y1 + 22 - ri.y - ri.h / 2}px) scale(0)`, filter: 'brightness(3) sepia(1) saturate(8) hue-rotate(-40deg)', opacity: 0.9 }],
+      { duration: 380 / vel(), easing: 'ease-in', fill: 'forwards' });
+    await some.finished; raio.remove();
+    const yc = ri.y + ri.h * 0.8;
+    await b.animate([{ transform: `translate(${x1}px,${y1}px)` }, { transform: `translate(${x1}px,${yc}px)`, offset: 0.6 }, { transform: `translate(${x1}px,${yc - 16}px)`, offset: 0.8 }, { transform: `translate(${x1}px,${yc}px)` }],
+      { duration: 420 / vel(), easing: 'ease-in', fill: 'forwards' }).finished;
+    SOM.balanca();
+    const balancos = sucesso ? 3 : 1 + Math.floor(Math.random() * 2);
+    for (let k = 0; k < balancos; k++) {
+      await espera(380);
+      SOM.balanca();
+      await b.animate([{ transform: `translate(${x1}px,${yc}px) rotate(0)` }, { transform: `translate(${x1 - 6}px,${yc}px) rotate(-26deg)`, offset: 0.3 }, { transform: `translate(${x1 + 6}px,${yc}px) rotate(22deg)`, offset: 0.7 }, { transform: `translate(${x1}px,${yc}px) rotate(0)` }],
+        { duration: 420 / vel(), easing: 'ease-in-out', fill: 'forwards' }).finished;
+    }
+    await espera(320);
+    if (sucesso) {
+      SOM.clic(); b.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(2.4)' }, { filter: 'brightness(.7)' }], { duration: 400, fill: 'forwards' });
+      particulas(b, ['#ffcb05', '#fff', '#8fd3ff'], 16, 70); SOM.vitoria();
+      await espera(900);
+    } else {
+      SOM.escapa(); reinicia(flashEl.current, 'on'); particulas(b, ['#fff', '#ff5a5a'], 16, 80);
+      some.cancel();
+      alvo.animate([{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+      await espera(500);
+    }
+    b.remove();
+    if (!sucesso) some.cancel();
+  }
+
+  // toca as mensagens da última ação, uma a uma, com animações e sons
   useEffect(() => {
     let vivo = true;
     let ai = aiV; let jj = jV;
+    let efic: 'se' | 'pe' | null = null;
     const nomeI = () => c.inimigos[ai]?.nome; const uidJ = () => j.equipe[jj]?.uid;
     const mudaHp = (inimigo: boolean, d: number) => {
       if (inimigo) setHpI((h) => h.map((x, i) => (i === ai ? Math.max(0, x + d) : x)));
@@ -113,31 +189,53 @@ export function Combate({ j: j0, fila, faz, fechar }: Props) {
       for (const l of fila) {
         if (!vivo) return;
         const rol = l.match(/^Rolou (\d)/) ?? l.match(/rolou (\d) no D6/);
-        if (rol) { setDado(Number(rol[1])); await espera(600); setDado(null); }
+        if (rol) {
+          for (let k = 0; k < 7; k++) { setDado(1 + Math.floor(Math.random() * 6)); SOM.dado(); await espera(45 + k * 12); }
+          setDado(Number(rol[1])); SOM.trava(); await espera(450); setDado(null);
+        }
+        if (/^Super efetivo/.test(l)) efic = 'se';
+        if (/^Pouco efetivo/.test(l)) efic = 'pe';
         if (/^O adversário enviou/.test(l)) { ai = c.ai; setAiV(ai); }
         if (/^Vai, /.test(l)) { jj = c.j; setJV(jj); }
+        const cap = l.match(/(capturado!|escapou!)$/);
+        if (cap) await animaCaptura(cap[1] === 'capturado!', /Master Ball/.test(l));
         const dano = l.match(/causou (\d+) de dano em (.+?)( adversário)?\.$/);
         if (dano) {
           const noInimigo = !!dano[3];
           const [alvo, atacante] = noInimigo ? [spI.current, spJ.current] : [spJ.current, spI.current];
-          if (atacante) { atacante.classList.remove('ataca'); void atacante.offsetWidth; atacante.classList.add('ataca'); }
-          await espera(200);
-          if (alvo) { alvo.classList.remove('golpeado'); void alvo.offsetWidth; alvo.classList.add('golpeado'); numero(alvo, `-${dano[1]}`, 'dano'); }
+          reinicia(atacante, 'ataca');
+          await espera(170);
+          if (efic === 'se') SOM.forte(); else if (efic === 'pe') SOM.fraco(); else SOM.golpe();
+          reinicia(alvo, 'golpeado'); reinicia(arena.current, 'tremeTela'); reinicia(flashEl.current, 'on');
+          await espera(70); // pausa de impacto
+          if (alvo) numero(alvo, `-${dano[1]}`, efic === 'se' ? 'dano se' : 'dano');
+          if (efic === 'se') particulas(alvo, ['#ffcb05', '#ff8a00', '#fff'], 20, 110); else particulas(alvo, ['#fff', '#ffd'], 7, 45);
           mudaHp(noInimigo, -Number(dano[1]));
+          SOM.hp(Number(dano[1]));
+          efic = null;
         }
         const cura = l.match(/^(.+?)( adversário)? recuperou (\d+) HP/) ?? l.match(/^O adversário usou .+?: (.+?)()? recuperou (\d+) HP/);
-        if (cura) { const ini = ehInimigo(cura[1], !!cura[2] || /^O adversário usou/.test(l)); mudaHp(ini, Number(cura[3])); const el = ini ? spI.current : spJ.current; if (el) numero(el, `+${cura[3]}`, 'cura'); }
+        if (cura) {
+          const ini = ehInimigo(cura[1], !!cura[2] || /^O adversário usou/.test(l)); mudaHp(ini, Number(cura[3]));
+          const el = ini ? spI.current : spJ.current;
+          if (el) { numero(el, `+${cura[3]}`, 'cura'); particulas(el, ['#7dffa1', '#fff', '#3ccf62'], 12, 50); }
+          SOM.cura();
+        }
         const perde = l.match(/^(.+?) perdeu (\d+) HP/) ?? l.match(/drenou (\d+) HP de (.+?)\./);
         if (perde) {
           const [nome, n] = /drenou/.test(l) ? [perde[2], perde[1]] : [perde[1], perde[2]];
           const ini = ehInimigo(nome, false); mudaHp(ini, -Number(n)); const el = ini ? spI.current : spJ.current; if (el) numero(el, `-${n}`, 'dano');
+          SOM.hp(Number(n));
         }
         const recuo = l.match(/^(.+?) sofreu (\d+) de/);
         if (recuo) { const ini = ehInimigo(recuo[1], false); mudaHp(ini, -Number(recuo[2])); }
+        if (/ficou (envenenado|queimado|paralisado|dormindo|congelado)|vai perder a próxima ação/.test(l)) SOM.status();
+        if (/foi nocauteado/.test(l)) SOM.ko();
+        if (/você fugiu|fugiu!$/.test(l)) SOM.fuga();
         const av = AVISOS.find(([re]) => re.test(l));
         if (av) setAviso({ t: av[1], cls: av[2], k: Math.random() });
         setTexto(l);
-        await espera(dano ? 950 : av ? 850 : 700);
+        await espera(dano ? 900 : av ? 800 : 650);
       }
       if (!vivo) return;
       // no fim, a tela fica igual ao estado real
@@ -147,6 +245,13 @@ export function Combate({ j: j0, fila, faz, fechar }: Props) {
       if (!j.combate) {
         const fim = j.ultimo?.fim;
         setPremio({ vitoria: 'Vitória!', captura: 'Capturado!', fuga: 'Você fugiu', derrota: 'Derrota', rendicao: 'Rendição', empate: 'Empate' }[fim ?? 'fuga'] ?? '');
+        if (fim === 'vitoria' || fim === 'captura') { confete(); if (fim === 'vitoria') SOM.vitoria(); }
+        if (fim === 'derrota') SOM.derrota();
+        const ganhos = j0.log.filter((x) => /\+₽\d+/.test(x)).length;
+        for (let k = 0; k < Math.min(6, ganhos * 4); k++) SOM.moeda(0.35 + k * 0.09);
+        if (j0.log.some((x) => /Prestígio/.test(x) && /\+\d/.test(x))) setTimeout(() => SOM.estrela(), 900 / vel());
+        const ins = j0.log.find((x) => /conquistou a Insígnia/.test(x));
+        if (ins) { setInsignia(ins.match(/Insígnia (\S+?)!/)?.[1] ?? null); setTimeout(() => SOM.fanfarra(), 300); await espera(1400); }
         await espera(1900);
         setAberto(false);
         await espera(550);
@@ -201,6 +306,9 @@ export function Combate({ j: j0, fila, faz, fechar }: Props) {
         {c.inimigos.length > 1 && <div className="restantes">{c.inimigos.map((p, i) => <span key={i} className={(hpI[i] ?? p.hp) > 0 ? 'vivo' : ''} />)}</div>}
         {dado && <div className="dado">{dado}</div>}
         {aviso && <div key={aviso.k} className={`aviso-ef ${aviso.cls}`}>{aviso.t}</div>}
+        <div className="flashc" ref={flashEl} />
+        {insignia && <div className="insig"><img src={insigniaUrl(insignia)} alt={`Insígnia ${insignia}`} /></div>}
+        <button className={`veloc ${rapido ? 'on' : ''}`} onClick={() => { mudarOpcoes({ rapido: !rapido }); setRapido(!rapido); }} aria-pressed={rapido} title="Combate rápido">{rapido ? '2×' : '1×'}</button>
         {premio && <div className="premio"><div><b>{premio}</b>{j.log.filter((l) => /₽|Prestígio|Insígnia|capturado/.test(l)).slice(-2).join(' · ')}</div></div>}
       </div>
       <div className="comandos">

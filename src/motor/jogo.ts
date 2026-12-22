@@ -8,7 +8,7 @@ import {
 import { lerEfeito } from './efeitos';
 import { lerDominado } from './dominado';
 import { afinidadesEevee, condicao, cumprida, type Condicao } from './progressao';
-import { PESSOAIS, type AreaCaptura, type Combate, type GolpeVivo, type Jogador, type Jogo, type LocalG, type Lutador, type Membro, type Selvagem, type Stats, type TipoCombate } from './estado';
+import { PESSOAIS, type AreaCaptura, type Modo, type Combate, type GolpeVivo, type Jogador, type Jogo, type LocalG, type Lutador, type Membro, type Selvagem, type Stats, type TipoCombate } from './estado';
 import { aplicarPendente, comprarEvento, premioGinasio, verificarContratos, ativarContrato } from './eventos';
 import { d6, embaralhar } from './sorte';
 
@@ -75,7 +75,11 @@ export const de4 = (p: Pokemon4): Lutador => ({
 // ---------------------------------------------------------------- preparação
 
 export interface JogadorNovo { nome: string; inicial: number; retrato?: string }
-export interface Opcoes { semente: number; inicial?: number; nome?: string; lideres?: string[]; jogadores?: JogadorNovo[] }
+export interface Opcoes { semente: number; inicial?: number; nome?: string; lideres?: string[]; jogadores?: JogadorNovo[]; modo?: Modo; limite?: number }
+
+const ACEL = () => REGRAS.modos.acelerada;
+/** Prestígio mínimo do Ginásio (Jornada acelerada pede menos) */
+export const prestigioMinGinasio = (j: Pick<Jogo, 'modo'>, g: number) => (j.modo === 'acelerada' ? ACEL().ginasioPrestigioMin : REGRAS.areas.ginasioPrestigioMin)[Math.min(g, 2)];
 
 const clonar = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 export const log = (j: Jogo, s: string) => j.log.push(s);
@@ -153,7 +157,7 @@ function trocarPara(j: Jogo, k: number) {
 function jogadorNovo(j: Jogo, p: JogadorNovo, k: number) {
   if (!REGRAS.iniciais.includes(p.inicial)) erro('Escolha Bulbasaur, Charmander ou Squirtle.');
   Object.assign(j, {
-    nome: p.nome, fase: 'jogando', area: 1, acoes: REGRAS.acoesPorTurno, dinheiro: REGRAS.dinheiroInicial, prestigio: 0, insignias: [],
+    nome: p.nome, fase: 'jogando', area: 1, acoes: REGRAS.acoesPorTurno, dinheiro: j.modo === 'acelerada' ? ACEL().dinheiroInicial : REGRAS.dinheiroInicial, prestigio: 0, insignias: [],
     rendicao: REGRAS.rendicoes, equipe: [], inventario: {}, liberar: false, idaLivre: [true, true], stats: statsNovos(),
     pess: { turnos: 1, encontros: [], eliteIdx: 0 }, perdido: null, retrato: p.retrato ?? RETRATOS[k % RETRATOS.length],
     contratos: j.contratosBaralho.splice(0, 2).map((id) => ({ id, concluido: null, ativado: false })),
@@ -170,7 +174,7 @@ export function novoJogo(o: Opcoes): Jogo {
   const j = {
     v: 1, sorte: o.semente >>> 0, rodada: 1, lideres: [], rotas: [], capturas: [], mart: { baralho: [], vagas: [] }, combate: null,
     proximoUid: 1, confrontos: 0, log: [], jogadores: [], vez: 0, mapas: {}, eventos: [], especiais: [], contratosBaralho: [],
-    arena: [[], [], []], recompensasArena: [], giovanni: null, globais: {}, conquistas: {}, pendentes: [], fim: null, maisApto: null, finalistas: [],
+    modo: o.modo ?? 'normal', limite: o.modo === 'rodadas' ? o.limite ?? 20 : null, arena: [[], [], []], recompensasArena: [], giovanni: null, globais: {}, conquistas: {}, pendentes: [], fim: null, maisApto: null, finalistas: [],
   } as unknown as Jogo;
   j.lideres = o.lideres ?? embaralhar(j, DADOS.lideres.map((l) => l.nome)).slice(0, 3);
   j.mart.baralho = embaralhar(j, baralhoMart());
@@ -274,6 +278,7 @@ export function talvezNovaRodada(j: Jogo) {
 
 /** Nova rodada: Mart repõe vagas vazias; a cada 3 rodadas, Rotas e áreas de captura de todos os mapas recebem reforço. */
 function novaRodada(j: Jogo) {
+  if (j.limite && j.rodada >= j.limite) { fimPorLimite(j); return; }
   j.rodada++;
   j.mart.vagas = j.mart.vagas.map((v) => v ?? j.mart.baralho.shift() ?? null);
   if ((j.rodada - 1) % REGRAS.reabastecerACadaRodadas === 0) {
@@ -284,6 +289,24 @@ function novaRodada(j: Jogo) {
     log(j, 'As Rotas foram reabastecidas e novos Pokémon selvagens apareceram.');
   }
   log(j, `Rodada ${j.rodada}.`);
+}
+
+/** Pontuação no Limite de rodadas: Campeão > etapa da Elite > Insígnias > Prestígio > dinheiro; eliminados por último */
+export function placar(p: Jogador): number[] {
+  return [p.fase === 'eliminado' ? 0 : 1, p.fase === 'campeao' ? 1 : 0, p.pess.eliteIdx, p.insignias.length, p.prestigio, p.dinheiro];
+}
+const comparaPlacar = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] - a[i]; return 0; };
+export const classificacao = (j: Jogo) => j.jogadores.map((_, k) => k).sort((a, b) => comparaPlacar(placar(jogador(j, a)), placar(jogador(j, b))));
+
+function fimPorLimite(j: Jogo) {
+  salvar(j);
+  const ordem = classificacao(j);
+  const top = jogador(j, ordem[0]);
+  const solo = j.jogadores.length === 1;
+  // no solo, só vence quem virou Campeão dentro do limite
+  const vencedor = solo ? (top.fase === 'campeao' ? 0 : null) : top.fase === 'eliminado' ? null : ordem[0];
+  log(j, `Fim da rodada ${j.limite}: acabou o tempo!`);
+  j.fim = { tipo: 'limite', vencedor };
 }
 
 /** Fim da partida, Treinador Mais Apto e duelo final */
@@ -415,7 +438,8 @@ function terminarCombate(j: Jogo) {
   }
   if (c.tipo === 'rota' && fim === 'vitoria') {
     const t = DADOS.rotas[liderDaArea(j)].find((x) => x.id === c.origem)!;
-    const r = t.recompensa[escala(j)];
+    const r = { ...t.recompensa[escala(j)] };
+    if (j.modo === 'acelerada') r.prestigio += ACEL().prestigioExtraRota;
     j.dinheiro += r.dinheiro;
     j.prestigio += r.prestigio;
     j.stats.vitoriasRota++;
@@ -819,7 +843,7 @@ function acaoDeMapa(j: Jogo, a: Acao) {
     }
     case 'ginasio': {
       const g = escala(j);
-      const min = REGRAS.areas.ginasioPrestigioMin[g];
+      const min = prestigioMinGinasio(j, g);
       const taxa = REGRAS.areas.ginasioTaxa[g];
       if (j.prestigio < min) erro(`O Ginásio exige ${min} de Prestígio (você tem ${j.prestigio}).`);
       if (j.dinheiro < taxa) erro(`A taxa do Ginásio é ₽${taxa}.`);

@@ -5,6 +5,7 @@ import type { Jogo } from '../motor/estado';
 import { itensDeCombate, jogador, limiteItens, progresso, type Acao } from '../motor/jogo';
 import { insigniaUrl } from '../data/icones';
 import { cumprida } from '../motor/progressao';
+import { SOM } from './som';
 import { HpBar, IconeItem, retratoJogador, Sprite, StatusChip, TipoChip } from './comum';
 import type { CartaRef } from './Mapa';
 
@@ -107,7 +108,12 @@ export function Progressao({ j, idx, faz, fechar }: { j: Jogo; idx: number; faz:
   const [brilho, setBrilho] = useState<number | null>(null);
   const d = lerDominado(m.id);
   const semPedra = c.pedra && !j.inventario['Evolution Stone'];
-  const escolhe = (a: Acao, k: number) => { setBrilho(k); setTimeout(() => { faz(a); fechar(); }, 1500); };
+  const escolhe = (a: Acao, k: number) => {
+    setBrilho(k);
+    for (let i = 0; i < 8; i++) setTimeout(() => SOM.evo(i), i * 150);
+    setTimeout(() => SOM.revela(), 1300);
+    setTimeout(() => { faz(a); fechar(); }, 1500);
+  };
   return (
     <section className="evo on" aria-label="Progressão">
       <div>

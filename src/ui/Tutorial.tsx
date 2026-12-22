@@ -11,6 +11,7 @@ const PAGINAS: Pagina[] = [
       'Modo solo: sobreviva às 3 Áreas, conquiste as 3 Insígnias e vença a Elite para ser Campeão.',
       'Multijogador local (2 a 4, no mesmo celular): quando sobra só 1 treinador com Pokémon de pé, ele é o Treinador Mais Apto. O grupo pode encerrar ali ou continuar até a Elite.',
       'Se todos os seus Pokémon forem nocauteados num confronto, a sua jornada termina.',
+      'Modos: Jornada completa (as regras do tabuleiro); Jornada acelerada (Ginásios com 3/5/7★, começa com ₽800 e as Rotas dão +1★); Limite de rodadas (15, 20 ou 25: no solo, vire Campeão antes do fim; no multijogador, vence o melhor placar: Campeão, etapa da Elite, Insígnias, Prestígio e dinheiro).',
       'Falência: toda vez que o seu dinheiro chega a ₽0 conta 1 falência. Na 2ª, a jornada termina. Sem dinheiro para curar, o Poké Center faz uma Cura de emergência de graça (1 Pokémon até a metade do HP).',
     ],
   },

@@ -200,3 +200,8 @@ Pedido do autor: "gere o jogo completo e o modo multiplayer local". Os pontos ab
 29. **Impasse (correção):** contra adversário automático, só o golpe ☆ conta para saber se ele consegue causar dano (antes, Gastly × Pidgey selvagem nunca terminava).
 
 **Robô de partida completa** (`scripts/partida.ts`): joga partidas inteiras, solo e multijogador. Com a versão final, nenhuma partida travou e o motor não deu erro. O robô é fraco (perde muito na Área 1) e não serve para medir dificuldade; a Elite, o Campeão e o duelo estão cobertos pelos testes automáticos.
+
+## Modos de jogo e efeitos (decisão do autor, 22/12/2026)
+
+30. **Modos:** Jornada completa (regras do tabuleiro), **Jornada acelerada** (Ginásios com 3/5/7★, começa com ₽800, vitória em Rota +1★) e **Limite de rodadas** (15, 20 ou 25). No limite: solo só vence quem virou Campeão; no multijogador vence o melhor placar (Campeão › etapa da Elite › Insígnias › Prestígio › dinheiro; eliminados por último). Valores em `dados/regras-v2.json` → `modos`.
+31. **Efeitos:** sons sintetizados na hora (Web Audio, nada copiado dos jogos oficiais), tremida da tela, clarão e pausa de impacto nos golpes, faíscas no super efetivo, dado girando, captura com arco, raio, 3 balanços e clique (ou a Ball estourando), confete na vitória, moedas, estrela, Insígnia girando com fanfarra, evolução com pulsos de luz. Opções salvas no aparelho: Som, Volume e **Combate rápido (2×)**, também no botão 1×/2× da arena. Com "Movimento reduzido" no celular, as animações ficam mínimas.
