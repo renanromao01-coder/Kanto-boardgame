@@ -6,7 +6,7 @@ import type { Jogo } from './motor/estado';
 import { acao, classificacao, ErroRegra, jogador, liderDaArea, novoJogo, prestigioMinGinasio, type Acao, type JogadorNovo } from './motor/jogo';
 import type { Modo } from './motor/estado';
 import { retratoJogador } from './ui/comum';
-import { Tutorial } from './ui/Tutorial';
+import { Tutorial, type Ctx } from './ui/Tutorial';
 import { mudarOpcoes, opcoes, SOM } from './ui/som';
 import { Carta } from './ui/Carta';
 import { Combate } from './ui/Combate';
@@ -30,7 +30,7 @@ export function App() {
   const [fila, setFila] = useState<string[]>([]);
   const [prog, setProg] = useState<number | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [tutorial, setTutorial] = useState(false);
+  const [tutorial, setTutorial] = useState<null | { ctx: Ctx; resumo?: boolean }>(null);
   const [vistoTurno, setVistoTurno] = useState<string>(() => ler<string>('turno') ?? '');
   const [aptoVisto, setAptoVisto] = useState(false);
   useEffect(() => { gravar('turno', vistoTurno); }, [vistoTurno]);
@@ -65,11 +65,12 @@ export function App() {
     const n = novoJogo({ semente: Date.now() % 2147483647, jogadores, modo, limite });
     setRegistro(n.log.map((txt) => ({ r: 1, txt })).reverse());
     setJ(n); setInicio(false); setVoce('pallet'); setVistoTurno(''); setAptoVisto(false);
+    setTutorial({ ctx: { modo, multi: jogadores.length > 1, limite: n.limite }, resumo: true });
   };
 
   if (!j || inicio) return <>
-    <Inicio temJogo={!!j && !j.fim} continuar={() => setInicio(false)} nova={nova} tutorial={() => setTutorial(true)} />
-    {tutorial && <Tutorial fechar={() => setTutorial(false)} />}
+    <Inicio temJogo={!!j && !j.fim} continuar={() => setInicio(false)} nova={nova} tutorial={(ctx) => setTutorial({ ctx })} />
+    {tutorial && <Tutorial {...tutorial} fechar={() => setTutorial(null)} />}
   </>;
 
   const multi = j.jogadores.length > 1;
@@ -95,7 +96,7 @@ export function App() {
         <span className={`chip ${j.limite && j.limite - j.rodada <= 2 ? 'falencia' : ''}`}>Rodada {j.rodada}{j.limite ? `/${j.limite}` : ''} <span className="acoes">{[0, 1, 2].map((i) => <span key={i} className={i < REGRAS.acoesPorTurno - j.acoes ? 'gasta' : ''} />)}</span></span>
         <span className="chip" title="Rendição"><span className="longo">Rendição</span><span className="curto">Rend.</span> <i>{j.rendicao}</i></span>
         {!!j.pess.falencias && <span className="chip falencia" title="Zerar o dinheiro de novo elimina">Falência {j.pess.falencias}/{REGRAS.ajustes.falenciasParaPerder}</span>}
-        <button className="chip ajuda-chip" onClick={() => setTutorial(true)} aria-label="Como jogar">?</button>
+        <button className="chip ajuda-chip" onClick={() => setTutorial({ ctx: { modo: j.modo ?? 'normal', multi, limite: j.limite ?? null } })} aria-label="Como jogar">?</button>
         <button className="fim" onClick={() => faz({ t: 'passar' })}>Encerrar<span className="longo"> turno</span></button>
       </header>
       <main className="mesa">
@@ -136,7 +137,7 @@ export function App() {
         </div></div>
       )}
       {j.fim && !verCombate && <FimDeJogo j={j} nova={() => { setJ(null); setInicio(true); }} />}
-      {tutorial && <Tutorial fechar={() => setTutorial(false)} />}
+      {tutorial && !passe && <Tutorial {...tutorial} fechar={() => setTutorial(null)} />}
       {erro && <div className="aviso-erro" role="alert">{erro}</div>}
     </div>
   );
@@ -160,7 +161,7 @@ function MapaBox({ j, voce, onZona }: { j: Jogo; voce: ZonaId; onZona: (z: ZonaI
   );
 }
 
-function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; continuar: () => void; nova: (p: JogadorNovo[], m: Modo, limite: number) => void; tutorial: () => void }) {
+function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; continuar: () => void; nova: (p: JogadorNovo[], m: Modo, limite: number) => void; tutorial: (c: Ctx) => void }) {
   const [modo, setModo] = useState<'solo' | 'multi'>('solo');
   const [tipo, setTipo] = useState<Modo>('normal');
   const [limite, setLimite] = useState(20);
@@ -178,7 +179,7 @@ function Inicio({ temJogo, continuar, nova, tutorial }: { temJogo: boolean; cont
       <div className="modos" role="tablist">
         <button role="tab" aria-selected={modo === 'solo'} onClick={() => setModo('solo')}>Solo</button>
         <button role="tab" aria-selected={modo === 'multi'} onClick={() => setModo('multi')}>Multijogador local</button>
-        <button onClick={tutorial}>Como jogar</button>
+        <button onClick={() => tutorial({ modo: tipo, multi: modo === 'multi', limite: tipo === 'rodadas' ? limite : null })}>Como jogar</button>
       </div>
       <div className="tipos-jogo" role="radiogroup" aria-label="Modo de jogo">
         {([['normal', 'Jornada completa', 'As regras do tabuleiro'], ['acelerada', 'Jornada acelerada', 'Ginásios com 3/5/7★, ₽800, Rotas +1★'], ['rodadas', 'Limite de rodadas', 'Acaba na rodada escolhida']] as const).map(([v, t, d]) => (

@@ -1,17 +1,43 @@
 import { useState } from 'react';
-import { DADOS } from '../data';
+import { DADOS, REGRAS } from '../data';
+import type { Modo } from '../motor/estado';
 import { IconeItem, Retrato, retratoLider, retratoRocket, Sprite } from './comum';
 
 interface Pagina { t: string; ic: JSX.Element; itens: (string | JSX.Element)[] }
+/** Modo da partida para adaptar o tutorial */
+export interface Ctx { modo: Modo; multi: boolean; limite: number | null }
 
-const PAGINAS: Pagina[] = [
+const NOME_MODO: Record<Modo, string> = { normal: 'Jornada completa', acelerada: 'Jornada acelerada', rodadas: 'Limite de rodadas' };
+const minGin = (c: Ctx) => (c.modo === 'acelerada' ? REGRAS.modos.acelerada.ginasioPrestigioMin : REGRAS.areas.ginasioPrestigioMin).join('/');
+
+/** 1ª página: como vencer e perder neste modo */
+function paginaModo(c: Ctx): Pagina {
+  const lim = c.limite ?? 20;
+  const itens: string[] = [];
+  if (c.modo === 'acelerada') itens.push(`Mesma jornada, menos repetição: Ginásios pedem ${minGin(c)}★, você começa com ₽${REGRAS.modos.acelerada.dinheiroInicial} e cada vitória em Rota vale +${REGRAS.modos.acelerada.prestigioExtraRota}★ a mais.`);
+  if (c.modo === 'normal') itens.push(`As regras do tabuleiro: Ginásios pedem ${minGin(c)}★ e você começa com ₽${REGRAS.dinheiroInicial}.`);
+  if (c.modo === 'rodadas') itens.push(`A partida acaba no fim da rodada ${lim}. O topo da tela mostra a contagem (fica vermelho nas 2 últimas).`);
+  if (!c.multi) {
+    if (c.modo === 'rodadas') itens.push(`Para vencer: vire Campeão (3 Insígnias + os 3 Líderes da Elite) antes do fim da rodada ${lim}. Se o tempo acabar antes, não há título.`);
+    else itens.push('Para vencer: conquiste as 3 Insígnias e vença os 3 Líderes da Elite em sequência. Aí você é Campeão de Kanto.');
+    itens.push('Dica: cada Rota tem 3 treinadores. Capture cedo para não depender de um Pokémon só, e não gaste todo o dinheiro.');
+  } else if (c.modo === 'rodadas') {
+    itens.push(`Para vencer: no fim da rodada ${lim}, ganha o melhor placar, nesta ordem: quem virou Campeão, a etapa da Elite, Insígnias, Prestígio e dinheiro. Eliminados ficam por último.`);
+    itens.push('Se sobrar só um treinador antes do fim, ele é o Treinador Mais Apto e a partida pode ser encerrada ali.');
+  } else {
+    itens.push('Para vencer: seja o último treinador de pé (Treinador Mais Apto) ou complete a Elite. Se mais de um completar a Elite, há um duelo final.');
+    itens.push('Com 2 jogadores: se um for eliminado, o outro vence. Se um completar a Elite, ele espera: o outro é eliminado (e o Campeão vence) ou também completa (e vem o duelo).');
+  }
+  itens.push('Você perde se todos os seus Pokémon forem nocauteados num confronto, ou se o dinheiro chegar a ₽0 pela 2ª vez (falência).');
+  return { t: `Seu modo: ${NOME_MODO[c.modo]}${c.multi ? ' · multijogador' : ' · solo'}`, ic: <Sprite id={c.modo === 'rodadas' ? 52 : c.modo === 'acelerada' ? 135 : 25} size={64} />, itens };
+}
+
+function paginas(c: Ctx): Pagina[] { const lista: Pagina[] = [
+  paginaModo(c),
   {
-    t: 'Objetivo', ic: <Sprite id={25} size={64} />, itens: [
+    t: 'A jornada', ic: <Sprite id={25} size={64} />, itens: [
       'Você é um treinador em Kanto. Atravesse 3 Áreas, vença 3 Ginásios e depois a Elite.',
-      'Modo solo: sobreviva às 3 Áreas, conquiste as 3 Insígnias e vença a Elite para ser Campeão.',
-      'Multijogador local (2 a 4, no mesmo celular): quando sobra só 1 treinador com Pokémon de pé, ele é o Treinador Mais Apto. O grupo pode encerrar ali ou continuar até a Elite.',
       'Se todos os seus Pokémon forem nocauteados num confronto, a sua jornada termina.',
-      'Modos: Jornada completa (as regras do tabuleiro); Jornada acelerada (Ginásios com 3/5/7★, começa com ₽800 e as Rotas dão +1★); Limite de rodadas (15, 20 ou 25: no solo, vire Campeão antes do fim; no multijogador, vence o melhor placar: Campeão, etapa da Elite, Insígnias, Prestígio e dinheiro).',
       'Falência: toda vez que o seu dinheiro chega a ₽0 conta 1 falência. Na 2ª, a jornada termina. Sem dinheiro para curar, o Poké Center faz uma Cura de emergência de graça (1 Pokémon até a metade do HP).',
     ],
   },
@@ -28,7 +54,7 @@ const PAGINAS: Pagina[] = [
       'Rotas 1 e 2: 3 treinadores cada. Vencer dá dinheiro e Prestígio (★).',
       'Áreas de captura: só depois de vencer os 3 treinadores da Rota. A 1ª ida a cada área é livre.',
       'Poké Center cura; Poké Mart vende 3 itens por vez (limite de itens de combate 2/3/4 por Área).',
-      'Ginásio: exige Prestígio mínimo (4/7/10) e taxa. Arena: opcional, cobra entrada e consome Prestígio, mas paga bem.',
+      `Ginásio: exige Prestígio mínimo (${minGin(c)}) e taxa. Arena: opcional, cobra entrada e consome Prestígio, mas paga bem.`,
       'O Prestígio é da Área: zera quando você avança. No multijogador, quem está na mesma Área divide o mesmo mapa.',
     ],
   },
@@ -97,9 +123,16 @@ const PAGINAS: Pagina[] = [
     ],
   },
 ];
+  // a página do multijogador só aparece quando há mais de um jogador
+  return c.multi ? lista : lista.filter((p) => !p.t.startsWith('Multijogador'));
+}
 
-export function Tutorial({ fechar }: { fechar: () => void }) {
+/** resumo: só a página do modo (ao começar uma partida), com a opção de ver o resto */
+export function Tutorial({ fechar, ctx, resumo = false }: { fechar: () => void; ctx: Ctx; resumo?: boolean }) {
   const [k, setK] = useState(0);
+  const [curto, setCurto] = useState(resumo);
+  const todas = paginas(ctx);
+  const PAGINAS = curto ? todas.slice(0, 1) : todas;
   const p = PAGINAS[k];
   return (
     <div className="janelinha tutorial" onClick={(e) => { if (e.target === e.currentTarget) fechar(); }}>
@@ -108,7 +141,8 @@ export function Tutorial({ fechar }: { fechar: () => void }) {
         <ul className="regras">{p.itens.map((x, i) => <li key={i}>{x}</li>)}</ul>
         <div className="tut-pontos">{PAGINAS.map((_, i) => <button key={i} aria-label={`Página ${i + 1}`} className={i === k ? 'on' : ''} onClick={() => setK(i)} />)}</div>
         <div className="botoes-linha">
-          <button className="btn" onClick={k ? () => setK(k - 1) : fechar}>{k ? '← Anterior' : 'Fechar'}</button>
+          {curto ? <button className="btn" onClick={() => setCurto(false)}>Ver o tutorial completo</button>
+            : <button className="btn" onClick={k ? () => setK(k - 1) : fechar}>{k ? '← Anterior' : 'Fechar'}</button>}
           <button className="btn a" onClick={k < PAGINAS.length - 1 ? () => setK(k + 1) : fechar}>{k < PAGINAS.length - 1 ? 'Próxima →' : 'Começar a jogar'}</button>
         </div>
       </div>
